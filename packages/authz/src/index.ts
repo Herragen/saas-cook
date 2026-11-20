@@ -1,7 +1,7 @@
 import type { Pool, PoolClient } from "pg";
+import { evaluatePolicy } from "./backend";
 import { assertBinding, getPublication } from "./control";
-import { checkContext } from "./fga";
-import { compileContext, modelHash, type Permission, type Role } from "./model";
+import { modelHash, type Permission, type Role } from "./model";
 import { createResourceAuthorization } from "./resources";
 
 export { getPublication } from "./control";
@@ -95,21 +95,19 @@ export function createAuthorizationService(options: {
 			if (!team.rowCount) throw new Error("Authorization denied");
 			teamMember = team.rows[0].member;
 		}
-		const context = compileContext({
+		const input = {
 			organizationId,
 			epoch: state.epoch,
 			actorId,
 			role: membership.role as Role,
 			teamId,
 			teamMember,
-		});
+		};
 		if (
-			!(await checkContext(
+			!(await evaluatePolicy(
+				state,
+				{ kind: "organization", input, permission },
 				options.openfgaUrl,
-				state.storeId,
-				state.modelId,
-				context,
-				permission,
 			))
 		)
 			throw new Error("Authorization denied");

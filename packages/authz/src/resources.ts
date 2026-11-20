@@ -1,10 +1,9 @@
 import { createHash } from "node:crypto";
 import type { Pool, PoolClient } from "pg";
+import { evaluatePolicy, type PolicyCheck } from "./backend";
 import { getPublication, type Publication } from "./control";
-import { checkContext } from "./fga";
 import {
 	type ContextGrant,
-	compileResourceContext,
 	modelHash,
 	type ResourcePermission,
 	type ResourceTarget,
@@ -258,7 +257,7 @@ export function createResourceAuthorization(options: {
 			)
 				throw new ResourceAuthorizationDenied();
 		}
-		const context = compileResourceContext({
+		const input = {
 			organizationId,
 			epoch: state.epoch,
 			actorId,
@@ -267,10 +266,10 @@ export function createResourceAuthorization(options: {
 			creator,
 			target,
 			grants,
-		});
+		} satisfies Extract<PolicyCheck, { kind: "resource" }>["input"];
 		return {
 			state,
-			context,
+			input,
 			expirations,
 			permission,
 			actorId,
@@ -283,13 +282,14 @@ export function createResourceAuthorization(options: {
 	}
 	type Prepared = Awaited<ReturnType<typeof prepareResource>>;
 	async function remote(prepared: Prepared) {
-		const { state, context, permission } = prepared;
-		return checkContext(
+		return evaluatePolicy(
+			prepared.state,
+			{
+				kind: "resource",
+				input: prepared.input,
+				permission: prepared.permission,
+			},
 			options.openfgaUrl,
-			state.storeId,
-			state.modelId,
-			context,
-			permission,
 		);
 	}
 	async function finish(client: PoolClient, prepared: Prepared) {
@@ -400,7 +400,7 @@ export function createResourceAuthorization(options: {
 					relation: grant.relation,
 					...(grant.team_id ? { teamId: grant.team_id } : {}),
 				}));
-				const context = compileResourceContext({
+				const input = {
 					organizationId: org,
 					epoch: common.state.epoch,
 					actorId: common.actorId,
@@ -409,10 +409,10 @@ export function createResourceAuthorization(options: {
 					creator: common.creator,
 					target,
 					grants,
-				});
+				} satisfies Extract<PolicyCheck, { kind: "resource" }>["input"];
 				return {
 					...common,
-					context,
+					input,
 					permission,
 					expirations: [
 						...common.expirations,
