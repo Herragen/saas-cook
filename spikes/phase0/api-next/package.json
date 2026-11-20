@@ -7,7 +7,7 @@
 		"start": "node ../../../node_modules/next/dist/bin/next start --hostname 127.0.0.1 --port 3100"
 	},
 	"dependencies": {
-		"next": "16.3.8",
+		"next": "16.4.5",
 		"react": "19.3.0",
 		"react-dom": "19.3.0",
 		"@orpc/contract": "1.15.3",
@@ -15,7 +15,7 @@
 		"@orpc/client": "1.15.3",
 		"@orpc/openapi": "1.15.3",
 		"@orpc/zod": "1.15.3",
-		"zod": "4.6.5",
+		"zod": "4.6.6",
 		"next-intl": "4.14.6",
 		"react-hook-form": "7.88.0",
 		"@hookform/resolvers": "5.9.1",
