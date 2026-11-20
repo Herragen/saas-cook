@@ -239,6 +239,27 @@ Default collection is off until configured. Apply application, organization, and
 
 ## 2.6 Relationship-based authorization
 
+### Configurable policy evaluation
+
+Fresh customer installations default to scoped RBAC. OpenFGA is an optional,
+explicitly configured evaluator of the same permission policy. The shared
+boundary validates identity, tenancy, MFA, scopes, lifecycle, source revisions,
+recovery readiness and transaction-wide expiry before/after evaluation. Only the
+permission evaluation step varies. Memberships, teams and grants remain in
+PostgreSQL. Keep existing role/grant/denial semantics; do not simplify resource
+sharing to organization-wide membership. The independently recorded backend,
+policy fingerprint and authorization generation must match application bindings
+and runtime configuration. Errors never trigger fallback between evaluators.
+
+Use the [backend setup and migration protocol](development/authorization-backends.md)
+for fresh setup and resumable, maintenance-window changes. Recovery epochs and
+independent deletion/readiness controls remain required in both modes. The
+OpenFGA graph/compiler/namespace requirements below apply whenever that backend
+is active; RBAC uses the same trusted source snapshots and consistency fences
+without contacting a graph service. Earlier phase records remain historical
+OpenFGA evidence, not automatic acceptance evidence for the RBAC extension.
+
+
 ReBAC evaluates how an actor relates to a resource. Roles remain useful defaults, represented through relationships instead of hard-coded `role === 'admin'` checks scattered across the application.
 
 Proposed graph:
@@ -276,14 +297,14 @@ OpenFGA describes organization/resource types and inherited permissions, as well
 
 ### Sources of truth and revocation
 
-Application PostgreSQL owns memberships, team membership, resource ownership/parents, and explicit grants. The replacement Phase 0 candidate supplies a bounded, request-local policy context to OpenFGA instead of publishing persistent permission graphs. OpenFGA still evaluates every possible positive decision against the pinned model. Application resource IDs remain stable; every authorization query qualifies graph references with organization, recovery epoch and a fresh request namespace. See [ADR P0-AUTHZ-2](phase0/contextual-authorization.md).
+Application PostgreSQL owns memberships, team membership, resource ownership/parents, and explicit grants. The replacement Phase 0 candidate supplies a bounded, request-local policy context to OpenFGA instead of publishing persistent permission graphs. When configured, OpenFGA evaluates every possible positive decision against the pinned model; scoped RBAC evaluates the identical fixed policy locally. Application resource IDs remain stable; every authorization query qualifies graph references with organization, recovery epoch and a fresh request namespace. See [ADR P0-AUTHZ-2](phase0/contextual-authorization.md).
 
 **Required consistency contract for the contextual candidate:**
 
 1. Maintain the organization source revision, evaluation mode, pinned model/store, recovery epoch and readiness gate. Contextual source changes advance desired/applied revisions in the same transaction; their equality never substitutes for recovery revalidation.
 2. Authorization-changing writes follow the [canonical lifecycle lock order](03-data-model.md#canonical-lifecycle-lock-order), acquire the organization authorization fence exclusively from the start, and atomically update source records, revision, domain records and required audit/outbox data. A separate read-only shared-fence preflight may obtain the OpenFGA result before the mutating transaction. Under the exclusive fence, reconstruct all permission inputs and recheck membership/readiness; reuse that invocation’s result only if every input, model and epoch is identical and no condition has expired. Otherwise evaluate again. No lock upgrade or asynchronous permission publication is needed.
 3. Protected reads and ordinary updates hold shared lifecycle/authorization fences for their bounded database transaction. Validate local identity/membership eligibility and server-time expiry, recovery readiness, model and evaluation mode; load the relevant authoritative relationships; evaluate the resulting context through OpenFGA before domain SQL and commit.
-4. Contexts are specific to the validated policy compiler and model. Cap graph depth, candidate batch size and contextual tuple count; reject unsupported/oversized input rather than truncate it or grant broadly. A source-side filter may prove the absence of a necessary grant path, but every possible positive result requires OpenFGA evaluation. Qualify every object and team/parent/organization traversal in the same fresh request namespace.
+4. Contexts are specific to the validated policy compiler and model. Cap graph depth, candidate batch size and contextual tuple count; reject unsupported/oversized input rather than truncate it or grant broadly. A source-side filter may prove the absence of a necessary grant path; every possible positive result requires the configured evaluator (OpenFGA in contextual mode). Qualify every object and team/parent/organization traversal in the same fresh request namespace.
 5. Queries use the pinned model and `HIGHER_CONSISTENCY`. A missing response, remote error or timeout cannot authorize a protected operation. Contextual tuples are never written or reused in another request; persisted tuples in old request/projection namespaces cannot grant access to a new namespace.
 6. Revocation is logically effective at the authoritative commit. Earlier fenced operations drain before it; later operations read the changed source immediately. A lost database connection invalidates the whole protected transaction even if an earlier HTTP query eventually returns allowed. Already-delivered data cannot be recalled.
 

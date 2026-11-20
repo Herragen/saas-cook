@@ -40,7 +40,13 @@ export type SessionIdentity = Readonly<{
 	recoveryEpoch: string;
 	twoFactorEnabled: boolean;
 }>;
-type Readiness = { epoch: string; bindingId: string; installationId: string };
+type Readiness = {
+	epoch: string;
+	bindingId: string;
+	installationId: string;
+	backend?: "rbac" | "openfga";
+	generation?: string;
+};
 type Ceremony = {
 	authenticatedAt?: Date;
 	method: "magic-link" | "password" | "passkey" | "totp" | "recovery";
@@ -197,15 +203,21 @@ SELECT id FROM identity.rate_limit WHERE last_request<$1 ORDER BY last_request F
 				installation_id: string;
 				binding_id: string;
 				recovery_epoch: string;
+				backend: string;
+				authorization_generation: string;
 			}>(
-				"SELECT installation_id,binding_id,recovery_epoch FROM foundation.installation",
+				"SELECT installation_id,binding_id,recovery_epoch,backend,authorization_generation::text AS authorization_generation FROM foundation.installation",
 			)
 		).rows[0];
 		if (
 			!local ||
 			local.installation_id !== publication.installationId ||
 			local.binding_id !== publication.bindingId ||
-			local.recovery_epoch !== publication.epoch
+			local.recovery_epoch !== publication.epoch ||
+			(publication.backend !== undefined &&
+				local.backend !== publication.backend) ||
+			(publication.generation !== undefined &&
+				local.authorization_generation !== publication.generation)
 		)
 			throw new Error("Identity recovery unavailable");
 		return publication.epoch;

@@ -8,6 +8,7 @@ import {
 	runRecovery,
 	verifyRecoveryApproval,
 } from "../../../authz/src/recovery";
+import { switchAuthorization } from "../../../authz/src/switch";
 import { createRecoveryApplication } from "./recovery";
 
 const keys = generateKeyPairSync("ed25519");
@@ -74,6 +75,24 @@ describe("independently approved restore", () => {
 					)
 				).rows[0].epoch as string;
 				const applicationHash = await application.fingerprint();
+				if (backend === "rbac") {
+					// An actual interrupted cutover must not make disaster recovery impossible.
+					await f.app.query(`CREATE FUNCTION foundation.interrupt_switch() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN RAISE EXCEPTION 'interrupted cutover'; END $$;
+ CREATE TRIGGER interrupt_switch BEFORE UPDATE ON foundation.installation FOR EACH ROW EXECUTE FUNCTION foundation.interrupt_switch();`);
+					await expect(
+						switchAuthorization({
+							applicationPool: f.app,
+							controlPool: control,
+							installationId: f.installation.env.INSTALLATION_ID,
+							to: "openfga",
+							openfgaUrl: f.installation.env.OPENFGA_API_URL,
+							isolationEvidence: "synthetic-isolated-processes",
+						}),
+					).rejects.toThrow("interrupted cutover");
+					await f.app.query(
+						"DROP TRIGGER interrupt_switch ON foundation.installation; DROP FUNCTION foundation.interrupt_switch()",
+					);
+				}
 				const command = async (
 					action: RecoveryApproval["action"],
 					enrollment?: RecoveryApproval["enrollment"],

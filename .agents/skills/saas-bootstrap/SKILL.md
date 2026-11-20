@@ -5,6 +5,8 @@ description: Start or rename a product from this repository, choose implemented 
 
 # Bootstrap a product
 
+Use the configured customer authorization backend: scoped RBAC is the fresh-installation default; OpenFGA is optional with the same fixed policy. Preserve the shared identity, tenant, lifecycle, revision, recovery and transaction-wide expiry boundary. Read [backend setup and migration](../../../docs/development/authorization-backends.md) before changing backend selection. Verify equivalent allow/deny behavior under both implementations; use real OpenFGA for its parity/outage suites. Backoffice retains separate staff authority and its own OpenFGA dependency.
+
 Read [AGENTS.md](../../../AGENTS.md), the [development map](../../../docs/development/feature-workflow.md), and [module availability](../../../docs/development/module-availability.md). Inspect the working tree, package/import names, `.env.example` and prior setup evidence before editing. Use the current checkout as the source of truth.
 
 Record product name, package namespace, locale, enabled Foundation modules and synthetic fixture identities in a concise Markdown brief under `docs/feature-briefs/`. The [bootstrap brief](../../../docs/feature-briefs/phase4-bootstrap.md) is an example, not a required name or a configuration language. Infer routine defaults; clarify consequential product rules. A Markdown manifest documents decisions; it does not activate modules.

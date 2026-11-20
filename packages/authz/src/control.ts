@@ -73,7 +73,9 @@ export async function initializeControlStore(pool: Pool): Promise<void> {
  to_backend text NOT NULL CHECK (to_backend IN ('rbac','openfga')), source jsonb NOT NULL,target jsonb NOT NULL,
  isolation_evidence text NOT NULL, created_at timestamptz NOT NULL DEFAULT clock_timestamp(),completed_at timestamptz,
  PRIMARY KEY(installation_id,generation));
- CREATE UNIQUE INDEX IF NOT EXISTS backend_switches_pending ON control.backend_switches(installation_id) WHERE completed_at IS NULL;
+ ALTER TABLE control.backend_switches ADD COLUMN IF NOT EXISTS aborted_at timestamptz;
+ DROP INDEX IF EXISTS control.backend_switches_pending;
+ CREATE UNIQUE INDEX backend_switches_pending ON control.backend_switches(installation_id) WHERE completed_at IS NULL AND aborted_at IS NULL;
  GRANT SELECT ON control.backend_switches TO saas_cook_control_reader;`);
 		await initializeOperatorPublication(client);
 		await initializeJournal(client);

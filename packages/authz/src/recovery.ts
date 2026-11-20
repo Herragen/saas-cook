@@ -211,8 +211,12 @@ export async function runRecovery(options: {
 		);
 		let result: { epoch: string; phase: string };
 		if (claims.action === "begin") {
-			if (state.state !== "ready")
+			if (!["ready", "switching"].includes(state.state))
 				throw new Error("Resume the active recovery run");
+			if (state.state === "switching" && claims.mode !== "application")
+				throw new Error(
+					"Interrupted switch requires full application recovery",
+				);
 			if (
 				claims.mode === "fga-only" &&
 				(await options.application.fingerprint()) !== claims.applicationHash
@@ -220,6 +224,32 @@ export async function runRecovery(options: {
 				throw new Error("Intact application attestation mismatch");
 			const epoch = randomUUID();
 			await c.query("BEGIN");
+			if (state.state === "switching") {
+				const aborted = await c.query(
+					"UPDATE control.backend_switches SET aborted_at=clock_timestamp() WHERE installation_id=$1 AND completed_at IS NULL AND aborted_at IS NULL AND generation=$2 RETURNING generation",
+					[
+						claims.installationId,
+						(BigInt(state.authorization_generation) + 1n).toString(),
+					],
+				);
+				if (aborted.rowCount !== 1)
+					throw new Error("Interrupted switch receipt required for recovery");
+				// Consume the failed target generation; a later switch must never reuse its receipt.
+				await c.query(
+					"UPDATE control.installations SET authorization_generation=authorization_generation+1 WHERE installation_id=$1",
+					[claims.installationId],
+				);
+				await c.query(
+					"INSERT INTO control.security_events(id,installation_id,epoch,action,evidence_reference) VALUES($1,$2,$3,'authorization.switch_aborted_recovery',$4)",
+					[
+						randomUUID(),
+						claims.installationId,
+						epoch,
+						claims.evidenceReference,
+					],
+				);
+			}
+
 			await c.query(
 				"UPDATE control.installations SET epoch=$2,state='recovery_required',ready_at=NULL WHERE installation_id=$1",
 				[claims.installationId, epoch],

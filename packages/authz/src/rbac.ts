@@ -33,7 +33,9 @@ export function evaluateRbac(check: PolicyCheck): boolean {
 		);
 	}
 	if (administrator && check.input.actorType === "user")
-		return permission !== "create";
+		return ["read", "update", "manage", "share", "delete", "restore"].includes(
+			permission,
+		);
 	const grants = check.input.grants;
 	if (grants.some((g) => g.relation === "denied")) return false;
 	if (permission === "read")

@@ -79,6 +79,55 @@ async function precedingSchema(databaseUrl: string, count: number) {
 }
 
 describe("real PostgreSQL migration and runtime role boundary", () => {
+	it("upgrades populated authorization metadata without switching backend or rewriting source history", async () => {
+		const f = await fixture();
+		await precedingSchema(f.migrator, 27);
+		const c = new Pool({ connectionString: f.migrator });
+		cleanup.push(() => c.end());
+		const installation = randomUUID(),
+			binding = randomUUID(),
+			epoch = randomUUID(),
+			org = randomUUID();
+		await c.query(
+			"INSERT INTO foundation.installation(installation_id,binding_id,recovery_epoch) VALUES($1,$2,$3)",
+			[installation, binding, epoch],
+		);
+		await c.query(
+			"INSERT INTO tenancy.organizations(id,name,slug) VALUES($1,'Preserved authorization',$2)",
+			[org, `org-${org}`],
+		);
+		await c.query(
+			"INSERT INTO tenancy.authorization_revisions(organization_id,store_id,model_id,model_hash,recovery_epoch,desired_revision,applied_revision) VALUES($1,'old-store','old-model','old-policy',$2,42,42)",
+			[org, epoch],
+		);
+		const before = (
+			await c.query("SELECT * FROM tenancy.authorization_revisions")
+		).rows;
+		await runMigrations({ databaseUrl: f.migrator });
+		await runMigrations({ databaseUrl: f.migrator });
+		expect(
+			(await c.query("SELECT * FROM tenancy.authorization_revisions")).rows,
+		).toEqual(before);
+		expect(
+			(await c.query("SELECT * FROM foundation.installation")).rows[0],
+		).toMatchObject({
+			installation_id: installation,
+			binding_id: binding,
+			recovery_epoch: epoch,
+			backend: "openfga",
+			authorization_generation: "1",
+		});
+		await expect(
+			c.query("UPDATE tenancy.authorization_revisions SET store_id=NULL"),
+		).rejects.toThrow();
+		await expect(
+			c.query("UPDATE foundation.installation SET backend='unknown'"),
+		).rejects.toThrow();
+		await expect(
+			c.query("UPDATE foundation.installation SET authorization_generation=0"),
+		).rejects.toThrow();
+	});
+
 	it("upgrades populated BO lookup schema to directory without rewriting staff grants, audit or readiness", async () => {
 		const f = await fixture();
 		await precedingSchema(f.migrator, 26);
@@ -117,10 +166,20 @@ describe("real PostgreSQL migration and runtime role boundary", () => {
 		);
 		await runMigrations({ databaseUrl: f.migrator });
 		await runMigrations({ databaseUrl: f.migrator });
-		for (const [index, table] of tables.entries())
-			expect((await c.query(`SELECT * FROM ${table}`)).rows).toEqual(
-				before[index],
-			);
+		for (const [index, table] of tables.entries()) {
+			const rows = (await c.query(`SELECT * FROM ${table}`)).rows;
+			if (table === "foundation.installation") {
+				for (const row of rows) {
+					expect(row).toMatchObject({
+						backend: "openfga",
+						authorization_generation: "1",
+					});
+					delete row.backend;
+					delete row.authorization_generation;
+				}
+			}
+			expect(rows).toEqual(before[index]);
+		}
 		await expect(
 			c.query("SELECT backoffice.assert_compatibility()"),
 		).resolves.toBeDefined();
@@ -594,7 +653,7 @@ describe("real PostgreSQL migration and runtime role boundary", () => {
 					"SELECT count(*)::int AS count FROM drizzle.__drizzle_migrations",
 				)
 			).rows[0],
-		).toEqual({ count: 27 });
+		).toEqual({ count: 30 });
 	});
 	it("upgrades Phase 2 to resource tables while preserving tenant and identity history", async () => {
 		const f = await fixture();

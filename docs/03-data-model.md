@@ -1,5 +1,7 @@
 # 3. Data model
 
+Backend extension: `foundation.installation` records the independent backend/generation binding; authorization revisions support `rbac-v1` with null OpenFGA identifiers or `contextual-v1` with real store/model IDs. Additive migrations classify existing installations as OpenFGA. See [backend protocol](development/authorization-backends.md).
+
 ## Backoffice first-slice extension
 
 Migration `0025_backoffice_identity` adds separate operator identity/session/passkey tables and Backoffice invitations, exact grants, append-only runtime audit, approval nonce receipts and bounded admission buckets. These global operator tables have dedicated roles, not customer tenant context. A fixed definer function exposes only organization metadata under the existing organization fence; no customer credential/content table grants are given to BO. Independent `control.operator_publications` is administered only by `control:schema`/BO publication tooling. See [schema and role operation](backoffice/implementation.md).

@@ -1,5 +1,7 @@
 # 4. Billing, usage, audit, and operations
 
+Backend extension: both evaluators retain this recovery contract. RBAC recovery republishes the independently retained backend/generation without OpenFGA calls; FGA-only recovery is inapplicable to RBAC. Backend switching is a separate maintenance operation and never clears recovery state. See [backend protocol](development/authorization-backends.md).
+
 ## Backoffice first-slice extension
 
 The optional [Backoffice first slice](backoffice/implementation.md) exposes metadata reads only. Existing domain workers retain billing/privacy/delivery ownership. No provider calls, BO worker, commercial changes, customer recovery execution or general replay are added. External dual-signed staff invite/offboard/re-enroll commands are a separate authority from customer signed recovery; they cannot release customer readiness.

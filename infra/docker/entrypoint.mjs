@@ -7,6 +7,7 @@ try {
 			"bootstrap",
 			"authz-publish",
 			"authz-upgrade",
+			"authz-switch",
 			"owner-recovery",
 			"security-deactivate",
 		].includes(mode)
@@ -34,7 +35,7 @@ try {
 		await import("/app/dist/platform-command.mjs");
 	} else {
 		process.stderr.write(
-			"Unknown mode. Use serve, migrate, bootstrap, authz-publish, authz-upgrade, owner-recovery, security-deactivate, billing-catalogue, billing-reconcile, billing-diagnostics, usage-rebuild, control-schema, recovery, recovery-fingerprint, analytics-report or flags-set.\n",
+			"Unknown mode. Use serve, migrate, bootstrap, authz-publish, authz-upgrade, authz-switch, owner-recovery, security-deactivate, billing-catalogue, billing-reconcile, billing-diagnostics, usage-rebuild, control-schema, recovery, recovery-fingerprint, analytics-report or flags-set.\n",
 		);
 		process.exitCode = 2;
 	}

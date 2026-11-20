@@ -204,6 +204,13 @@
 			"when": 1795168512412,
 			"tag": "0028_authorization_backend_recovery",
 			"breakpoints": true
+		},
+		{
+			"idx": 29,
+			"version": "7",
+			"when": 1795168952551,
+			"tag": "0029_backoffice_authorization_compatibility",
+			"breakpoints": true
 		}
 	]
 }

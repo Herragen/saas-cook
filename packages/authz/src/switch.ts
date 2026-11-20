@@ -82,7 +82,7 @@ export async function switchAuthorization(options: {
 			throw new Error("Complete model upgrade before switching backends");
 		let receipt = (
 			await control.query(
-				"SELECT * FROM control.backend_switches WHERE installation_id=$1 AND completed_at IS NULL",
+				"SELECT * FROM control.backend_switches WHERE installation_id=$1 AND completed_at IS NULL AND aborted_at IS NULL",
 				[options.installationId],
 			)
 		).rows[0];

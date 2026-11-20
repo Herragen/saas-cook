@@ -99,8 +99,14 @@ async function ready() {
 		env.AUTHORIZATION_BACKEND,
 	);
 	const binding = await pool.query(
-		"SELECT 1 FROM foundation.installation WHERE installation_id=$1 AND binding_id=$2 AND recovery_epoch=$3",
-		[publication.installationId, publication.bindingId, publication.epoch],
+		"SELECT 1 FROM foundation.installation WHERE installation_id=$1 AND binding_id=$2 AND recovery_epoch=$3 AND backend=$4 AND authorization_generation=$5",
+		[
+			publication.installationId,
+			publication.bindingId,
+			publication.epoch,
+			publication.backend,
+			publication.generation,
+		],
 	);
 	if (binding.rowCount !== 1) throw new Error("Worker readiness required");
 }

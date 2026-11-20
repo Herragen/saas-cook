@@ -1,5 +1,7 @@
 # Developing features in the Foundation
 
+Authorization backend extension: feature services use shared hooks; preserve identical scoped-role/grant behavior under RBAC and OpenFGA. No feature may assume a running OpenFGA service or bypass independent readiness in RBAC mode. See [backend protocol](authorization-backends.md).
+
 Repository skills guide ordinary source edits; they are not a runtime customer-prompt interface or a feature generator. Start with [AGENTS.md](../../AGENTS.md), the current diff and the applicable Markdown brief. Preserve custom code, data and history. A small edit does not require a new brief or fixed questionnaire. Repeating satisfied work should produce no unnecessary artifact; resuming requires inspection of actual source, migration state and prior receipts.
 
 ## Current implementation map

@@ -22,7 +22,7 @@ export async function bootstrap(
 ): Promise<"completed" | "already-completed"> {
 	safeIdentifier(options.installationId);
 	// Preserve legacy programmatic bootstrap callers; CLI explicitly selects its default.
-	const backend = options.backend ?? "openfga";
+	const backend = options.backend ?? (options.openfgaUrl ? "openfga" : "rbac");
 	await initializeControlStore(options.controlPool);
 	const control = await options.controlPool.connect();
 	const app = await options.applicationPool.connect();

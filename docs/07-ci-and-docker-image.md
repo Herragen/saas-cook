@@ -1,5 +1,7 @@
 # 7. CI and Docker image build
 
+Customer authorization defaults to scoped RBAC; OpenFGA and its datastore are required only for configured OpenFGA customer authorization or optional backoffice. The image also packages `authz-switch`. Run migrations and independent schema updates before controlled cutover; see [deployment order](development/authorization-backends.md). Image acceptance includes RBAC startup without an OpenFGA URL.
+
 ## Backoffice first-slice extension
 
 The default final `app` target remains `saas-cook` with combined customer web/worker and existing one-off commands. Optional `backoffice` targets `saas-cook-backoffice`, with a separate Next standalone closure, static/public assets, startup validation and bounded signal forwarding. Shared frozen dependency stages do not couple Next builds. The new required `backoffice` CI job builds, browser-tests, packages, verifies and scans its exact image. See [runtime/compatibility details](backoffice/implementation.md); configured CI is not executed release evidence.

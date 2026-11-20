@@ -19,7 +19,10 @@ export default async function setup(config: FullConfig) {
 			probe.close((error) => (error ? reject(error) : resolve()));
 		});
 	});
-	const installation = await createTestInstallation();
+	const installation = await createTestInstallation({
+		backend:
+			process.env.E2E_AUTHORIZATION_BACKEND === "openfga" ? "openfga" : "rbac",
+	});
 	let storage: Awaited<ReturnType<typeof createTestFileStorage>> | undefined;
 	const previousEnv = Object.fromEntries(
 		Object.keys(installation.env).map((key) => [key, process.env[key]]),
@@ -130,6 +133,7 @@ export default async function setup(config: FullConfig) {
 					CONTROL_DATABASE_URL: installation.env.CONTROL_DATABASE_URL,
 					INSTALLATION_ID: installation.env.INSTALLATION_ID,
 					AUTH_SECRET: installation.env.AUTH_SECRET,
+					AUTHORIZATION_BACKEND: installation.env.AUTHORIZATION_BACKEND,
 					OPENFGA_API_URL: installation.env.OPENFGA_API_URL,
 				},
 				stdio: ["ignore", "pipe", "pipe"],

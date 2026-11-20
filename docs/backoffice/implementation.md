@@ -1,5 +1,11 @@
 # BO-01/02-S1 implementation and operation
 
+Customer RBAC deployments still need OpenFGA for optional backoffice. Configure
+`OPENFGA_API_URL` and start its profile with `COMPOSE_PROFILES=openfga bun run
+services:up`. Migration `0029_backoffice_authorization_compatibility` explicitly
+accepts the reviewed additive backend metadata and recovery changes; it preserves
+the exact schema gate, staff identity and grants. See [backend deployment order](../development/authorization-backends.md).
+
 Status: first slice implemented; release acceptance remains pending. [BO-00 decisions](bo-00.md) select the development defaults and list the external deployment/security decisions. No production staff, signing keys, migrations or infrastructure were provisioned.
 
 ## Scope and boundaries

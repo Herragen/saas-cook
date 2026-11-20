@@ -27,6 +27,7 @@ services:
       timeout: 2s
       retries: 30
   fga-migrate:
+    profiles: ["openfga"]
     image: openfga/openfga:v1.21.0@sha256:2113c664a486b5da8d7a2cdab479e0d4e30639c80fd2c000540f645c1dbc1e55
     depends_on:
       postgres: {condition: service_healthy}
@@ -35,6 +36,7 @@ services:
       OPENFGA_DATASTORE_ENGINE: postgres
       OPENFGA_DATASTORE_URI: postgres://postgres:local_phase1@postgres:5432/saas_cook_fga?sslmode=disable
   openfga:
+    profiles: ["openfga"]
     image: openfga/openfga:v1.21.0@sha256:2113c664a486b5da8d7a2cdab479e0d4e30639c80fd2c000540f645c1dbc1e55
     depends_on:
       fga-migrate: {condition: service_completed_successfully}

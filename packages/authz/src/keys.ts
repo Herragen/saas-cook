@@ -207,13 +207,14 @@ export function createApiKeyService(options: {
 			return transaction(organizationId, null, false, async (client) => {
 				const state = await options.authorization.publication(client);
 				const active = await client.query(
-					"SELECT 1 FROM tenancy.organizations o JOIN tenancy.authorization_revisions r ON r.organization_id=o.id WHERE o.id=$1 AND o.status='active' AND r.ready AND r.recovery_epoch=$2 AND r.store_id=$3 AND r.model_id=$4 AND r.model_hash=$5 AND r.desired_revision=r.applied_revision",
+					"SELECT 1 FROM tenancy.organizations o JOIN tenancy.authorization_revisions r ON r.organization_id=o.id WHERE o.id=$1 AND o.status='active' AND r.ready AND r.recovery_epoch=$2 AND r.store_id IS NOT DISTINCT FROM $3::text AND r.model_id IS NOT DISTINCT FROM $4::text AND r.model_hash=$5 AND r.desired_revision=r.applied_revision AND r.evaluation_mode=$6",
 					[
 						organizationId,
 						state.epoch,
 						state.storeId,
 						state.modelId,
 						state.modelHash,
+						state.backend === "rbac" ? "rbac-v1" : "contextual-v1",
 					],
 				);
 				if (!active.rowCount) throw new ResourceAuthorizationDenied();
