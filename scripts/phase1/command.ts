@@ -59,6 +59,7 @@ if (!mode || !modes.includes(mode)) {
 			controlPool,
 			installationId: env.INSTALLATION_ID,
 			openfgaUrl: env.OPENFGA_API_URL,
+			backend: env.AUTHORIZATION_BACKEND,
 			async notify(client, notification) {
 				await enqueueIdentityEmail(client, {
 					secret: env.AUTH_SECRET,
@@ -108,6 +109,7 @@ if (!mode || !modes.includes(mode)) {
 			controlPool,
 			installationId: env.INSTALLATION_ID,
 			openfgaUrl: env.OPENFGA_API_URL,
+			backend: env.AUTHORIZATION_BACKEND,
 		});
 		process.stdout.write(
 			result === "already-completed"

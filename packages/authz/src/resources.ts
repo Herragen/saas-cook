@@ -1,7 +1,11 @@
 import { createHash } from "node:crypto";
 import type { Pool, PoolClient } from "pg";
 import { evaluatePolicy, type PolicyCheck } from "./backend";
-import { getPublication, type Publication } from "./control";
+import {
+	type AuthorizationBackend,
+	getPublication,
+	type Publication,
+} from "./control";
 import {
 	type ContextGrant,
 	modelHash,
@@ -81,7 +85,8 @@ export async function currentServiceKey(
 export function createResourceAuthorization(options: {
 	controlPool: Pool;
 	installationId: string;
-	openfgaUrl: string;
+	openfgaUrl?: string;
+	backend?: AuthorizationBackend;
 }) {
 	async function prepareResource(
 		client: PoolClient,
@@ -113,6 +118,7 @@ export function createResourceAuthorization(options: {
 		const state = await getPublication(
 			options.controlPool,
 			options.installationId,
+			options.backend,
 		);
 		const isService = "kind" in actor && actor.kind === "service";
 		const sessionDeadline = isService
@@ -158,9 +164,9 @@ export function createResourceAuthorization(options: {
 		  AND (g.expires_at IS NULL OR g.expires_at>clock_timestamp())
 		  AND ((m.id IS NOT NULL AND (g.membership_id=m.id OR EXISTS(SELECT 1 FROM tenancy.team_members tm WHERE tm.organization_id=g.organization_id AND tm.team_id=g.team_id AND tm.membership_id=m.id))) OR ($10::uuid IS NOT NULL AND g.service_account_id=$10)) LIMIT 101
 		 ) edge) grants ON true
-		 WHERE o.id=$1 AND o.status='active' AND revision.ready AND revision.desired_revision=revision.applied_revision AND revision.evaluation_mode='contextual-v1'
-		 AND revision.recovery_epoch=$2 AND revision.store_id=$3 AND revision.model_id=$4 AND revision.model_hash=$5
-		 AND EXISTS(SELECT 1 FROM foundation.installation WHERE installation_id=$6 AND binding_id=$11 AND recovery_epoch=$2)`,
+		 WHERE o.id=$1 AND o.status='active' AND revision.ready AND revision.desired_revision=revision.applied_revision AND revision.evaluation_mode=CASE WHEN $12::text='rbac' THEN 'rbac-v1' ELSE 'contextual-v1' END
+		 AND revision.recovery_epoch=$2 AND revision.store_id IS NOT DISTINCT FROM $3::text AND revision.model_id IS NOT DISTINCT FROM $4::text AND revision.model_hash=$5
+		 AND EXISTS(SELECT 1 FROM foundation.installation WHERE installation_id=$6 AND binding_id=$11 AND recovery_epoch=$2 AND backend=$12 AND authorization_generation=$13)`,
 				[
 					organizationId,
 					state.epoch,
@@ -173,6 +179,8 @@ export function createResourceAuthorization(options: {
 					target.type,
 					isService ? actor.serviceAccountId : null,
 					state.bindingId,
+					state.backend,
+					state.generation,
 				],
 			)
 		).rows[0];
@@ -297,8 +305,11 @@ export function createResourceAuthorization(options: {
 		const current = await getPublication(
 			options.controlPool,
 			options.installationId,
+			options.backend,
 		);
 		if (
+			current.generation !== state.generation ||
+			current.backend !== state.backend ||
 			current.epoch !== state.epoch ||
 			current.modelId !== state.modelId ||
 			current.storeId !== state.storeId
@@ -429,8 +440,11 @@ export function createResourceAuthorization(options: {
 		const current = await getPublication(
 			options.controlPool,
 			options.installationId,
+			options.backend,
 		);
 		if (
+			current.generation !== common.state.generation ||
+			current.backend !== common.state.backend ||
 			current.epoch !== common.state.epoch ||
 			current.modelId !== common.state.modelId ||
 			current.storeId !== common.state.storeId

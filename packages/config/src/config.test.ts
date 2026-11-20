@@ -164,3 +164,22 @@ it("keeps storage disabled by default and refuses incomplete file credentials wi
 		publicConfig({ ...valid, FILES_S3_UPLOAD_SECRET: "sensitive" }),
 	).not.toHaveProperty("FILES_S3_UPLOAD_SECRET");
 });
+
+it("defaults to RBAC without OpenFGA and requires explicit OpenFGA configuration", () => {
+	const withoutFga = { ...valid, OPENFGA_API_URL: undefined };
+	expect(readWebEnv(withoutFga).AUTHORIZATION_BACKEND).toBe("rbac");
+	expect(readWorkerEnv(withoutFga).AUTHORIZATION_BACKEND).toBe("rbac");
+	expect(() =>
+		readWebEnv({ ...withoutFga, AUTHORIZATION_BACKEND: "openfga" }),
+	).toThrow("OpenFGA backend requires");
+	expect(() =>
+		readWorkerEnv({ ...withoutFga, AUTHORIZATION_BACKEND: "openfga" }),
+	).toThrow("OpenFGA backend requires");
+	expect(() =>
+		readWebEnv({ ...valid, AUTHORIZATION_BACKEND: "unknown" }),
+	).toThrow();
+	expect(
+		readWebEnv({ ...valid, AUTHORIZATION_BACKEND: "openfga" })
+			.AUTHORIZATION_BACKEND,
+	).toBe("openfga");
+});

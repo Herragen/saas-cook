@@ -190,6 +190,13 @@
 			"when": 1792688615444,
 			"tag": "0026_backoffice_directory",
 			"breakpoints": true
+		},
+		{
+			"idx": 27,
+			"version": "7",
+			"when": 1795168355936,
+			"tag": "0027_authorization_backends",
+			"breakpoints": true
 		}
 	]
 }

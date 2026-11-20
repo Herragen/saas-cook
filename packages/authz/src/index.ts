@@ -1,6 +1,10 @@
 import type { Pool, PoolClient } from "pg";
 import { evaluatePolicy } from "./backend";
-import { assertBinding, getPublication } from "./control";
+import {
+	type AuthorizationBackend,
+	assertBinding,
+	getPublication,
+} from "./control";
 import { modelHash, type Permission, type Role } from "./model";
 import { createResourceAuthorization } from "./resources";
 
@@ -11,15 +15,22 @@ export {
 	ResourceAuthorizationDenied,
 	type ServiceResourceActor,
 } from "./resources";
+/**
+ * Build fenced authorization hooks for tenancy and resource services.
+ * @param options - Independent control store, installation, optional expected backend and OpenFGA endpoint.
+ * @returns Hooks that load current source state and deny on policy, readiness or expiry failure.
+ */
 export function createAuthorizationService(options: {
 	controlPool: Pool;
 	installationId: string;
-	openfgaUrl: string;
+	openfgaUrl?: string;
+	backend?: AuthorizationBackend;
 }) {
 	async function publication(client: PoolClient) {
 		const state = await getPublication(
 			options.controlPool,
 			options.installationId,
+			options.backend,
 		);
 		await assertBinding(client, state);
 		return state;
@@ -27,9 +38,16 @@ export function createAuthorizationService(options: {
 	async function initialize(client: PoolClient, organizationId: string) {
 		const state = await publication(client);
 		await client.query(
-			`INSERT INTO tenancy.authorization_revisions (organization_id,store_id,model_id,model_hash,recovery_epoch)
-      VALUES($1,$2,$3,$4,$5)`,
-			[organizationId, state.storeId, state.modelId, modelHash, state.epoch],
+			`INSERT INTO tenancy.authorization_revisions (organization_id,store_id,model_id,model_hash,recovery_epoch,evaluation_mode)
+      VALUES($1,$2,$3,$4,$5,$6)`,
+			[
+				organizationId,
+				state.storeId,
+				state.modelId,
+				modelHash,
+				state.epoch,
+				state.backend === "rbac" ? "rbac-v1" : "contextual-v1",
+			],
 		);
 	}
 	async function sourceCommit(client: PoolClient, organizationId: string) {
@@ -38,7 +56,7 @@ export function createAuthorizationService(options: {
 		const changed = await client.query(
 			`UPDATE tenancy.authorization_revisions
       SET desired_revision=desired_revision+1, applied_revision=desired_revision+1,updated_at=clock_timestamp()
-      WHERE organization_id=$1 AND evaluation_mode='contextual-v1' RETURNING desired_revision`,
+      WHERE organization_id=$1 AND evaluation_mode IN ('contextual-v1','rbac-v1') RETURNING desired_revision`,
 			[organizationId],
 		);
 		if (changed.rowCount !== 1)
@@ -63,8 +81,8 @@ export function createAuthorizationService(options: {
       JOIN tenancy.authorization_revisions r ON r.organization_id=o.id
       WHERE m.organization_id=$1 AND m.user_id=$2 AND m.status='active' AND o.status='active'
         AND (m.expires_at IS NULL OR m.expires_at>clock_timestamp())
-        AND r.ready AND r.desired_revision=r.applied_revision AND r.evaluation_mode='contextual-v1'
-        AND r.recovery_epoch=$3 AND r.store_id=$4 AND r.model_id=$5 AND r.model_hash=$6`,
+        AND r.ready AND r.desired_revision=r.applied_revision AND r.evaluation_mode=$7
+        AND r.recovery_epoch=$3 AND r.store_id IS NOT DISTINCT FROM $4::text AND r.model_id IS NOT DISTINCT FROM $5::text AND r.model_hash=$6`,
 			[
 				organizationId,
 				actorId,
@@ -72,6 +90,7 @@ export function createAuthorizationService(options: {
 				state.storeId,
 				state.modelId,
 				modelHash,
+				state.backend === "rbac" ? "rbac-v1" : "contextual-v1",
 			],
 		);
 		const membership = source.rows[0];
@@ -114,8 +133,11 @@ export function createAuthorizationService(options: {
 		const current = await getPublication(
 			options.controlPool,
 			options.installationId,
+			options.backend,
 		);
 		if (
+			current.generation !== state.generation ||
+			current.backend !== state.backend ||
 			current.epoch !== state.epoch ||
 			current.modelId !== state.modelId ||
 			current.storeId !== state.storeId

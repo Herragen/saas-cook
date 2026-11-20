@@ -31,7 +31,8 @@ function createRuntime() {
 	const applicationPool = pool(env.DATABASE_URL);
 	const identityPool = pool(env.IDENTITY_DATABASE_URL);
 	const controlPool = pool(env.CONTROL_DATABASE_URL);
-	const readiness = () => getPublication(controlPool, env.INSTALLATION_ID);
+	const readiness = () =>
+		getPublication(controlPool, env.INSTALLATION_ID, env.AUTHORIZATION_BACKEND);
 	const identity = createIdentityRuntime(identityPool, {
 		origin: env.APP_ORIGIN,
 		secret: env.AUTH_SECRET,
@@ -42,6 +43,7 @@ function createRuntime() {
 		controlPool,
 		installationId: env.INSTALLATION_ID,
 		openfgaUrl: env.OPENFGA_API_URL,
+		backend: env.AUTHORIZATION_BACKEND,
 	});
 	const tenancy = createTenancyService(applicationPool, {
 		...authorization,

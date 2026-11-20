@@ -14,7 +14,8 @@ export async function runOwnerCommand(options: {
 	applicationPool: Pool;
 	controlPool: Pool;
 	installationId: string;
-	openfgaUrl: string;
+	openfgaUrl?: string;
+	backend?: "rbac" | "openfga";
 	notify: TenancyHooks["notify"];
 }): Promise<void> {
 	if ((await stat(options.approvalFile)).size > 16_384)
@@ -133,6 +134,7 @@ export async function runOwnerCommand(options: {
 					controlPool: options.controlPool,
 					installationId: options.installationId,
 					openfgaUrl: options.openfgaUrl,
+					backend: options.backend,
 				});
 				const service = createTenancyService(options.applicationPool, {
 					...authorization,

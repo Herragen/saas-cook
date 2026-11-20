@@ -4,14 +4,19 @@ import { modelHash, safeIdentifier } from "./model";
 import { initializeOperatorPublication } from "./platform/schema";
 import { initializeRecovery } from "./recovery";
 
+export type AuthorizationBackend = "rbac" | "openfga";
+
 export interface Publication {
+	backend: AuthorizationBackend;
+	generation: string;
 	installationId: string;
 	bindingId: string;
 	epoch: string;
-	storeId: string;
-	modelId: string;
+	storeId: string | null;
+	modelId: string | null;
 	modelHash: string;
 }
+/** Apply additive, idempotent independent control-schema upgrades using the control-admin role. */
 export async function initializeControlStore(pool: Pool): Promise<void> {
 	const client = await pool.connect();
 	try {
@@ -57,6 +62,10 @@ export async function initializeControlStore(pool: Pool): Promise<void> {
       END $migration$;
       GRANT USAGE ON SCHEMA control TO saas_cook_control_reader;
       GRANT SELECT ON control.installations TO saas_cook_control_reader;`);
+		await client.query(`ALTER TABLE control.installations ADD COLUMN IF NOT EXISTS backend text NOT NULL DEFAULT 'openfga' CHECK (backend IN ('rbac','openfga'));
+      ALTER TABLE control.installations ADD COLUMN IF NOT EXISTS authorization_generation bigint NOT NULL DEFAULT 1 CHECK (authorization_generation>0);
+      ALTER TABLE control.installations DROP CONSTRAINT IF EXISTS installations_check;
+      ALTER TABLE control.installations ADD CONSTRAINT installations_check CHECK (state <> 'ready' OR (ready_at IS NOT NULL AND ((backend='rbac' AND store_id IS NULL AND model_id IS NULL) OR (backend='openfga' AND store_id IS NOT NULL AND model_id IS NOT NULL))));`);
 		await initializeOperatorPublication(client);
 		await initializeJournal(client);
 		await initializeRecovery(client);
@@ -68,13 +77,21 @@ export async function initializeControlStore(pool: Pool): Promise<void> {
 		client.release();
 	}
 }
+/**
+ * Read the independent ready policy binding for an installation.
+ * @param controlPool - Restricted reader connection, or a privileged command connection.
+ * @param installationId - Installation UUID; never inferred from a browser preference.
+ * @param expectedBackend - Optional process configuration; mismatches fail closed.
+ * @returns The current backend, generation and recovery binding; throws if unready or incompatible.
+ */
 export async function getPublication(
 	controlPool: Pool | PoolClient,
 	installationId: string,
+	expectedBackend?: AuthorizationBackend,
 ): Promise<Publication> {
 	safeIdentifier(installationId);
 	const result = await controlPool.query(
-		`SELECT installation_id AS "installationId", binding_id AS "bindingId", epoch,
+		`SELECT installation_id AS "installationId", binding_id AS "bindingId", epoch, backend, authorization_generation::text AS generation,
     store_id AS "storeId", model_id AS "modelId", model_hash AS "modelHash"
     FROM control.installations WHERE installation_id=$1 AND state='ready'`,
 		[installationId],
@@ -83,20 +100,31 @@ export async function getPublication(
 	if (
 		!state ||
 		state.modelHash !== modelHash ||
-		!state.modelId ||
-		!state.storeId
+		!["rbac", "openfga"].includes(state.backend) ||
+		(expectedBackend !== undefined && state.backend !== expectedBackend) ||
+		(state.backend === "openfga"
+			? !state.modelId || !state.storeId
+			: state.modelId !== null || state.storeId !== null)
 	)
 		throw new Error("Independent authorization readiness required");
 	return state;
 }
+/** Verify the application connection belongs to the independent epoch and authorization generation; throw on mismatch. */
 export async function assertBinding(
 	client: PoolClient,
-	publication: Publication,
+	publication: Pick<Publication, "installationId" | "bindingId" | "epoch"> &
+		Partial<Publication>,
 ): Promise<void> {
 	const binding = await client.query(
 		`SELECT 1 FROM foundation.installation
-    WHERE installation_id=$1 AND binding_id=$2 AND recovery_epoch=$3`,
-		[publication.installationId, publication.bindingId, publication.epoch],
+    WHERE installation_id=$1 AND binding_id=$2 AND recovery_epoch=$3 AND ($4::text IS NULL OR backend=$4) AND ($5::bigint IS NULL OR authorization_generation=$5)`,
+		[
+			publication.installationId,
+			publication.bindingId,
+			publication.epoch,
+			publication.backend ?? null,
+			publication.generation ?? null,
+		],
 	);
 	if (binding.rowCount !== 1)
 		throw new Error("Application database requires recovery revalidation");

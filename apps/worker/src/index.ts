@@ -44,6 +44,7 @@ const authorization = createAuthorizationService({
 	controlPool,
 	installationId: env.INSTALLATION_ID,
 	openfgaUrl: env.OPENFGA_API_URL,
+	backend: env.AUTHORIZATION_BACKEND,
 });
 const billingWorker =
 	env.BILLING_ENABLED === "true"
@@ -72,7 +73,7 @@ const platformModules = createPlatformRuntime(
 	pool,
 	controlPool,
 	backgroundActors(pool, () =>
-		getPublication(controlPool, env.INSTALLATION_ID),
+		getPublication(controlPool, env.INSTALLATION_ID, env.AUTHORIZATION_BACKEND),
 	),
 	async (m) => {
 		const content = await renderOptionalEmail({
@@ -92,7 +93,11 @@ const platformModules = createPlatformRuntime(
 let modulesTimer: NodeJS.Timeout | undefined,
 	pendingModules: Promise<void> | undefined;
 async function ready() {
-	const publication = await getPublication(controlPool, env.INSTALLATION_ID);
+	const publication = await getPublication(
+		controlPool,
+		env.INSTALLATION_ID,
+		env.AUTHORIZATION_BACKEND,
+	);
 	const binding = await pool.query(
 		"SELECT 1 FROM foundation.installation WHERE installation_id=$1 AND binding_id=$2 AND recovery_epoch=$3",
 		[publication.installationId, publication.bindingId, publication.epoch],

@@ -515,6 +515,12 @@ export const installation = foundation.table(
 		singleton: boolean().default(true).primaryKey().notNull(),
 		installationId: uuid("installation_id").notNull(),
 		bindingId: uuid("binding_id").notNull(),
+		backend: text("backend").default("openfga").notNull(),
+		authorizationGeneration: bigint("authorization_generation", {
+			mode: "number",
+		})
+			.default(1)
+			.notNull(),
 		recoveryEpoch: uuid("recovery_epoch").notNull(),
 		createdAt: timestamp("created_at", { withTimezone: true, mode: "date" })
 			.defaultNow()
@@ -523,6 +529,11 @@ export const installation = foundation.table(
 	(table) => [
 		unique("installation_installation_id_key").on(table.installationId),
 		check("installation_singleton_check", sql`singleton`),
+		check("installation_backend_check", sql`backend IN ('rbac','openfga')`),
+		check(
+			"installation_authorization_generation_check",
+			sql`authorization_generation > 0`,
+		),
 	],
 );
 
@@ -542,8 +553,8 @@ export const authorizationRevisions = tenancy
 			evaluationMode: text("evaluation_mode")
 				.default("contextual-v1")
 				.notNull(),
-			storeId: text("store_id").notNull(),
-			modelId: text("model_id").notNull(),
+			storeId: text("store_id"),
+			modelId: text("model_id"),
 			modelHash: text("model_hash").notNull(),
 			recoveryEpoch: uuid("recovery_epoch").notNull(),
 			ready: boolean().default(true).notNull(),
@@ -580,8 +591,12 @@ export const authorizationRevisions = tenancy
 				sql`applied_revision > 0`,
 			),
 			check(
+				"authorization_revisions_backend_binding_check",
+				sql`(evaluation_mode='rbac-v1' AND store_id IS NULL AND model_id IS NULL) OR (evaluation_mode='contextual-v1' AND store_id IS NOT NULL AND model_id IS NOT NULL)`,
+			),
+			check(
 				"authorization_revisions_evaluation_mode_check",
-				sql`evaluation_mode = 'contextual-v1'::text`,
+				sql`evaluation_mode IN ('contextual-v1','rbac-v1')`,
 			),
 		],
 	)

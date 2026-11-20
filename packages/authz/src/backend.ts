@@ -6,6 +6,7 @@ import {
 	type Permission,
 	type ResourcePermission,
 } from "./model";
+import { evaluateRbac } from "./rbac";
 
 /** Trusted policy inputs loaded under the caller's lifecycle and organization fences. */
 export type PolicyCheck =
@@ -28,12 +29,13 @@ export type PolicyCheck =
 export async function evaluatePolicy(
 	state: Publication,
 	check: PolicyCheck,
-	openfgaUrl: string,
+	openfgaUrl?: string,
 ): Promise<boolean> {
 	const context =
 		check.kind === "organization"
 			? compileContext(check.input)
 			: compileResourceContext(check.input);
+	if (state.backend === "rbac") return evaluateRbac(check);
 	return checkContext(
 		openfgaUrl,
 		state.storeId,

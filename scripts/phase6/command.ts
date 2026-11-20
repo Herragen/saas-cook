@@ -100,6 +100,7 @@ try {
 				controlPool: control,
 				installationId: env.INSTALLATION_ID,
 				openfgaUrl: env.OPENFGA_API_URL,
+				backend: env.AUTHORIZATION_BACKEND,
 			});
 			const analytics = createAnalyticsService(
 				application,

@@ -7,7 +7,9 @@ import { dropTestDatabase } from "./database";
 const exec = promisify(execFile);
 
 /** Test-only installation: never reuse, clear, or bootstrap an ambient application database. */
-export async function createTestInstallation() {
+export async function createTestInstallation(
+	options: { backend?: "rbac" | "openfga" } = {},
+) {
 	const adminUrl =
 		process.env.TEST_DATABASE_ADMIN_URL ??
 		"postgres://postgres:local_phase1@127.0.0.1:55433/postgres";
@@ -49,6 +51,7 @@ export async function createTestInstallation() {
 			"saas_cook_control_reader",
 			"local_phase2_control",
 		),
+		AUTHORIZATION_BACKEND: options.backend ?? "openfga",
 		INSTALLATION_ID: installationId,
 		OPENFGA_API_URL: fgaUrl,
 		AUTH_SECRET: "local_phase2_synthetic_secret_not_for_production_0001",
@@ -120,6 +123,7 @@ export async function createTestInstallation() {
 			NODE_ENV: "test",
 			MIGRATION_DATABASE_URL: migrationUrl,
 			CONTROL_ADMIN_DATABASE_URL: controlUrl,
+			AUTHORIZATION_BACKEND: options.backend ?? "openfga",
 			INSTALLATION_ID: installationId,
 			OPENFGA_API_URL: fgaUrl,
 		};
