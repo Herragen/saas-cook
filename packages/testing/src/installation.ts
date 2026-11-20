@@ -72,21 +72,24 @@ export async function createTestInstallation(
 			try {
 				const state = await control
 					.query(
-						"SELECT store_id FROM control.installations WHERE installation_id=$1",
+						`SELECT store_id FROM control.installations WHERE installation_id=$1
+ UNION SELECT target->>'storeId' AS store_id FROM control.backend_switches WHERE installation_id=$1
+ UNION SELECT source->>'storeId' AS store_id FROM control.backend_switches WHERE installation_id=$1
+ UNION SELECT store_id FROM control.recovery_runs WHERE installation_id=$1`,
 						[installationId],
 					)
 					.catch(() => ({ rows: [] }));
-				const storeId = state.rows[0]?.store_id;
-				if (storeId) {
-					if (!/^[A-Z0-9]{26}$/.test(storeId))
-						throw new Error("Invalid test model receipt");
-					const response = await fetch(
-						`${fgaUrl.replace(/\/$/, "")}/stores/${storeId}`,
-						{ method: "DELETE", signal: AbortSignal.timeout(5_000) },
-					);
-					if (!response.ok)
-						throw new Error("Test authorization store cleanup failed");
-				}
+				for (const { store_id: storeId } of state.rows)
+					if (storeId) {
+						if (!/^[A-Z0-9]{26}$/.test(storeId))
+							throw new Error("Invalid test model receipt");
+						const response = await fetch(
+							`${fgaUrl.replace(/\/$/, "")}/stores/${storeId}`,
+							{ method: "DELETE", signal: AbortSignal.timeout(5_000) },
+						);
+						if (!response.ok)
+							throw new Error("Test authorization store cleanup failed");
+					}
 			} catch (error) {
 				failures.push(error);
 			} finally {

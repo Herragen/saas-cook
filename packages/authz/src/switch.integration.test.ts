@@ -1,0 +1,206 @@
+import { randomUUID } from "node:crypto";
+import { Pool } from "pg";
+import { afterEach, expect, it } from "vitest";
+import { resourceFixture } from "../../../scripts/phase3/fixture";
+import { withTenantTransaction } from "../../db/src/tenancy";
+import { evaluatePolicy, type PolicyCheck } from "./backend";
+import { getPublication } from "./control";
+import { createAuthorizationService } from "./index";
+import { switchAuthorization } from "./switch";
+
+const cleanup: Array<() => Promise<void>> = [];
+afterEach(async () => {
+	for (const action of cleanup.splice(0).reverse()) await action();
+});
+
+async function fixture() {
+	const f = await resourceFixture({ backend: "rbac" });
+	cleanup.push(f.cleanup);
+	const control = new Pool({ connectionString: f.installation.controlUrl });
+	cleanup.push(() => control.end());
+	const owner = await f.user(),
+		member = await f.user();
+	const org = (await f.organization(owner)).id;
+	const membership = await f.member(owner, org, member);
+	const project = await f.resources.createProject(owner, org, {
+		name: "Preserved",
+		slug: "preserved",
+		operationKey: randomUUID(),
+	});
+	await f.resources.grant(owner, org, {
+		resourceId: project.id,
+		subject: { kind: "membership", id: membership },
+		relation: "viewer",
+		operationKey: randomUUID(),
+	});
+	const options = {
+		applicationPool: f.app,
+		controlPool: control,
+		installationId: f.installation.env.INSTALLATION_ID,
+		openfgaUrl: f.installation.env.OPENFGA_API_URL,
+		isolationEvidence: "synthetic-stopped-processes",
+	};
+	return { ...f, control, owner, member, org, project, options };
+}
+
+it("switches both directions without changing grants, identities or recovery epoch and rejects stale runtime mode", async () => {
+	const f = await fixture();
+	const before = await getPublication(f.reader, f.options.installationId);
+	const grants = (await f.app.query("SELECT * FROM tenancy.resource_grants"))
+		.rows;
+	const memberships = (
+		await f.app.query("SELECT * FROM tenancy.memberships ORDER BY id")
+	).rows;
+	await expect(
+		switchAuthorization({ ...f.options, to: "openfga", dryRun: true }),
+	).resolves.toMatchObject({ generation: "2", dryRun: true });
+	expect(await getPublication(f.reader, f.options.installationId)).toEqual(
+		before,
+	);
+	await expect(
+		switchAuthorization({
+			...f.options,
+			to: "openfga",
+			openfgaUrl: "http://127.0.0.1:1",
+		}),
+	).rejects.toThrow();
+	expect(await getPublication(f.reader, f.options.installationId)).toEqual(
+		before,
+	);
+	await switchAuthorization({ ...f.options, to: "openfga" });
+	const fga = await getPublication(
+		f.reader,
+		f.options.installationId,
+		"openfga",
+	);
+	expect(fga).toMatchObject({ epoch: before.epoch, generation: "2" });
+	await expect(
+		f.resources.getProject(f.member, f.org, { id: f.project.id }),
+	).rejects.toThrow();
+	const authorization = createAuthorizationService({
+		controlPool: f.reader,
+		installationId: f.options.installationId,
+		backend: "openfga",
+		openfgaUrl: f.options.openfgaUrl,
+	});
+	await withTenantTransaction(f.web, f.org, [f.member.userId], false, (c) =>
+		authorization.authorizeResource(
+			c,
+			f.member,
+			f.org,
+			{ type: "project", id: f.project.id },
+			"read",
+		),
+	);
+	// A common, independently bounded snapshot must produce identical decisions remotely and locally.
+	for (const role of ["owner", "admin", "member", "billing"] as const)
+		for (const relation of [
+			undefined,
+			"viewer",
+			"editor",
+			"manager",
+			"denied",
+		] as const)
+			for (const permission of [
+				"read",
+				"update",
+				"share",
+				"delete",
+				"restore",
+				"manage",
+			] as const) {
+				const check: PolicyCheck = {
+					kind: "resource",
+					permission,
+					input: {
+						organizationId: "parity",
+						epoch: before.epoch,
+						actorId: "actor",
+						actorType: "user",
+						role,
+						creator: true,
+						target: { type: "project", id: "project" },
+						grants: relation
+							? [{ resourceId: "project", relation, teamId: "team" }]
+							: [],
+					},
+				};
+				expect(await evaluatePolicy(fga, check, f.options.openfgaUrl)).toBe(
+					await evaluatePolicy(before, check),
+				);
+			}
+	await switchAuthorization({
+		...f.options,
+		to: "rbac",
+		openfgaUrl: undefined,
+	});
+	await expect(
+		f.resources.getProject(f.member, f.org, { id: f.project.id }),
+	).resolves.toMatchObject({ id: f.project.id });
+	expect(
+		await getPublication(f.reader, f.options.installationId),
+	).toMatchObject({
+		epoch: before.epoch,
+		generation: "3",
+		storeId: null,
+		modelId: null,
+	});
+	expect(
+		(await f.app.query("SELECT * FROM tenancy.resource_grants")).rows,
+	).toEqual(grants);
+	expect(
+		(await f.app.query("SELECT * FROM tenancy.memberships ORDER BY id")).rows,
+	).toEqual(memberships);
+	await switchAuthorization({ ...f.options, to: "rbac" });
+	expect(
+		(await getPublication(f.reader, f.options.installationId)).generation,
+	).toBe("3");
+});
+
+it("keeps interrupted switches closed and resumes application and control cutover idempotently", async () => {
+	const f = await fixture();
+	await f.app.query(`CREATE FUNCTION foundation.fail_test_switch() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN RAISE EXCEPTION 'synthetic switch interruption'; END $$;
+ CREATE TRIGGER fail_test_switch BEFORE UPDATE ON foundation.installation FOR EACH ROW EXECUTE FUNCTION foundation.fail_test_switch();`);
+	await expect(
+		switchAuthorization({ ...f.options, to: "openfga" }),
+	).rejects.toThrow("synthetic switch interruption");
+	await expect(
+		getPublication(f.reader, f.options.installationId),
+	).rejects.toThrow("readiness");
+	await expect(
+		switchAuthorization({ ...f.options, to: "rbac" }),
+	).rejects.toThrow("Interrupted switch");
+	await f.app.query(
+		"DROP TRIGGER fail_test_switch ON foundation.installation; DROP FUNCTION foundation.fail_test_switch()",
+	);
+	await switchAuthorization({ ...f.options, to: "openfga" });
+	expect(
+		(await getPublication(f.reader, f.options.installationId)).generation,
+	).toBe("2");
+	const receipt = (
+		await f.control.query("SELECT * FROM control.backend_switches")
+	).rows[0];
+	// Simulate a crash after the application commit, before independent publication.
+	await f.control.query("BEGIN");
+	await f.control.query(
+		"UPDATE control.backend_switches SET completed_at=NULL",
+	);
+	await f.control.query(
+		"UPDATE control.installations SET state='switching',backend='rbac',authorization_generation=1,store_id=NULL,model_id=NULL",
+	);
+	await f.control.query("COMMIT");
+	await switchAuthorization({ ...f.options, to: "openfga" });
+	expect(
+		(await getPublication(f.reader, f.options.installationId)).generation,
+	).toBe("2");
+	expect(
+		(await f.control.query("SELECT target FROM control.backend_switches"))
+			.rows[0].target,
+	).toEqual(receipt.target);
+	await f.control.query(
+		"UPDATE control.installations SET state='recovery_required'",
+	);
+	await expect(
+		switchAuthorization({ ...f.options, to: "rbac" }),
+	).rejects.toThrow("Ready installation");
+});

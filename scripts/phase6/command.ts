@@ -86,7 +86,7 @@ try {
 		} else if (mode === "recovery") {
 			if (
 				!env.INSTALLATION_ID ||
-				!env.OPENFGA_API_URL ||
+				(env.AUTHORIZATION_BACKEND === "openfga" && !env.OPENFGA_API_URL) ||
 				!env.RECOVERY_PUBLIC_KEY ||
 				!env.AUTH_SECRET
 			)
@@ -171,6 +171,7 @@ try {
 				application: createRecoveryApplication(application, cleanup),
 				installationId: env.INSTALLATION_ID,
 				openfgaUrl: env.OPENFGA_API_URL,
+				backend: env.AUTHORIZATION_BACKEND,
 				publicKey: env.RECOVERY_PUBLIC_KEY,
 				envelope: await json(arg("--approval")),
 			});

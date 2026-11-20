@@ -66,6 +66,15 @@ export async function initializeControlStore(pool: Pool): Promise<void> {
       ALTER TABLE control.installations ADD COLUMN IF NOT EXISTS authorization_generation bigint NOT NULL DEFAULT 1 CHECK (authorization_generation>0);
       ALTER TABLE control.installations DROP CONSTRAINT IF EXISTS installations_check;
       ALTER TABLE control.installations ADD CONSTRAINT installations_check CHECK (state <> 'ready' OR (ready_at IS NOT NULL AND ((backend='rbac' AND store_id IS NULL AND model_id IS NULL) OR (backend='openfga' AND store_id IS NOT NULL AND model_id IS NOT NULL))));`);
+		await client.query(`ALTER TABLE control.installations DROP CONSTRAINT IF EXISTS installations_state_check;
+ ALTER TABLE control.installations ADD CONSTRAINT installations_state_check CHECK (state IN ('initializing','ready','recovery_required','switching'));
+ CREATE TABLE IF NOT EXISTS control.backend_switches (
+ installation_id uuid NOT NULL REFERENCES control.installations, generation bigint NOT NULL,
+ to_backend text NOT NULL CHECK (to_backend IN ('rbac','openfga')), source jsonb NOT NULL,target jsonb NOT NULL,
+ isolation_evidence text NOT NULL, created_at timestamptz NOT NULL DEFAULT clock_timestamp(),completed_at timestamptz,
+ PRIMARY KEY(installation_id,generation));
+ CREATE UNIQUE INDEX IF NOT EXISTS backend_switches_pending ON control.backend_switches(installation_id) WHERE completed_at IS NULL;
+ GRANT SELECT ON control.backend_switches TO saas_cook_control_reader;`);
 		await initializeOperatorPublication(client);
 		await initializeJournal(client);
 		await initializeRecovery(client);

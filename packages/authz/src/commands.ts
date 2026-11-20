@@ -409,3 +409,5 @@ export async function upgradeAuthorization(
 		control.release();
 	}
 }
+
+export { switchAuthorization } from "./switch";

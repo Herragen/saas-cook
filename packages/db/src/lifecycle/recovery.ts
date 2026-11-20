@@ -212,11 +212,13 @@ export function createRecoveryApplication(
 		},
 		async publish(p) {
 			await transaction((c) =>
-				c.query("SELECT foundation.recovery_publish($1,$2,$3,$4)", [
+				c.query("SELECT foundation.recovery_publish($1,$2,$3,$4,$5,$6)", [
 					p.epoch,
 					p.storeId,
 					p.modelId,
 					p.modelHash,
+					p.backend,
+					p.generation,
 				]),
 			);
 		},
