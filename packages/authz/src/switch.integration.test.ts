@@ -80,6 +80,66 @@ it("exits with a failure when only the control database is reachable", async () 
 	});
 });
 
+it("confirms a completed switch when the original command is retried", async () => {
+	const f = await fixture();
+	await expect(
+		switchAuthorization({ ...f.options, backend: "openfga", to: "rbac" }),
+	).rejects.toThrow("Independent authorization readiness required");
+	const runSwitch = () =>
+		promisify(execFile)(
+			process.execPath,
+			[
+				"--import",
+				"tsx",
+				"scripts/phase1/command.ts",
+				"authz-switch",
+				"--to",
+				"openfga",
+				"--isolation-evidence",
+				f.options.isolationEvidence,
+			],
+			{
+				env: {
+					PATH: process.env.PATH,
+					NODE_ENV: "test",
+					AUTHORIZATION_BACKEND: "rbac",
+					INSTALLATION_ID: f.options.installationId,
+					OPENFGA_API_URL: f.options.openfgaUrl,
+					CONTROL_ADMIN_DATABASE_URL: f.installation.controlUrl,
+					MIGRATION_DATABASE_URL: f.installation.migrationUrl,
+				},
+				timeout: 10_000,
+			},
+		);
+	await expect(runSwitch()).resolves.toMatchObject({
+		stdout: "authz-switch completed.\n",
+	});
+	const snapshot = async () => ({
+		publication: await getPublication(f.reader, f.options.installationId),
+		receipts: (await f.control.query("SELECT * FROM control.backend_switches"))
+			.rows,
+		events: (
+			await f.control.query("SELECT * FROM control.security_events ORDER BY id")
+		).rows,
+		revisions: (
+			await f.app.query("SELECT * FROM tenancy.authorization_revisions")
+		).rows,
+	});
+	const completed = await snapshot();
+	expect(completed.publication).toMatchObject({
+		backend: "openfga",
+		generation: "2",
+	});
+	await expect(runSwitch()).resolves.toMatchObject({
+		stdout: "authz-switch completed.\n",
+	});
+	expect(await snapshot()).toEqual(completed);
+	await f.app.query("UPDATE tenancy.authorization_revisions SET ready=false");
+	await expect(
+		switchAuthorization({ ...f.options, backend: "rbac", to: "openfga" }),
+	).rejects.toThrow("Current sources require recovery or model upgrade");
+});
+
 it("switches both directions without changing grants, identities or recovery epoch and rejects stale runtime mode", async () => {
 	const f = await fixture();
 	const before = await getPublication(f.reader, f.options.installationId);
@@ -188,7 +248,14 @@ it("switches both directions without changing grants, identities or recovery epo
 	expect(
 		(await f.app.query("SELECT * FROM tenancy.memberships ORDER BY id")).rows,
 	).toEqual(memberships);
-	await switchAuthorization({ ...f.options, to: "rbac" });
+	await expect(
+		switchAuthorization({
+			...f.options,
+			backend: "openfga",
+			to: "rbac",
+			openfgaUrl: undefined,
+		}),
+	).resolves.toEqual({ backend: "rbac", generation: "3", dryRun: false });
 	expect(
 		(await getPublication(f.reader, f.options.installationId)).generation,
 	).toBe("3");

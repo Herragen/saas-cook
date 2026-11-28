@@ -75,6 +75,11 @@ with the source backend configuration and isolation evidence. The independent
 receipt determines whether the application transaction committed; an already
 applied cutover is verified rather than repeated. A different target is rejected
 while a transition is pending. Do not manually edit readiness or generation.
+
+If the final response was lost, the same command with the original source
+configuration confirms completion when the active publication matches its
+completed receipt and the application bindings are ready.
+
 If application data is lost during a pending switch, signed full application recovery can abort that transition, retain the independent source backend, and consume the failed target generation. FGA-only recovery cannot resolve an interrupted switch. Switching to the already active backend is a no-op. Backend switching preserves
 credentials, recovery epochs, grants and business data; it advances a separate
 authorization generation. Rollback after a completed switch uses another explicit

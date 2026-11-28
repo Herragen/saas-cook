@@ -33,7 +33,8 @@ async function verifySources(app: PoolClient, state: Publication) {
  * Switch an intact, ready installation between policy-equivalent evaluators.
  * @param options - Dedicated migrator/control-admin pools, target backend, optional expected source backend,
  * OpenFGA URL and independently recorded process-isolation reference. Dry runs never write.
- * @returns Current/target generation. Retries resume the recorded transition; failures after closure keep serving closed.
+ * @returns Current/target generation. Retries resume the recorded transition or confirm its active generation.
+ * Failures after closure keep serving closed until cutover completes.
  * Operators must stop and isolate all prior application/worker versions before executing a non-dry run.
  * Recovery, policy mismatch and unfinished model upgrades are rejected; credentials/grants are preserved.
  */
@@ -123,11 +124,28 @@ export async function switchAuthorization(options: {
 					"Interrupted switch does not match current binding or requested target",
 				);
 		} else {
-			from = await getPublication(
-				control,
-				options.installationId,
-				options.backend,
-			);
+			from = await getPublication(control, options.installationId);
+			if (options.backend !== undefined && options.backend !== from.backend) {
+				const completedRetry =
+					from.backend === options.to &&
+					(
+						await control.query(
+							`SELECT 1 FROM control.backend_switches
+ WHERE installation_id=$1 AND generation=$2 AND to_backend=$3
+ AND completed_at IS NOT NULL AND aborted_at IS NULL
+ AND source->>'backend'=$4 AND target=$5::jsonb`,
+							[
+								from.installationId,
+								from.generation,
+								from.backend,
+								options.backend,
+								JSON.stringify(from),
+							],
+						)
+					).rowCount === 1;
+				if (!completedRetry)
+					throw new Error("Independent authorization readiness required");
+			}
 			target = {
 				...from,
 				backend: options.to,
