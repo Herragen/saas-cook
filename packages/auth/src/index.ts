@@ -534,12 +534,13 @@ CASE WHEN pg_input_is_valid(value,'jsonb') THEN value::jsonb->>'userId'=$1 OR va
 		const challenge = pending
 			? passwordChallengeSchema.parse(JSON.parse(pending.value))
 			: undefined;
-		// Match the pinned magic-link plugin's hashed identifier. Resolve the user
-		// before redemption so reset/freeze and ALL email confirmations serialize.
+		// Better Auth stores magic-link tokens under a namespaced SHA-256 hash.
+		// Resolve the user before redemption so confirmation serializes with reset and freeze.
+		const tokenHash = createHash("sha256").update(token).digest("base64url");
 		const magic = (
 			await pool.query<{ value: string }>(
 				"SELECT value FROM identity.verification WHERE identifier=$1 AND expires_at>now()",
-				[createHash("sha256").update(token).digest("base64url")],
+				[`magic-link:${tokenHash}`],
 			)
 		).rows[0];
 		if (!magic) throw new Error("Invalid confirmation");
