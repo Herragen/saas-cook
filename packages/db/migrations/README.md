@@ -155,3 +155,15 @@ binaries; old lookup binaries remain supported on the additive schema. No data
 backfill, credential replacement or operator-model change is required. Fresh and
 populated 0025 upgrade/replay fixtures preserve staff/grants/audit/readiness and
 exercise directory expiry at commit. Earlier migrations/snapshots are immutable.
+
+`0027_authorization_backends` adds backend/generation metadata to the installation,
+classifies existing rows as OpenFGA, and supports RBAC revision bindings without
+fake store/model identifiers. `0028_authorization_backend_recovery` adds a scoped
+recovery-publication overload for the independently retained backend/generation.
+Neither migration switches an installation or clears readiness. Control-store
+schema updates remain separate and require control-admin credentials. Follow
+`docs/development/authorization-backends.md` for deployment and switch order.
+
+`0029_backoffice_authorization_compatibility` preserves the exact staff schema
+compatibility gate for the reviewed additive authorization changes. Unknown later
+schema versions still require an explicit compatibility review.

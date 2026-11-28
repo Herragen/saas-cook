@@ -31,7 +31,8 @@ function createRuntime() {
 	const applicationPool = pool(env.DATABASE_URL);
 	const identityPool = pool(env.IDENTITY_DATABASE_URL);
 	const controlPool = pool(env.CONTROL_DATABASE_URL);
-	const readiness = () => getPublication(controlPool, env.INSTALLATION_ID);
+	const readiness = () =>
+		getPublication(controlPool, env.INSTALLATION_ID, env.AUTHORIZATION_BACKEND);
 	const identity = createIdentityRuntime(identityPool, {
 		origin: env.APP_ORIGIN,
 		secret: env.AUTH_SECRET,
@@ -42,6 +43,7 @@ function createRuntime() {
 		controlPool,
 		installationId: env.INSTALLATION_ID,
 		openfgaUrl: env.OPENFGA_API_URL,
+		backend: env.AUTHORIZATION_BACKEND,
 	});
 	const tenancy = createTenancyService(applicationPool, {
 		...authorization,
@@ -160,8 +162,14 @@ function createRuntime() {
 		async ready() {
 			const publication = await readiness();
 			const binding = await applicationPool.query(
-				"SELECT 1 FROM foundation.installation WHERE installation_id=$1 AND binding_id=$2 AND recovery_epoch=$3",
-				[publication.installationId, publication.bindingId, publication.epoch],
+				"SELECT 1 FROM foundation.installation WHERE installation_id=$1 AND binding_id=$2 AND recovery_epoch=$3 AND backend=$4 AND authorization_generation=$5",
+				[
+					publication.installationId,
+					publication.bindingId,
+					publication.epoch,
+					publication.backend,
+					publication.generation,
+				],
 			);
 			if (binding.rowCount !== 1)
 				throw new Error("Application readiness required");

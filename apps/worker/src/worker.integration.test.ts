@@ -135,6 +135,7 @@ it("reclaims an abandoned claim and processes durable jobs with restricted crede
 					AUTH_SECRET: installation.env.AUTH_SECRET,
 					CONTROL_DATABASE_URL: installation.env.CONTROL_DATABASE_URL,
 					INSTALLATION_ID: installation.env.INSTALLATION_ID,
+					AUTHORIZATION_BACKEND: installation.env.AUTHORIZATION_BACKEND,
 					OPENFGA_API_URL: installation.env.OPENFGA_API_URL,
 					SMTP_HOST: "127.0.0.1",
 					SMTP_PORT: "1026",

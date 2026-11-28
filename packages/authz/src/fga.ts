@@ -8,12 +8,13 @@ import {
 } from "./model";
 
 export async function fgaRequest<T>(
-	base: string,
+	base: string | undefined,
 	path: string,
 	body?: unknown,
 	method = "POST",
 	timeoutMs = 3_000,
 ): Promise<T> {
+	if (!base) throw new Error("OpenFGA URL required");
 	try {
 		const response = await fetch(`${base.replace(/\/$/, "")}${path}`, {
 			method,
@@ -31,12 +32,13 @@ export async function fgaRequest<T>(
 }
 /** No tuple-write endpoint exists in production authorization. */
 export async function checkContext(
-	base: string,
-	storeId: string,
-	modelId: string,
+	base: string | undefined,
+	storeId: string | null,
+	modelId: string | null,
 	context: ReturnType<typeof compileContext>,
 	permission: string,
 ): Promise<boolean> {
+	if (!storeId || !modelId) throw new Error("OpenFGA publication required");
 	const result = await fgaRequest<{ allowed?: boolean }>(
 		base,
 		`/stores/${storeId}/check`,
@@ -56,8 +58,8 @@ export async function checkContext(
 	return result.allowed;
 }
 export async function publishModel(
-	base: string,
-	storeId: string,
+	base: string | undefined,
+	storeId: string | null,
 ): Promise<string> {
 	const model = await fgaRequest<{ authorization_model_id: string }>(
 		base,
@@ -69,9 +71,9 @@ export async function publishModel(
 	return model.authorization_model_id;
 }
 export async function validateModel(
-	base: string,
-	storeId: string,
-	modelId: string,
+	base: string | undefined,
+	storeId: string | null,
+	modelId: string | null,
 ): Promise<void> {
 	const cases = [
 		["owner", "transfer", true],

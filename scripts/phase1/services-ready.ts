@@ -40,11 +40,16 @@ const bucket = `phase1-readiness-${randomUUID()}`;
 let created = false;
 try {
 	await Promise.all([
-		waitFor("OpenFGA", () =>
-			http(
-				`${process.env.OPENFGA_API_URL ?? "http://127.0.0.1:18081"}/healthz`,
-			),
-		),
+		...(process.env.AUTHORIZATION_BACKEND === "openfga" ||
+		process.env.COMPOSE_PROFILES?.split(",").includes("openfga")
+			? [
+					waitFor("OpenFGA", () =>
+						http(
+							`${process.env.OPENFGA_API_URL ?? "http://127.0.0.1:18081"}/healthz`,
+						),
+					),
+				]
+			: []),
 		waitFor("Mailpit", () =>
 			http(`${process.env.MAILPIT_HTTP_URL ?? "http://127.0.0.1:8026"}/livez`),
 		),
@@ -63,7 +68,7 @@ try {
 		}),
 	]);
 	process.stdout.write(
-		"Local PostgreSQL, OpenFGA, mail capture and writable S3 services are ready.\n",
+		"Local PostgreSQL, selected authorization, mail capture and writable S3 services are ready.\n",
 	);
 } finally {
 	if (created) {

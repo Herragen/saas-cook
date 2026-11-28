@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import type { Pool } from "pg";
 import {
+	type AuthorizationBackend,
 	assertBinding,
 	getPublication,
 	initializeControlStore,
@@ -12,13 +13,16 @@ type CommandOptions = {
 	applicationPool: Pool;
 	controlPool: Pool;
 	installationId: string;
-	openfgaUrl: string;
+	openfgaUrl?: string;
+	backend?: AuthorizationBackend;
 };
 /** Initialize or resume safely; matching completed installations return without reinitializing. */
 export async function bootstrap(
 	options: CommandOptions,
 ): Promise<"completed" | "already-completed"> {
 	safeIdentifier(options.installationId);
+	// Preserve legacy programmatic bootstrap callers; CLI explicitly selects its default.
+	const backend = options.backend ?? (options.openfgaUrl ? "openfga" : "rbac");
 	await initializeControlStore(options.controlPool);
 	const control = await options.controlPool.connect();
 	const app = await options.applicationPool.connect();
@@ -38,7 +42,11 @@ export async function bootstrap(
 		);
 		let pending = found.rows[0];
 		if (pending?.state === "ready") {
-			const publication = await getPublication(control, options.installationId);
+			const publication = await getPublication(
+				control,
+				options.installationId,
+				options.backend,
+			);
 			await assertBinding(app, publication);
 			return "already-completed";
 		}
@@ -64,16 +72,23 @@ export async function bootstrap(
 				binding_id: randomUUID(),
 				epoch: randomUUID(),
 				model_hash: modelHash,
+				backend,
 				store_id: null,
 				model_id: null,
 			};
 			await control.query(
-				`INSERT INTO control.installations (installation_id,binding_id,epoch,state,model_hash)
-        VALUES ($1,$2,$3,'initializing',$4)`,
-				[pending.installation_id, pending.binding_id, pending.epoch, modelHash],
+				`INSERT INTO control.installations (installation_id,binding_id,epoch,state,model_hash,backend)
+        VALUES ($1,$2,$3,'initializing',$4,$5)`,
+				[
+					pending.installation_id,
+					pending.binding_id,
+					pending.epoch,
+					modelHash,
+					backend,
+				],
 			);
 		}
-		if (pending.model_hash !== modelHash)
+		if (pending.backend !== backend || pending.model_hash !== modelHash)
 			throw new Error(
 				"Bootstrap compiler changed during pending initialization",
 			);
@@ -89,34 +104,41 @@ export async function bootstrap(
 			);
 		if (!local)
 			await app.query(
-				`INSERT INTO foundation.installation (installation_id,binding_id,recovery_epoch) VALUES ($1,$2,$3)`,
-				[pending.installation_id, pending.binding_id, pending.epoch],
+				`INSERT INTO foundation.installation (installation_id,binding_id,recovery_epoch,backend) VALUES ($1,$2,$3,$4)`,
+				[pending.installation_id, pending.binding_id, pending.epoch, backend],
 			);
-		if (!pending.store_id) {
-			const store = await fgaRequest<{ id: string }>(
-				options.openfgaUrl,
-				"/stores",
-				{ name: `saas-cook-${options.installationId}` },
-			);
-			if (!/^[A-Z0-9]{26}$/.test(store.id))
-				throw new Error("Invalid authorization store receipt");
-			pending.store_id = store.id;
-			await control.query(
-				"UPDATE control.installations SET store_id=$2 WHERE installation_id=$1",
-				[options.installationId, store.id],
-			);
-		}
-		if (!pending.model_id) {
-			pending.model_id = await publishModel(
+		if (backend === "openfga") {
+			if (!pending.store_id) {
+				const store = await fgaRequest<{ id: string }>(
+					options.openfgaUrl,
+					"/stores",
+					{ name: `saas-cook-${options.installationId}` },
+				);
+				if (!/^[A-Z0-9]{26}$/.test(store.id))
+					throw new Error("Invalid authorization store receipt");
+				pending.store_id = store.id;
+				await control.query(
+					"UPDATE control.installations SET store_id=$2 WHERE installation_id=$1",
+					[options.installationId, store.id],
+				);
+			}
+			if (!pending.model_id) {
+				pending.model_id = await publishModel(
+					options.openfgaUrl,
+					pending.store_id,
+				);
+				await control.query(
+					"UPDATE control.installations SET model_id=$2 WHERE installation_id=$1",
+					[options.installationId, pending.model_id],
+				);
+			}
+			await validateModel(
 				options.openfgaUrl,
 				pending.store_id,
-			);
-			await control.query(
-				"UPDATE control.installations SET model_id=$2 WHERE installation_id=$1",
-				[options.installationId, pending.model_id],
+				pending.model_id,
 			);
 		}
-		await validateModel(options.openfgaUrl, pending.store_id, pending.model_id);
+
 		await control.query("BEGIN");
 		await control.query(
 			"UPDATE control.installations SET state='ready',ready_at=clock_timestamp() WHERE installation_id=$1 AND state='initializing'",
@@ -158,6 +180,7 @@ export async function publishAuthorization(
 	const publication = await getPublication(
 		options.controlPool,
 		options.installationId,
+		options.backend,
 	);
 	const client = await options.applicationPool.connect();
 	try {
@@ -168,17 +191,24 @@ export async function publishAuthorization(
 		await assertBinding(client, publication);
 		const invalid = await client.query(
 			`SELECT 1 FROM tenancy.authorization_revisions
-      WHERE desired_revision<>applied_revision OR NOT ready OR evaluation_mode<>'contextual-v1'
-        OR recovery_epoch<>$1 OR store_id<>$2 OR model_id<>$3 OR model_hash<>$4 LIMIT 1`,
-			[publication.epoch, publication.storeId, publication.modelId, modelHash],
+      WHERE desired_revision<>applied_revision OR NOT ready OR evaluation_mode<>$5
+        OR recovery_epoch<>$1 OR store_id IS DISTINCT FROM $2::text OR model_id IS DISTINCT FROM $3::text OR model_hash<>$4 LIMIT 1`,
+			[
+				publication.epoch,
+				publication.storeId,
+				publication.modelId,
+				modelHash,
+				publication.backend === "rbac" ? "rbac-v1" : "contextual-v1",
+			],
 		);
 		if (invalid.rowCount)
 			throw new Error("Source publication or recovery revalidation required");
-		await validateModel(
-			options.openfgaUrl,
-			publication.storeId,
-			publication.modelId,
-		);
+		if (publication.backend === "openfga")
+			await validateModel(
+				options.openfgaUrl,
+				publication.storeId,
+				publication.modelId,
+			);
 		await client.query("COMMIT");
 	} catch (error) {
 		await client.query("ROLLBACK").catch(() => {});
@@ -216,7 +246,8 @@ export async function upgradeAuthorization(
 			)
 		).rows[0];
 		if (
-			!state ||
+			state?.backend !== "openfga" ||
+			(options.backend !== undefined && options.backend !== state.backend) ||
 			![...predecessorModelHashes, modelHash].includes(state.model_hash)
 		)
 			throw new Error("Only the reviewed ready predecessor can upgrade");
@@ -254,7 +285,7 @@ export async function upgradeAuthorization(
 			);
 		if (state.model_hash === modelHash && (!receipt || receipt.completed_at)) {
 			const invalid = await app.query(
-				`SELECT 1 FROM tenancy.authorization_revisions WHERE NOT ready OR desired_revision<>applied_revision OR evaluation_mode<>'contextual-v1' OR recovery_epoch<>$1 OR store_id<>$2 OR model_id<>$3 OR model_hash<>$4 LIMIT 1`,
+				`SELECT 1 FROM tenancy.authorization_revisions WHERE NOT ready OR desired_revision<>applied_revision OR evaluation_mode<>'contextual-v1' OR recovery_epoch<>$1 OR store_id IS DISTINCT FROM $2::text OR model_id IS DISTINCT FROM $3::text OR model_hash<>$4 LIMIT 1`,
 				[state.epoch, state.store_id, state.model_id, modelHash],
 			);
 			if (invalid.rowCount)
@@ -262,7 +293,11 @@ export async function upgradeAuthorization(
 					"Source recovery revalidation required before model upgrade",
 				);
 			await validateModel(options.openfgaUrl, state.store_id, state.model_id);
-			const current = await getPublication(control, options.installationId);
+			const current = await getPublication(
+				control,
+				options.installationId,
+				options.backend,
+			);
 			if (
 				current.epoch !== state.epoch ||
 				current.modelId !== state.model_id ||
@@ -374,3 +409,5 @@ export async function upgradeAuthorization(
 		control.release();
 	}
 }
+
+export { switchAuthorization } from "./switch";

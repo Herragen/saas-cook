@@ -35,7 +35,7 @@ try {
 			`const fs=require('node:fs');console.log(JSON.stringify({node:process.version,server:fs.existsSync('/app/apps/backoffice/server.js'),static:fs.existsSync('/app/apps/backoffice/.next/static'),customer:fs.existsSync('/app/apps/web'),commands:fs.existsSync('/app/dist/commands'),migrations:fs.existsSync('/app/migrations')}))`,
 		]),
 	);
-	assert.equal(inventory.node, "v24.22.0");
+	assert.equal(inventory.node, "v24.22.3");
 	assert.equal(inventory.server, true);
 	assert.equal(inventory.static, true);
 	assert.equal(inventory.customer, false);

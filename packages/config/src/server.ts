@@ -16,11 +16,19 @@ const origin = z.url().refine((value) => {
 		url.origin === value
 	);
 });
+function validateAuthorization<
+	T extends { AUTHORIZATION_BACKEND: string; OPENFGA_API_URL?: string },
+>(env: T): T {
+	if (env.AUTHORIZATION_BACKEND === "openfga" && !env.OPENFGA_API_URL)
+		throw new Error("OpenFGA backend requires OPENFGA_API_URL");
+	return env;
+}
 type Environment = Record<string, string | undefined>;
 const authorization = {
 	CONTROL_DATABASE_URL: databaseUrl,
 	INSTALLATION_ID: z.uuid(),
-	OPENFGA_API_URL: origin,
+	AUTHORIZATION_BACKEND: z.enum(["rbac", "openfga"]).default("rbac"),
+	OPENFGA_API_URL: origin.optional(),
 };
 const identity = {
 	IDENTITY_DATABASE_URL: databaseUrl,
@@ -213,36 +221,38 @@ export function readWebEnv(runtimeEnv: Environment = process.env) {
 	if (env.AUTH_INGRESS_SECRET === env.AUTH_SECRET) {
 		throw new Error("Authentication and ingress signing keys must differ");
 	}
-	return validatePlatform(validateOptionalModules(env));
+	return validateAuthorization(validatePlatform(validateOptionalModules(env)));
 }
 export function readWorkerEnv(runtimeEnv: Environment = process.env) {
-	return validatePlatform(
-		validateOptionalModules(
-			createEnv({
-				...options,
-				server: {
-					WORKER_DATABASE_URL: databaseUrl,
-					APP_ORIGIN: origin.default("http://localhost:3000"),
-					...billing,
-					...files,
-					...platform,
-					DEFAULT_PROJECT_CAPACITY: z
-						.union([
-							z.literal("unlimited"),
-							z.coerce.number().int().min(0).max(1000000),
-						])
-						.default(100),
-					AUTH_SECRET: z.string().min(32),
-					SMTP_HOST: z.string().min(1),
-					SMTP_PORT: z.coerce.number().int().min(1).max(65535),
-					SMTP_FROM: z.email().default("security@localhost.test"),
-					SMTP_SECURE: z.enum(["true", "false"]).default("false"),
-					SMTP_USERNAME: z.string().optional(),
-					SMTP_PASSWORD: z.string().optional(),
-					...authorization,
-				},
-				runtimeEnv,
-			}),
+	return validateAuthorization(
+		validatePlatform(
+			validateOptionalModules(
+				createEnv({
+					...options,
+					server: {
+						WORKER_DATABASE_URL: databaseUrl,
+						APP_ORIGIN: origin.default("http://localhost:3000"),
+						...billing,
+						...files,
+						...platform,
+						DEFAULT_PROJECT_CAPACITY: z
+							.union([
+								z.literal("unlimited"),
+								z.coerce.number().int().min(0).max(1000000),
+							])
+							.default(100),
+						AUTH_SECRET: z.string().min(32),
+						SMTP_HOST: z.string().min(1),
+						SMTP_PORT: z.coerce.number().int().min(1).max(65535),
+						SMTP_FROM: z.email().default("security@localhost.test"),
+						SMTP_SECURE: z.enum(["true", "false"]).default("false"),
+						SMTP_USERNAME: z.string().optional(),
+						SMTP_PASSWORD: z.string().optional(),
+						...authorization,
+					},
+					runtimeEnv,
+				}),
+			),
 		),
 	);
 }
@@ -253,34 +263,47 @@ export function readMigrationEnv(runtimeEnv: Environment = process.env) {
 		runtimeEnv,
 	});
 }
+/**
+ * Read authorization maintenance credentials and the configured backend.
+ * @param runtimeEnv - Environment values to validate, defaulting to the process environment.
+ * @param switchTarget - Target backend for a switch. Switching to RBAC can run without an OpenFGA URL.
+ * @returns Validated command settings with the source backend preserved for a switch.
+ * @throws If credentials or settings are invalid, or required OpenFGA configuration is missing.
+ */
 export function readAuthorizationCommandEnv(
 	runtimeEnv: Environment = process.env,
+	switchTarget?: "rbac" | "openfga",
 ) {
-	return createEnv({
+	const env = createEnv({
 		...options,
 		server: {
 			MIGRATION_DATABASE_URL: databaseUrl,
 			CONTROL_ADMIN_DATABASE_URL: databaseUrl,
 			INSTALLATION_ID: z.uuid(),
-			OPENFGA_API_URL: origin,
+			AUTHORIZATION_BACKEND: z.enum(["rbac", "openfga"]).default("rbac"),
+			OPENFGA_API_URL: origin.optional(),
 		},
 		runtimeEnv,
 	});
+	return switchTarget === "rbac" ? env : validateAuthorization(env);
 }
 export function readOperatorCommandEnv(runtimeEnv: Environment = process.env) {
-	return createEnv({
-		...options,
-		server: {
-			DATABASE_URL: databaseUrl,
-			CONTROL_ADMIN_DATABASE_URL: databaseUrl,
-			INSTALLATION_ID: z.uuid(),
-			OPENFGA_API_URL: origin,
-			APP_ORIGIN: origin,
-			AUTH_SECRET: z.string().min(32),
-			OWNER_RECOVERY_PUBLIC_KEY: z.string().min(32),
-		},
-		runtimeEnv,
-	});
+	return validateAuthorization(
+		createEnv({
+			...options,
+			server: {
+				DATABASE_URL: databaseUrl,
+				CONTROL_ADMIN_DATABASE_URL: databaseUrl,
+				INSTALLATION_ID: z.uuid(),
+				AUTHORIZATION_BACKEND: z.enum(["rbac", "openfga"]).default("rbac"),
+				OPENFGA_API_URL: origin.optional(),
+				APP_ORIGIN: origin,
+				AUTH_SECRET: z.string().min(32),
+				OWNER_RECOVERY_PUBLIC_KEY: z.string().min(32),
+			},
+			runtimeEnv,
+		}),
+	);
 }
 export function readServeEnv(runtimeEnv: Environment = process.env) {
 	const web = readWebEnv(runtimeEnv);
@@ -320,6 +343,7 @@ export function readPlatformCommandEnv(runtimeEnv: Environment = process.env) {
 			RECOVERY_DATABASE_URL: databaseUrl.optional(),
 			PLATFORM_OPERATOR_DATABASE_URL: databaseUrl.optional(),
 			INSTALLATION_ID: z.uuid().optional(),
+			AUTHORIZATION_BACKEND: z.enum(["rbac", "openfga"]).default("rbac"),
 			OPENFGA_API_URL: origin.optional(),
 			AUTH_SECRET: z.string().min(32).optional(),
 			RECOVERY_PUBLIC_KEY: z.string().min(32).optional(),

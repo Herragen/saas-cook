@@ -3,6 +3,9 @@
 	"globalDependencies": ["tsconfig.json", "tsconfig.base.json"],
 	"globalPassThroughEnv": [
 		"APP_ORIGIN",
+		"AUTHORIZATION_BACKEND",
+		"COMPOSE_PROFILES",
+		"E2E_AUTHORIZATION_BACKEND",
 		"DATABASE_URL",
 		"WORKER_DATABASE_URL",
 		"MIGRATION_DATABASE_URL",

@@ -31,7 +31,7 @@
 		"build": "node node_modules/turbo/bin/turbo run build --filter=@saas-cook/web && node --import tsx scripts/phase1/build-runtime.ts",
 		"check": "node node_modules/@biomejs/biome/bin/biome ci .",
 		"format": "node node_modules/@biomejs/biome/bin/biome check --write .",
-		"typecheck": "node node_modules/typescript/bin/tsc --noEmit && node node_modules/typescript/bin/tsc --noEmit -p apps/web/tsconfig.json && node node_modules/typescript/bin/tsc --noEmit -p apps/backoffice/tsconfig.json",
+		"typecheck": "node node_modules/typescript/bin/tsc --noEmit && bun run --cwd apps/web typecheck && bun run --cwd apps/backoffice typecheck",
 		"commitlint": "node node_modules/@commitlint/cli/cli.js",
 		"knip": "node node_modules/knip/bin/knip.js",
 		"hooks:install": "node node_modules/lefthook/bin/index.js install",
@@ -47,8 +47,8 @@
 		"skills:check": "node --env-file-if-exists=.env --import tsx scripts/phase4/check.ts",
 		"skills:evaluate": "node --import tsx scripts/phase4/evaluate.ts",
 		"security:scan": "node --import tsx scripts/phase1/security-scan.ts",
-		"services:up": "docker compose -f infra/compose.yaml up -d --wait && node --env-file-if-exists=.env --import tsx scripts/phase1/services-ready.ts",
-		"services:down": "docker compose -f infra/compose.yaml down",
+		"services:up": "node --env-file-if-exists=.env --import tsx scripts/phase1/services.ts up",
+		"services:down": "node --env-file-if-exists=.env --import tsx scripts/phase1/services.ts down",
 		"db:migrate": "node --env-file-if-exists=.env --import tsx scripts/phase1/command.ts migrate",
 		"db:test:upgrade": "node --env-file-if-exists=.env node_modules/vitest/vitest.mjs run --project integration packages/db",
 		"test:image": "node --import tsx scripts/phase1/image-test.ts",
@@ -56,6 +56,7 @@
 		"image:build": "node --import tsx scripts/phase1/image-build.ts",
 		"bootstrap": "node --env-file-if-exists=.env --import tsx scripts/phase1/command.ts bootstrap",
 		"authz:upgrade": "node --env-file-if-exists=.env --import tsx scripts/phase1/command.ts authz-upgrade",
+		"authz:switch": "node --env-file-if-exists=.env --import tsx scripts/phase1/command.ts authz-switch",
 		"authz:publish": "node --env-file-if-exists=.env --import tsx scripts/phase1/command.ts authz-publish",
 		"owner:recover": "node --env-file-if-exists=.env --import tsx scripts/phase1/command.ts owner-recovery",
 		"security:deactivate": "node --env-file-if-exists=.env --import tsx scripts/phase1/command.ts security-deactivate",
@@ -81,11 +82,11 @@
 		"test:image:backoffice": "node --import tsx scripts/backoffice/image-test.ts"
 	},
 	"devDependencies": {
-		"next": "16.4.1",
+		"next": "16.4.6",
 		"react": "19.3.0",
 		"react-dom": "19.3.0",
-		"better-auth": "1.7.5",
-		"@better-auth/passkey": "1.7.5",
+		"better-auth": "1.7.27",
+		"@better-auth/passkey": "1.7.27",
 		"typescript": "7.0.2",
 		"drizzle-orm": "0.45.3",
 		"drizzle-kit": "0.31.11",
@@ -124,8 +125,8 @@
 		"@types/react": "19.3.0",
 		"@types/react-dom": "19.3.0",
 		"tsx": "4.23.15",
-		"@better-auth/scim": "1.7.5",
-		"@better-auth/sso": "1.7.5",
+		"@better-auth/scim": "1.7.27",
+		"@better-auth/sso": "1.7.27",
 		"esbuild": "0.28.2",
 		"@saas-cook/config": "workspace:*",
 		"@saas-cook/db": "workspace:*",
@@ -137,7 +138,7 @@
 	"overrides": {
 		"axios": "1.20.0",
 		"source-map-js": "1.2.2",
-		"follow-redirects": "1.16.1"
+		"follow-redirects": "1.16.3"
 	},
 	"trustedDependencies": [
 		"esbuild",

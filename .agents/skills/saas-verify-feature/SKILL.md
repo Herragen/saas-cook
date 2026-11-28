@@ -5,6 +5,8 @@ description: Review and validate a SaaS feature using deterministic checks and r
 
 # Verify a feature
 
+Use the configured customer authorization backend: scoped RBAC is the fresh-installation default; OpenFGA is optional with the same fixed policy. Preserve the shared identity, tenant, lifecycle, revision, recovery and transaction-wide expiry boundary. Read [backend setup and migration](../../../docs/development/authorization-backends.md) before changing backend selection. Verify equivalent allow/deny behavior under both implementations; use real OpenFGA for its parity/outage suites. Backoffice retains separate staff authority and its own OpenFGA dependency.
+
 Read [AGENTS.md](../../../AGENTS.md), the brief, source diff and [verification guide](../../../docs/development/verification.md). Compare requested behavior with [module availability](../../../docs/development/module-availability.md). Identify applicable stable requirement IDs in the [roadmap](../../../docs/06-delivery-roadmap.md#capability-to-phase-and-acceptance-matrix).
 
 Inspect schema/journal/snapshot, tenant RLS/grants/composite FKs, strict DTOs, current authorization, explicit endpoint principal capabilities, capacity/idempotency/version checks, audit/outbox and client states. Follow canonical [authorization](../../../docs/02-architecture-and-security.md#26-relationship-based-authorization), [lock order](../../../docs/03-data-model.md#canonical-lifecycle-lock-order) and [recovery](../../../docs/04-billing-usage-operations.md#recovery-readiness-protocol) contracts rather than inventing abbreviated procedures.

@@ -1,5 +1,7 @@
 # Module availability for agent-authored features
 
+Customer authorization now supports default scoped RBAC and optional contextual OpenFGA, with identical roles/grants and independent recovery requirements. See [configuration and migration](authorization-backends.md); the optional backoffice retains its own OpenFGA dependency.
+
 Use this implementation inventory with the [roadmap acceptance register](../06-delivery-roadmap.md#capability-to-phase-and-acceptance-matrix). A package dependency, a brief or a future-phase design is not an implemented module. Do not turn an absent module into a passing check or replace a required boundary with a permissive stub.
 
 | Capability | Foundation implementation and extension boundary |

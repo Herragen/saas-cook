@@ -5,6 +5,8 @@ description: Implement a persisted SaaS domain feature across schema, services, 
 
 # Add a complete feature
 
+Use the configured customer authorization backend: scoped RBAC is the fresh-installation default; OpenFGA is optional with the same fixed policy. Preserve the shared identity, tenant, lifecycle, revision, recovery and transaction-wide expiry boundary. Read [backend setup and migration](../../../docs/development/authorization-backends.md) before changing backend selection. Verify equivalent allow/deny behavior under both implementations; use real OpenFGA for its parity/outage suites. Backoffice retains separate staff authority and its own OpenFGA dependency.
+
 Read [AGENTS.md](../../../AGENTS.md), the [feature workflow](../../../docs/development/feature-workflow.md), and the requested brief. Inspect actual source and working-tree changes first. Use [module availability](../../../docs/development/module-availability.md) to distinguish a dependency from an implemented service. For data/access changes, capture actors, fields, separate input/output/search/audit allowlists, lifecycle, capacity, principal support and acceptance examples in Markdown. Use [Project and child Task](../../../docs/feature-briefs/phase4-project-task.md) as an example, not a generator schema.
 
 Implement ordinary developer-owned source through existing contracts/router, domain service, tenant transaction, authorization compiler and audit/outbox. The actual map is in the workflow reference; the planning document's `packages/modules/projects` tree is illustrative. Do not introduce a generator, regeneration markers, a `.saas/generation` manifest or generated/custom ownership scheme.

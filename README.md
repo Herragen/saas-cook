@@ -1,5 +1,7 @@
 # SaaS Cook
 
+Fresh customer deployments now default to scoped RBAC, without an OpenFGA service. Set `AUTHORIZATION_BACKEND=openfga` and `OPENFGA_API_URL` before fresh bootstrap to select OpenFGA. Existing installations retain OpenFGA until an explicit backend switch. See [setup, upgrade and backend migration](docs/development/authorization-backends.md). Integration tests require `COMPOSE_PROFILES=openfga bun run services:up`; optional backoffice also retains OpenFGA.
+
 A reusable SaaS template for building subscription products with authentication, organizations, permissions, billing and background processing. You own the source and customize the branding, pricing, business rules and product features.
 
 Built with **Next.js, React 19, TypeScript, shadcn/ui, Tailwind CSS, Better Auth, Drizzle ORM, PostgreSQL and oRPC**. **Bun** manages the workspace; **Node.js** runs development tools and the application.

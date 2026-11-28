@@ -1,5 +1,7 @@
 # 6. Delivery roadmap
 
+Authorization backend extension: scoped RBAC is the default for new customer installations; OpenFGA remains optional with the same policy. Existing phase acceptance records are historical. Track the extension separately in [its brief](feature-briefs/authorization-backends.md) and [local verification record](development/authorization-backends-acceptance.md); changed performance/image/hosted release gates require fresh evidence.
+
 ## 6.1 Delivery strategy
 
 Build a working vertical slice before expanding the catalogue. Prove identity, tenant isolation, resource permissions, a real database transaction, a dashboard operation, audit, and asynchronous delivery together. Implement provider-independent entitlement/capacity and service-principal primitives before the reference feature's acceptance suite. Extract AI agent skills from the proven slice after authorization safety and availability gates pass, then use them for subsequent modules. Validate resulting code with deterministic tools and evaluate skill behavior separately.

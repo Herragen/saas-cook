@@ -1,5 +1,7 @@
 # Independent deletion journal and recovery
 
+Backend extension: signed application recovery supports both evaluators and republishes the independently retained backend and authorization generation. RBAC performs no OpenFGA network requests. FGA-only recovery is rejected for RBAC installations. A signed full application recovery can abort an interrupted backend switch, retain its independent source backend, and consume the failed generation; switching never substitutes for recovery. See [backend protocol](../development/authorization-backends.md).
+
 The application protocol implements [operations §4.8](../04-billing-usage-operations.md#recovery-readiness-protocol). Hosting, backup scheduling, operator identity verification, physical process isolation, provider guarantees and recovery-time objectives belong to the deployment. A local database drill does not establish them.
 
 ## Independent store and command credentials

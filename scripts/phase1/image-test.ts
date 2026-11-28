@@ -66,6 +66,7 @@ async function rejected(args: string[]) {
 function command(
 	mode: string,
 	options: {
+		backend?: "rbac" | "openfga";
 		openfgaUrl?: string;
 		installationId?: string;
 		database?: string;
@@ -83,12 +84,24 @@ function command(
 		"-e",
 		`INSTALLATION_ID=${options.installationId ?? installationId}`,
 		"-e",
-		`OPENFGA_API_URL=${options.openfgaUrl ?? "http://openfga:8080"}`,
+		`AUTHORIZATION_BACKEND=${options.backend ?? "openfga"}`,
+		...(options.backend === "rbac"
+			? []
+			: [
+					"-e",
+					`OPENFGA_API_URL=${options.openfgaUrl ?? "http://openfga:8080"}`,
+				]),
 		image,
 		mode,
 	];
 }
-async function start() {
+async function start(
+	options: {
+		backend?: "rbac" | "openfga";
+		database?: string;
+		installationId?: string;
+	} = {},
+) {
 	const id = await docker([
 		"run",
 		"-d",
@@ -97,17 +110,17 @@ async function start() {
 		"-p",
 		"127.0.0.1::3000",
 		"-e",
-		`DATABASE_URL=${database("saas_cook_web")}`,
+		`DATABASE_URL=${database("saas_cook_web", options.database)}`,
 		"-e",
-		`WORKER_DATABASE_URL=${database("saas_cook_worker")}`,
+		`WORKER_DATABASE_URL=${database("saas_cook_worker", options.database)}`,
 		"-e",
 		"PLATFORM_ENABLED=true",
 		"-e",
-		`LIFECYCLE_DATABASE_URL=${database("saas_cook_lifecycle")}`,
+		`LIFECYCLE_DATABASE_URL=${database("saas_cook_lifecycle", options.database)}`,
 		"-e",
 		`JOURNAL_DATABASE_URL=${controlDatabase("saas_cook_journal_writer")}`,
 		"-e",
-		`IDENTITY_DATABASE_URL=${database("saas_cook_identity")}`,
+		`IDENTITY_DATABASE_URL=${database("saas_cook_identity", options.database)}`,
 		"-e",
 		`AUTH_SECRET=${authSecret}`,
 		"-e",
@@ -115,9 +128,12 @@ async function start() {
 		"-e",
 		`CONTROL_DATABASE_URL=${controlDatabase("saas_cook_control_reader")}`,
 		"-e",
-		`INSTALLATION_ID=${installationId}`,
+		`INSTALLATION_ID=${options.installationId ?? installationId}`,
 		"-e",
-		"OPENFGA_API_URL=http://openfga:8080",
+		`AUTHORIZATION_BACKEND=${options.backend ?? "openfga"}`,
+		...(options.backend === "rbac"
+			? []
+			: ["-e", "OPENFGA_API_URL=http://openfga:8080"]),
 		"-e",
 		"SMTP_HOST=mailpit",
 		"-e",
@@ -156,6 +172,8 @@ async function awaitExit(id: string) {
 }
 const node = (id: string, code: string) =>
 	docker(["exec", id, "/nodejs/bin/node", "-e", code]);
+const rbacDatabase = `rbac_image_${randomUUID().replaceAll("-", "")}`;
+const rbacInstallationId = randomUUID();
 await mkdir("artifacts/image", { recursive: true });
 try {
 	const identity = JSON.parse(await docker(["image", "inspect", image]))[0];
@@ -175,6 +193,7 @@ try {
 		"bootstrap",
 		"authz-publish",
 		"authz-upgrade",
+		"authz-switch",
 		"owner-recovery",
 		"security-deactivate",
 		"billing-catalogue",
@@ -287,7 +306,7 @@ try {
 	const id = await start();
 	assert.equal(
 		await docker(["exec", id, "/nodejs/bin/node", "--version"]),
-		"v24.22.0",
+		"v24.22.3",
 	);
 	await node(
 		id,
@@ -490,6 +509,27 @@ try {
 		assert.notEqual(await awaitExit(testId), 0);
 		checks.push(`${child}-failure-stops-container`);
 	}
+	// Reuse the restored disposable database after clearing it is intentionally forbidden.
+	// A separate fresh database exercises packaged RBAC bootstrap without an OpenFGA URL.
+	await sql(
+		"postgres",
+		"postgres",
+		`CREATE DATABASE ${rbacDatabase} OWNER saas_cook_migrator`,
+	);
+	const rbacOptions = {
+		database: rbacDatabase,
+		installationId: rbacInstallationId,
+		backend: "rbac" as const,
+	};
+	await docker(command("migrate", rbacOptions));
+	await docker(command("bootstrap", rbacOptions));
+	await docker(command("authz-publish", rbacOptions));
+	const rbacId = await start(rbacOptions);
+	await docker(["stop", "--time", "20", rbacId]);
+	assert.equal(await awaitExit(rbacId), 0);
+	checks.push(
+		"rbac-packaged-bootstrap-web-worker-health-and-shutdown-without-openfga-configuration",
+	);
 	const recoveryId = await start();
 	const recoveryPort = (await docker(["port", recoveryId, "3000/tcp"]))
 		.split(":")
@@ -538,10 +578,10 @@ try {
 		architecture: identity.Architecture,
 		os: identity.Os,
 		buildNode: "24.19.0",
-		runtimeNode: "24.22.0",
+		runtimeNode: "24.22.3",
 		bun: "1.4.2",
 		baseImage:
-			"gcr.io/distroless/nodejs24-debian13:nonroot@sha256:59c479c9b8c123e66047315c968aa2d35e31ae5149c856e4110a79c8b3563f0b",
+			"gcr.io/distroless/nodejs24-debian13:nonroot@sha256:675c532423b908f9e56f9d60a4e62309b63cd2a3175acb90a46b96f7ee68e121",
 		phase2Commands:
 			"Real packaged migration, interrupted/resumed model bootstrap, independent readiness, existing/restored-data rejection and authz publication; operator command help/credential rejection. Signed operator mutation covered by real-service integration suite.",
 	};
@@ -564,6 +604,11 @@ try {
 } finally {
 	for (const id of containers) await docker(["rm", "-f", id]).catch(() => {});
 	await storage?.cleanup();
+	await sql(
+		"postgres",
+		"postgres",
+		`DROP DATABASE IF EXISTS ${rbacDatabase} WITH (FORCE)`,
+	).catch(() => {});
 	if (createdRestore)
 		await sql(
 			"postgres",
@@ -584,6 +629,6 @@ try {
 	await sql(
 		"control-postgres",
 		"saas_cook_control",
-		`DELETE FROM control.analytics_attempts WHERE installation_id IN ('${installationId}','${restoredInstallationId}'); DELETE FROM control.analytics_subjects WHERE installation_id IN ('${installationId}','${restoredInstallationId}'); DELETE FROM control.deletion_journal WHERE installation_id IN ('${installationId}','${restoredInstallationId}'); DELETE FROM control.journal_heads WHERE installation_id IN ('${installationId}','${restoredInstallationId}'); DELETE FROM control.recovery_runs WHERE installation_id IN ('${installationId}','${restoredInstallationId}'); DELETE FROM control.operator_approvals WHERE installation_id IN ('${installationId}','${restoredInstallationId}'); DELETE FROM control.security_events WHERE installation_id IN ('${installationId}','${restoredInstallationId}'); DELETE FROM control.installations WHERE installation_id IN ('${installationId}','${restoredInstallationId}')`,
+		`DELETE FROM control.analytics_attempts WHERE installation_id IN ('${installationId}','${restoredInstallationId}','${rbacInstallationId}'); DELETE FROM control.analytics_subjects WHERE installation_id IN ('${installationId}','${restoredInstallationId}','${rbacInstallationId}'); DELETE FROM control.deletion_journal WHERE installation_id IN ('${installationId}','${restoredInstallationId}','${rbacInstallationId}'); DELETE FROM control.journal_heads WHERE installation_id IN ('${installationId}','${restoredInstallationId}','${rbacInstallationId}'); DELETE FROM control.recovery_runs WHERE installation_id IN ('${installationId}','${restoredInstallationId}','${rbacInstallationId}'); DELETE FROM control.operator_approvals WHERE installation_id IN ('${installationId}','${restoredInstallationId}','${rbacInstallationId}'); DELETE FROM control.security_events WHERE installation_id IN ('${installationId}','${restoredInstallationId}','${rbacInstallationId}'); DELETE FROM control.installations WHERE installation_id IN ('${installationId}','${restoredInstallationId}','${rbacInstallationId}')`,
 	).catch(() => {});
 }

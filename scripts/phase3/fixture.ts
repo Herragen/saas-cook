@@ -11,13 +11,16 @@ import { createTestInstallation } from "../../packages/testing/src/installation"
 /** Disposable real-service fixture; application operations always use the restricted role. */
 export async function resourceFixture(
 	options: {
+		backend?: "rbac" | "openfga";
 		defaultProjectCapacity?: number | null;
 		defaultProjectCreatesPerMonth?: number | null;
 		onFenceWait?: (milliseconds: number) => void;
 		poolSize?: number;
 	} = {},
 ) {
-	const installation = await createTestInstallation();
+	const installation = await createTestInstallation({
+		backend: options.backend,
+	});
 	const app = new Pool({ connectionString: installation.migrationUrl, max: 5 });
 	const web = new Pool({
 		connectionString: installation.env.DATABASE_URL,
@@ -35,6 +38,7 @@ export async function resourceFixture(
 		controlPool: reader,
 		installationId: installation.env.INSTALLATION_ID,
 		openfgaUrl: installation.env.OPENFGA_API_URL,
+		backend: installation.env.AUTHORIZATION_BACKEND,
 	});
 	const invitations = new Map<string, string>();
 	const tenancy = createTenancyService(

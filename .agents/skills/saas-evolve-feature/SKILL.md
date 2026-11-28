@@ -5,6 +5,8 @@ description: Change an existing SaaS feature's fields, relationships, permission
 
 # Evolve the current feature
 
+Use the configured customer authorization backend: scoped RBAC is the fresh-installation default; OpenFGA is optional with the same fixed policy. Preserve the shared identity, tenant, lifecycle, revision, recovery and transaction-wide expiry boundary. Read [backend setup and migration](../../../docs/development/authorization-backends.md) before changing backend selection. Verify equivalent allow/deny behavior under both implementations; use real OpenFGA for its parity/outage suites. Backoffice retains separate staff authority and its own OpenFGA dependency.
+
 Read [AGENTS.md](../../../AGENTS.md), [feature workflow](../../../docs/development/feature-workflow.md), the current brief, affected source/tests and migration/model history. Inventory uncommitted customizations, consumers and deployed schema assumptions. Evolve the actual implementation; never reconstruct it from an old brief or overwrite it with the Project reference.
 
 Write consequential compatibility decisions into the existing brief. The [evolution brief](../../../docs/feature-briefs/phase4-evolution.md) supplies evaluation cases. Optional fields need additive schema/DTO/UI changes. Required fields on populated tables need an expand step, a defined resumable backfill and validation before enforcement. Explicit renames need source-to-destination mapping and an API compatibility window. Type/enum/precision changes need conversion and rejection cases. Do not infer a drop, tenant-scope rewrite, retention change or destructive rename from an ambiguous request; continue independent work while resolving that product decision.

@@ -14,6 +14,8 @@ env:
   CI: 'true'
   NEXT_TELEMETRY_DISABLED: '1'
   DO_NOT_TRACK: '1'
+  COMPOSE_PROFILES: openfga
+  AUTHORIZATION_BACKEND: openfga
 jobs:
   source:
     runs-on: ubuntu-24.04
@@ -120,9 +122,13 @@ jobs:
             artifacts/authz/
             artifacts/services/
   browser:
+    strategy:
+      matrix:
+        backend: [rbac, openfga]
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     env:
+      E2E_AUTHORIZATION_BACKEND: ${{ matrix.backend }}
       DATABASE_URL: postgresql://saas_cook_web:local_phase1@127.0.0.1:55433/saas_cook
       APP_ORIGIN: http://127.0.0.1:3000
     steps:
@@ -148,7 +154,7 @@ jobs:
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         if: always()
         with:
-          name: browser-${{ github.sha }}
+          name: browser-${{ matrix.backend }}-${{ github.sha }}
           path: |
             artifacts/playwright/
             artifacts/playwright-results/

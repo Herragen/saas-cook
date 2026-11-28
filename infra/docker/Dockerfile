@@ -12,7 +12,7 @@ RUN bun run build:customer
 FROM dependencies AS backoffice-build
 RUN bun run build:backoffice
 
-FROM gcr.io/distroless/nodejs24-debian13:nonroot@sha256:59c479c9b8c123e66047315c968aa2d35e31ae5149c856e4110a79c8b3563f0b AS backoffice
+FROM gcr.io/distroless/nodejs24-debian13:nonroot@sha256:675c532423b908f9e56f9d60a4e62309b63cd2a3175acb90a46b96f7ee68e121 AS backoffice
 ARG SOURCE_COMMIT=unknown
 ARG SOURCE_FINGERPRINT=unknown
 LABEL org.opencontainers.image.revision=$SOURCE_COMMIT dev.saas-cook.source-fingerprint=$SOURCE_FINGERPRINT org.opencontainers.image.title="saas-cook-backoffice"
@@ -27,7 +27,7 @@ EXPOSE 3001
 HEALTHCHECK --interval=5s --timeout=4s --start-period=30s --retries=3 CMD ["/nodejs/bin/node", "-e", "fetch('http://127.0.0.1:3001/health/live').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
 ENTRYPOINT ["/nodejs/bin/node", "/app/start.cjs"]
 
-FROM gcr.io/distroless/nodejs24-debian13:nonroot@sha256:59c479c9b8c123e66047315c968aa2d35e31ae5149c856e4110a79c8b3563f0b AS app
+FROM gcr.io/distroless/nodejs24-debian13:nonroot@sha256:675c532423b908f9e56f9d60a4e62309b63cd2a3175acb90a46b96f7ee68e121 AS app
 ARG SOURCE_COMMIT=unknown
 ARG SOURCE_FINGERPRINT=unknown
 LABEL org.opencontainers.image.revision=$SOURCE_COMMIT

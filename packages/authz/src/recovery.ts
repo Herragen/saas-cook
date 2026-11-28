@@ -1,5 +1,6 @@
 import { createHash, createPublicKey, randomUUID, verify } from "node:crypto";
 import type { Pool } from "pg";
+import type { AuthorizationBackend } from "./control";
 import { fgaRequest, publishModel, validateModel } from "./fga";
 import { readDeletionJournal } from "./journal";
 import { modelHash } from "./model";
@@ -134,9 +135,11 @@ export interface RecoveryApplication {
 	enroll(userId: string, verifiedEmail: string, epoch: string): Promise<void>;
 	publish(input: {
 		epoch: string;
-		storeId: string;
-		modelId: string;
+		storeId: string | null;
+		modelId: string | null;
 		modelHash: string;
+		backend: AuthorizationBackend;
+		generation: string;
 	}): Promise<void>;
 	verify(epoch: string): Promise<void>;
 }
@@ -153,7 +156,8 @@ export async function runRecovery(options: {
 	control: Pool;
 	application: RecoveryApplication;
 	installationId: string;
-	openfgaUrl: string;
+	openfgaUrl?: string;
+	backend?: AuthorizationBackend;
 	publicKey: string;
 	envelope: string;
 }) {
@@ -190,6 +194,11 @@ export async function runRecovery(options: {
 		).rows[0];
 		if (!state || state.epoch !== claims.epoch)
 			throw new Error("Recovery epoch mismatch");
+		if (
+			(options.backend !== undefined && state.backend !== options.backend) ||
+			(claims.mode === "fga-only" && state.backend !== "openfga")
+		)
+			throw new Error("Recovery backend mismatch");
 		await c.query(
 			"INSERT INTO control.operator_approvals(nonce,installation_id,epoch,payload_hash,claims,state) VALUES($1,$2,$3,$4,$5,'pending') ON CONFLICT DO NOTHING",
 			[
@@ -202,8 +211,12 @@ export async function runRecovery(options: {
 		);
 		let result: { epoch: string; phase: string };
 		if (claims.action === "begin") {
-			if (state.state !== "ready")
+			if (!["ready", "switching"].includes(state.state))
 				throw new Error("Resume the active recovery run");
+			if (state.state === "switching" && claims.mode !== "application")
+				throw new Error(
+					"Interrupted switch requires full application recovery",
+				);
 			if (
 				claims.mode === "fga-only" &&
 				(await options.application.fingerprint()) !== claims.applicationHash
@@ -211,6 +224,32 @@ export async function runRecovery(options: {
 				throw new Error("Intact application attestation mismatch");
 			const epoch = randomUUID();
 			await c.query("BEGIN");
+			if (state.state === "switching") {
+				const aborted = await c.query(
+					"UPDATE control.backend_switches SET aborted_at=clock_timestamp() WHERE installation_id=$1 AND completed_at IS NULL AND aborted_at IS NULL AND generation=$2 RETURNING generation",
+					[
+						claims.installationId,
+						(BigInt(state.authorization_generation) + 1n).toString(),
+					],
+				);
+				if (aborted.rowCount !== 1)
+					throw new Error("Interrupted switch receipt required for recovery");
+				// Consume the failed target generation; a later switch must never reuse its receipt.
+				await c.query(
+					"UPDATE control.installations SET authorization_generation=authorization_generation+1 WHERE installation_id=$1",
+					[claims.installationId],
+				);
+				await c.query(
+					"INSERT INTO control.security_events(id,installation_id,epoch,action,evidence_reference) VALUES($1,$2,$3,'authorization.switch_aborted_recovery',$4)",
+					[
+						randomUUID(),
+						claims.installationId,
+						epoch,
+						claims.evidenceReference,
+					],
+				);
+			}
+
 			await c.query(
 				"UPDATE control.installations SET epoch=$2,state='recovery_required',ready_at=NULL WHERE installation_id=$1",
 				[claims.installationId, epoch],
@@ -271,7 +310,7 @@ export async function runRecovery(options: {
 					await options.application.replay(journal);
 					let storeId = run.store_id,
 						modelId = run.model_id;
-					if (!storeId) {
+					if (state.backend === "openfga" && !storeId) {
 						storeId = (
 							await fgaRequest<{ id: string }>(options.openfgaUrl, "/stores", {
 								name: `recovery-${claims.epoch}`,
@@ -282,19 +321,22 @@ export async function runRecovery(options: {
 							[claims.installationId, claims.epoch, storeId],
 						);
 					}
-					if (!modelId) {
+					if (state.backend === "openfga" && !modelId) {
 						modelId = await publishModel(options.openfgaUrl, storeId);
 						await c.query(
 							"UPDATE control.recovery_runs SET model_id=$3 WHERE installation_id=$1 AND epoch=$2",
 							[claims.installationId, claims.epoch, modelId],
 						);
 					}
-					await validateModel(options.openfgaUrl, storeId, modelId);
+					if (state.backend === "openfga")
+						await validateModel(options.openfgaUrl, storeId, modelId);
 					await options.application.publish({
 						epoch: claims.epoch,
 						storeId,
 						modelId,
 						modelHash,
+						backend: state.backend,
+						generation: String(state.authorization_generation),
 					});
 					await c.query(
 						"UPDATE control.recovery_runs SET phase='replayed',journal_sequence=$3,journal_hash=$4 WHERE installation_id=$1 AND epoch=$2",
@@ -314,7 +356,8 @@ export async function runRecovery(options: {
 					)
 						throw new Error("Catch up the complete journal before release");
 					await options.application.verify(claims.epoch);
-					await validateModel(options.openfgaUrl, run.store_id, run.model_id);
+					if (state.backend === "openfga")
+						await validateModel(options.openfgaUrl, run.store_id, run.model_id);
 					await c.query("BEGIN");
 					await c.query(
 						"UPDATE control.installations SET state='ready',store_id=$3,model_id=$4,model_hash=$5,ready_at=clock_timestamp() WHERE installation_id=$1 AND epoch=$2 AND state='recovery_required'",

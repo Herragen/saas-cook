@@ -40,7 +40,13 @@ export type SessionIdentity = Readonly<{
 	recoveryEpoch: string;
 	twoFactorEnabled: boolean;
 }>;
-type Readiness = { epoch: string; bindingId: string; installationId: string };
+type Readiness = {
+	epoch: string;
+	bindingId: string;
+	installationId: string;
+	backend?: "rbac" | "openfga";
+	generation?: string;
+};
 type Ceremony = {
 	authenticatedAt?: Date;
 	method: "magic-link" | "password" | "passkey" | "totp" | "recovery";
@@ -197,15 +203,21 @@ SELECT id FROM identity.rate_limit WHERE last_request<$1 ORDER BY last_request F
 				installation_id: string;
 				binding_id: string;
 				recovery_epoch: string;
+				backend: string;
+				authorization_generation: string;
 			}>(
-				"SELECT installation_id,binding_id,recovery_epoch FROM foundation.installation",
+				"SELECT installation_id,binding_id,recovery_epoch,backend,authorization_generation::text AS authorization_generation FROM foundation.installation",
 			)
 		).rows[0];
 		if (
 			!local ||
 			local.installation_id !== publication.installationId ||
 			local.binding_id !== publication.bindingId ||
-			local.recovery_epoch !== publication.epoch
+			local.recovery_epoch !== publication.epoch ||
+			(publication.backend !== undefined &&
+				local.backend !== publication.backend) ||
+			(publication.generation !== undefined &&
+				local.authorization_generation !== publication.generation)
 		)
 			throw new Error("Identity recovery unavailable");
 		return publication.epoch;
@@ -522,12 +534,13 @@ CASE WHEN pg_input_is_valid(value,'jsonb') THEN value::jsonb->>'userId'=$1 OR va
 		const challenge = pending
 			? passwordChallengeSchema.parse(JSON.parse(pending.value))
 			: undefined;
-		// Match the pinned magic-link plugin's hashed identifier. Resolve the user
-		// before redemption so reset/freeze and ALL email confirmations serialize.
+		// Better Auth stores magic-link tokens under a namespaced SHA-256 hash.
+		// Resolve the user before redemption so confirmation serializes with reset and freeze.
+		const tokenHash = createHash("sha256").update(token).digest("base64url");
 		const magic = (
 			await pool.query<{ value: string }>(
 				"SELECT value FROM identity.verification WHERE identifier=$1 AND expires_at>now()",
-				[createHash("sha256").update(token).digest("base64url")],
+				[`magic-link:${tokenHash}`],
 			)
 		).rows[0];
 		if (!magic) throw new Error("Invalid confirmation");

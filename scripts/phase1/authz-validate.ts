@@ -1,8 +1,27 @@
 import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
 import { mkdir, writeFile } from "node:fs/promises";
 import { authorizationModel, compileContext } from "@saas-cook/authz/model";
 import { validateModel } from "../../packages/authz/src/fga";
 
+// The default backend can validate policy without a running external service.
+if ((process.env.AUTHORIZATION_BACKEND ?? "rbac") === "rbac") {
+	const result = spawnSync(
+		process.execPath,
+		[
+			"node_modules/vitest/vitest.mjs",
+			"run",
+			"--project",
+			"unit",
+			"packages/authz/src/rbac.test.ts",
+		],
+		{ stdio: "inherit" },
+	);
+	if (result.error) throw result.error;
+	process.exit(result.status ?? 1);
+}
+if (process.env.AUTHORIZATION_BACKEND !== "openfga")
+	throw new Error("Unsupported authorization backend");
 // Validate the production compiler and pinned model without modifying application readiness.
 const base = process.env.OPENFGA_API_URL ?? "http://127.0.0.1:18081";
 async function request<T>(

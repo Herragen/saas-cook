@@ -1,6 +1,7 @@
 import {
 	bootstrap,
 	publishAuthorization,
+	switchAuthorization,
 	upgradeAuthorization,
 } from "@saas-cook/authz/commands";
 import {
@@ -21,12 +22,13 @@ const modes = [
 	"bootstrap",
 	"authz-publish",
 	"authz-upgrade",
+	"authz-switch",
 	"owner-recovery",
 	"security-deactivate",
 ];
 if (!mode || !modes.includes(mode)) {
 	process.stderr.write(
-		"Usage: command <migrate|bootstrap|authz-publish|authz-upgrade|owner-recovery|security-deactivate> [--approval path] [--help]\n",
+		"Usage: command <migrate|bootstrap|authz-publish|authz-upgrade|authz-switch|owner-recovery|security-deactivate> [--approval path] [--help]\n",
 	);
 	process.exitCode = 2;
 } else if (process.argv.includes("--help")) {
@@ -59,6 +61,7 @@ if (!mode || !modes.includes(mode)) {
 			controlPool,
 			installationId: env.INSTALLATION_ID,
 			openfgaUrl: env.OPENFGA_API_URL,
+			backend: env.AUTHORIZATION_BACKEND,
 			async notify(client, notification) {
 				await enqueueIdentityEmail(client, {
 					secret: env.AUTH_SECRET,
@@ -86,7 +89,13 @@ if (!mode || !modes.includes(mode)) {
 	let applicationPool: Pool | undefined;
 	let controlPool: Pool | undefined;
 	try {
-		const env = readAuthorizationCommandEnv();
+		const to = process.argv[process.argv.indexOf("--to") + 1] as
+			| "rbac"
+			| "openfga";
+		const env = readAuthorizationCommandEnv(
+			process.env,
+			mode === "authz-switch" ? to : undefined,
+		);
 		applicationPool = new Pool({
 			connectionString: env.MIGRATION_DATABASE_URL,
 			max: 1,
@@ -103,12 +112,27 @@ if (!mode || !modes.includes(mode)) {
 				: mode === "authz-upgrade"
 					? upgradeAuthorization
 					: publishAuthorization;
-		const result = await command({
-			applicationPool,
-			controlPool,
-			installationId: env.INSTALLATION_ID,
-			openfgaUrl: env.OPENFGA_API_URL,
-		});
+		const result =
+			mode === "authz-switch"
+				? await switchAuthorization({
+						applicationPool,
+						controlPool,
+						installationId: env.INSTALLATION_ID,
+						backend: env.AUTHORIZATION_BACKEND,
+						openfgaUrl: env.OPENFGA_API_URL,
+						to,
+						dryRun: process.argv.includes("--dry-run"),
+						isolationEvidence: process.argv.includes("--isolation-evidence")
+							? process.argv[process.argv.indexOf("--isolation-evidence") + 1]
+							: undefined,
+					})
+				: await command({
+						applicationPool,
+						controlPool,
+						installationId: env.INSTALLATION_ID,
+						openfgaUrl: env.OPENFGA_API_URL,
+						backend: env.AUTHORIZATION_BACKEND,
+					});
 		process.stdout.write(
 			result === "already-completed"
 				? "Bootstrap already completed successfully; nothing to do.\n"
