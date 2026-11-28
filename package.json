@@ -31,7 +31,7 @@
 		"build": "node node_modules/turbo/bin/turbo run build --filter=@saas-cook/web && node --import tsx scripts/phase1/build-runtime.ts",
 		"check": "node node_modules/@biomejs/biome/bin/biome ci .",
 		"format": "node node_modules/@biomejs/biome/bin/biome check --write .",
-		"typecheck": "node node_modules/typescript/bin/tsc --noEmit && node node_modules/typescript/bin/tsc --noEmit -p apps/web/tsconfig.json && node node_modules/typescript/bin/tsc --noEmit -p apps/backoffice/tsconfig.json",
+		"typecheck": "node node_modules/typescript/bin/tsc --noEmit && bun run --cwd apps/web typecheck && bun run --cwd apps/backoffice typecheck",
 		"commitlint": "node node_modules/@commitlint/cli/cli.js",
 		"knip": "node node_modules/knip/bin/knip.js",
 		"hooks:install": "node node_modules/lefthook/bin/index.js install",

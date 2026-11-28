@@ -1,5 +1,7 @@
 node_modules/
 .next/
+/apps/web/next-env.d.ts
+/apps/backoffice/next-env.d.ts
 .turbo/
 coverage/
 playwright-report/

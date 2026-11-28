@@ -6,7 +6,8 @@
 		"dev": "node ../../node_modules/next/dist/bin/next dev --hostname 127.0.0.1",
 		"build": "node ../../node_modules/next/dist/bin/next build --webpack && node scripts/package-assets.mjs",
 		"start": "node .next/standalone/apps/web/server.js",
-		"typecheck": "node ../../node_modules/typescript/bin/tsc --noEmit",
+		"typegen": "node ../../node_modules/next/dist/bin/next typegen",
+		"typecheck": "bun run typegen && node ../../node_modules/typescript/bin/tsc --noEmit",
 		"storybook": "node ../../node_modules/storybook/dist/bin/dispatcher.js dev --port 6006 --config-dir .storybook --disable-telemetry",
 		"storybook:build": "node ../../node_modules/storybook/dist/bin/dispatcher.js build --config-dir .storybook --output-dir ../../artifacts/storybook --disable-telemetry"
 	},
