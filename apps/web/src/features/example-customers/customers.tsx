@@ -17,6 +17,7 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useLocale } from "next-intl";
 import { useEffect, useRef, useState } from "react";
 import { DashboardShell } from "../../components/dashboard-shell";
+import { resolveLocale } from "../../i18n/locales";
 import { ResourceActivity } from "../platform/activity";
 import { CustomerForm, type CustomerFormValues } from "./customer-form";
 import { CustomerTable } from "./customer-table";
@@ -85,7 +86,7 @@ function Directory({
 	changeQuery: (value: CustomerQuery) => void;
 }) {
 	const locale = useLocale(),
-		copy = customerMessages[locale === "es" ? "es" : "en"];
+		copy = customerMessages[resolveLocale(locale)];
 	const state = useCustomers(organizationId, query);
 	const [search, setSearch] = useState(query.search),
 		[editor, setEditor] = useState<Editor | null>(null),

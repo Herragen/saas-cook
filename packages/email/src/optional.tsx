@@ -9,16 +9,41 @@ import {
 	Text,
 } from "@react-email/components";
 import { render } from "@react-email/render";
+import type { Locale } from "@saas-cook/api-contracts/inputs/common";
 import { createElement as h } from "react";
+
+const copy = {
+	en: {
+		subject: "Your data job has finished",
+		body: "Open the application to review the result with your current access.",
+		action: "View jobs",
+		unsubscribe: "Unsubscribe from optional email",
+	},
+	es: {
+		subject: "Tu tarea de datos ha terminado",
+		body: "Abre la aplicación para comprobar el resultado con tu acceso actual.",
+		action: "Ver tareas",
+		unsubscribe: "Desactivar correos opcionales",
+	},
+	fr: {
+		subject: "Votre traitement de données est terminé",
+		body: "Ouvrez l’application pour consulter le résultat avec vos droits actuels.",
+		action: "Voir les traitements",
+		unsubscribe: "Se désabonner des e-mails facultatifs",
+	},
+};
+
+/**
+ * Renders an optional job notification and its unsubscribe link in the saved locale.
+ * @param input - Delivery locale, job destination and scoped unsubscribe URL.
+ * @returns The localized subject and both rendered email formats.
+ */
 export async function renderOptionalEmail(input: {
-	locale: "en" | "es";
+	locale: Locale;
 	url: string;
 	unsubscribeUrl: string;
 }) {
-	const es = input.locale === "es",
-		subject = es
-			? "Tu tarea de datos ha terminado"
-			: "Your data job has finished";
+	const { subject, body, action, unsubscribe } = copy[input.locale];
 	const element = h(
 		Html,
 		{ lang: input.locale },
@@ -31,25 +56,9 @@ export async function renderOptionalEmail(input: {
 				Container,
 				{ style: { maxWidth: "560px", padding: "32px" } },
 				h(Heading, null, subject),
-				h(
-					Text,
-					null,
-					es
-						? "Abre la aplicación para comprobar el resultado con tu acceso actual."
-						: "Open the application to review the result with your current access.",
-				),
-				h(Button, { href: input.url }, es ? "Ver tareas" : "View jobs"),
-				h(
-					Text,
-					null,
-					h(
-						"a",
-						{ href: input.unsubscribeUrl },
-						es
-							? "Desactivar correos opcionales"
-							: "Unsubscribe from optional email",
-					),
-				),
+				h(Text, null, body),
+				h(Button, { href: input.url }, action),
+				h(Text, null, h("a", { href: input.unsubscribeUrl }, unsubscribe)),
 			),
 		),
 	);

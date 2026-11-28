@@ -1287,7 +1287,7 @@ SELECT gen_random_uuid()::text,'Synthetic unattributed user','untrusted-'||index
 		);
 	});
 
-	it.each(["en", "es"] as const)(
+	it.each(["en", "es", "fr"] as const)(
 		"encrypts every %s identity email journey, retries delivery and verifies localized real SMTP",
 		async (locale) => {
 			const recipient = `identity-${locale}-${randomUUID()}@example.test`;
@@ -1311,6 +1311,36 @@ SELECT gen_random_uuid()::text,'Synthetic unattributed user','untrusted-'||index
 					transfer: "Acepta la propiedad de la organización",
 					"transfer-completed": "Propiedad de la organización transferida",
 					recovery: "Recuperación de tu cuenta",
+				},
+				fr: {
+					verification: "Vérifiez votre adresse e-mail",
+					reset: "Récupérez l’accès à votre compte",
+					"password-reset": "Réinitialisez votre mot de passe",
+					"magic-link": "Confirmez votre connexion",
+					invite: "Vous avez reçu une invitation à rejoindre une organisation",
+					transfer: "Acceptez le transfert de propriété de l’organisation",
+					"transfer-completed": "Propriété de l’organisation transférée",
+					recovery: "Récupération de votre compte",
+				},
+			}[locale];
+			const emailCopy = {
+				en: {
+					action: "Continue securely",
+					secure: "Open the secure link",
+					transfer:
+						"Ownership has transferred from previous@example.test to next@example.test",
+				},
+				es: {
+					action: "Continuar de forma segura",
+					secure: "Abre el enlace seguro",
+					transfer:
+						"La propiedad se ha transferido de previous@example.test a next@example.test",
+				},
+				fr: {
+					action: "Continuer en toute sécurité",
+					secure: "Ouvrez le lien sécurisé",
+					transfer:
+						"La propriété est passée de previous@example.test à next@example.test",
 				},
 			}[locale];
 			for (const kind of [
@@ -1403,17 +1433,9 @@ SELECT gen_random_uuid()::text,'Synthetic unattributed user','untrusted-'||index
 				expect(content.Text).toContain(
 					`${origin}${kind === "password-reset" ? "/auth/reset-password" : "/auth/confirm"}?token=synthetic-private-token-${kind}`,
 				);
+				expect(content.Text).toContain(emailCopy.action);
 				expect(content.Text).toContain(
-					locale === "es" ? "Continuar de forma segura" : "Continue securely",
-				);
-				expect(content.Text).toContain(
-					kind === "transfer-completed"
-						? locale === "es"
-							? "La propiedad se ha transferido de previous@example.test a next@example.test"
-							: "Ownership has transferred from previous@example.test to next@example.test"
-						: locale === "es"
-							? "Abre el enlace seguro"
-							: "Open the secure link",
+					kind === "transfer-completed" ? emailCopy.transfer : emailCopy.secure,
 				);
 			}
 		},

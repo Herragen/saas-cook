@@ -4,6 +4,7 @@ import {
 	createAuthorizationService,
 	getPublication,
 } from "@saas-cook/authz";
+import { publicConfig } from "@saas-cook/config/client";
 import { readWebEnv } from "@saas-cook/config/server";
 import { createBillingService } from "@saas-cook/db/billing";
 import { createStripeProvider } from "@saas-cook/db/billing-stripe";
@@ -49,8 +50,9 @@ function createRuntime() {
 		...authorization,
 		correlation: getOperationContext,
 		async notify(client, notification) {
+			const { defaultLocale: locale } = publicConfig(process.env);
 			const url = new URL(
-				`/en/organizations/${notification.organizationId}`,
+				`/${locale}/organizations/${notification.organizationId}`,
 				env.APP_ORIGIN,
 			);
 			if (notification.kind === "invite" && notification.token)
@@ -61,7 +63,7 @@ function createRuntime() {
 				secret: env.AUTH_SECRET,
 				to: notification.email,
 				kind: notification.kind,
-				locale: "en",
+				locale,
 				url: url.href,
 				expiresAt: notification.expiresAt,
 			});

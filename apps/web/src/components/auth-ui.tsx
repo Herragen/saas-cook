@@ -3,6 +3,7 @@
 import { Button } from "@saas-cook/ui";
 import type { ComponentProps, ReactNode } from "react";
 import { accountMessages } from "../i18n/account";
+import { type Locale, localeNames, locales } from "../i18n/locales";
 import "./auth-ui.css";
 
 export function AuthFrame({
@@ -11,7 +12,7 @@ export function AuthFrame({
 	showLocaleSwitch = false,
 	localeMode = "password",
 }: {
-	locale: "en" | "es";
+	locale: Locale;
 	children: ReactNode;
 	showLocaleSwitch?: boolean;
 	localeMode?: "password" | "register" | "link" | "reset" | "recover";
@@ -20,15 +21,19 @@ export function AuthFrame({
 	return (
 		<div className="auth-page" lang={locale}>
 			<div className="auth-tools">
-				{showLocaleSwitch && (
-					<a
-						className="auth-link"
-						href={`/${locale === "en" ? "es" : "en"}/account${localeMode === "password" ? "" : `?mode=${localeMode}`}`}
-						lang={locale === "en" ? "es" : "en"}
-					>
-						{locale === "en" ? "Español" : "English"}
-					</a>
-				)}
+				{showLocaleSwitch &&
+					locales
+						.filter((language) => language !== locale)
+						.map((language) => (
+							<a
+								key={language}
+								className="auth-link"
+								href={`/${language}/account${localeMode === "password" ? "" : `?mode=${localeMode}`}`}
+								lang={language}
+							>
+								{localeNames[language]}
+							</a>
+						))}
 			</div>
 			<main className="auth-main">
 				<div className="auth-panel">

@@ -1,4 +1,5 @@
 import { zodResolver } from "@hookform/resolvers/zod";
+import { resolveLocale } from "@saas-cook/api-contracts/inputs/common";
 import { organizationLookupInput } from "@saas-cook/backoffice-contracts";
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { NextIntlClientProvider, useLocale } from "next-intl";
@@ -6,6 +7,7 @@ import type { ComponentProps } from "react";
 import { useForm } from "react-hook-form";
 import en from "../i18n/messages/en/backoffice.json";
 import es from "../i18n/messages/es/backoffice.json";
+import fr from "../i18n/messages/fr/backoffice.json";
 import "../app/style.css";
 import { BackofficeView } from "./backoffice-view";
 import {
@@ -26,7 +28,7 @@ function Preview(props: Props) {
 	return (
 		<NextIntlClientProvider
 			locale={locale}
-			messages={locale === "es" ? es : en}
+			messages={{ en, es, fr }[resolveLocale(locale)]}
 			timeZone="UTC"
 		>
 			<BackofficeView

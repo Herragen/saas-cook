@@ -26,6 +26,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
+import { resolveLocale } from "../i18n/locales";
 import { organizationDashboardCopy } from "../i18n/organization-dashboard";
 import { DashboardShell } from "./dashboard-shell";
 import "./organization-dashboard.css";
@@ -62,7 +63,7 @@ function useCopy() {
 	return {
 		locale,
 		t: useTranslations("Account"),
-		copy: organizationDashboardCopy[locale === "es" ? "es" : "en"],
+		copy: organizationDashboardCopy[resolveLocale(locale)],
 	};
 }
 
@@ -951,10 +952,7 @@ export function Organization({ organizationId }: { organizationId: string }) {
 				acceptance
 					? (nextLocale) => {
 							const url = new URL(window.location.href);
-							url.pathname = url.pathname.replace(
-								/^\/(en|es)(?=\/|$)/,
-								`/${nextLocale}`,
-							);
+							url.pathname = url.pathname.replace(/^\/[^/]+/, `/${nextLocale}`);
 							url.searchParams.set(acceptance.kind, acceptance.value);
 							window.location.assign(url.href);
 						}

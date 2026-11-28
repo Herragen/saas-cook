@@ -1,6 +1,6 @@
 import { createTranslator } from "next-intl";
 import { describe, expect, it } from "vitest";
-import { featureMessages } from "./catalogs";
+import { featureMessages, localeMessages } from "./catalogs";
 import { defaultLocale, isLocale, locales, resolveLocale } from "./locales";
 
 function entries(
@@ -20,11 +20,11 @@ function placeholders(message: string) {
 	].sort();
 }
 
-describe("Feature translation catalogs", () => {
-	const reference = new Map(entries(featureMessages(defaultLocale)));
+describe("Application translation catalogs", () => {
+	const reference = new Map(entries(localeMessages(defaultLocale)));
 	for (const locale of locales) {
 		it(`${locale} has matching keys/placeholders and formats every message`, () => {
-			const messages = featureMessages(locale);
+			const messages = localeMessages(locale);
 			const catalog = entries(messages);
 			expect(catalog.map(([key]) => key).sort()).toEqual(
 				[...reference.keys()].sort(),
@@ -62,6 +62,10 @@ describe("Feature translation catalogs", () => {
 			locale: "es",
 			messages: featureMessages("es"),
 		});
+		const fr = createTranslator({
+			locale: "fr",
+			messages: featureMessages("fr"),
+		});
 		expect(en("DataJobs.rowsChecked", { count: 1 })).toBe("1 row checked");
 		expect(en("DataJobs.rowsChecked", { count: 2 })).toBe("2 rows checked");
 		expect(es("DataJobs.rowsChecked", { count: 1 })).toBe("1 fila revisada");
@@ -70,6 +74,8 @@ describe("Feature translation catalogs", () => {
 		expect(es("DataJobs.row", { row: 4, errors: "duplicado" })).toBe(
 			"Fila 4: duplicado",
 		);
+		expect(fr("DataJobs.rowsChecked", { count: 1 })).toBe("1 ligne vérifiée");
+		expect(fr("DataJobs.rowsChecked", { count: 2 })).toBe("2 lignes vérifiées");
 	});
 	it("accepts registered locales and resolves unsupported/missing values centrally", () => {
 		for (const locale of locales) {

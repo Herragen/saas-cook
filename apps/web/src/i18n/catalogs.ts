@@ -21,6 +21,16 @@ import esOrganizationSettings from "./messages/es/organization-settings.json";
 import esPrivacy from "./messages/es/privacy.json";
 import esProjectFiles from "./messages/es/project-files.json";
 import esPublicPages from "./messages/es/public-pages.json";
+import frApiKeys from "./messages/fr/api-keys.json";
+import frDataJobs from "./messages/fr/data-jobs.json";
+import frDiscovery from "./messages/fr/discovery.json";
+import frFeatureUi from "./messages/fr/feature-ui.json";
+import frNavigation from "./messages/fr/navigation.json";
+import frNotifications from "./messages/fr/notifications.json";
+import frOrganizationSettings from "./messages/fr/organization-settings.json";
+import frPrivacy from "./messages/fr/privacy.json";
+import frProjectFiles from "./messages/fr/project-files.json";
+import frPublicPages from "./messages/fr/public-pages.json";
 
 const catalogs = {
 	en: {
@@ -46,6 +56,18 @@ const catalogs = {
 		ApiKeys: esApiKeys,
 		ProjectFiles: esProjectFiles,
 		Navigation: esNavigation,
+	},
+	fr: {
+		DataJobs: frDataJobs,
+		Privacy: frPrivacy,
+		OrganizationSettings: frOrganizationSettings,
+		Notifications: frNotifications,
+		PublicPages: frPublicPages,
+		FeatureUi: frFeatureUi,
+		Discovery: frDiscovery,
+		ApiKeys: frApiKeys,
+		ProjectFiles: frProjectFiles,
+		Navigation: frNavigation,
 	},
 };
 /**

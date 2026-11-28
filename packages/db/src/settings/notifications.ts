@@ -1,4 +1,5 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
+import type { Locale } from "@saas-cook/api-contracts/inputs/common";
 import type { Pool, PoolClient } from "pg";
 import { ResourceError, type ResourceHooks } from "../resources";
 import {
@@ -15,7 +16,7 @@ export function createNotifications(
 		send?: (message: {
 			id: string;
 			to: string;
-			locale: "en" | "es";
+			locale: Locale;
 			organizationId: string;
 			unsubscribe: string;
 		}) => Promise<void>;
@@ -104,7 +105,7 @@ export function createNotifications(
 			i: {
 				email: boolean;
 				inApp: boolean;
-				locale: "en" | "es";
+				locale: Locale;
 				version: number;
 			},
 		) {

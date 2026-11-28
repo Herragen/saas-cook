@@ -3,6 +3,7 @@ import { Button, Input, RadioGroup, RadioGroupItem } from "@saas-cook/ui";
 import type { ThemeConfig } from "@saas-cook/ui/theme";
 import { useLocale } from "next-intl";
 import { useId, useRef, useState } from "react";
+import { resolveLocale } from "../i18n/locales";
 import { personalSettingsMessages } from "../i18n/personal-settings";
 import { usePersonalSettings } from "./personal-settings-provider";
 
@@ -16,7 +17,7 @@ export function AppearanceChoices({
 	onChange: (mode: ThemeConfig["mode"]) => void;
 }) {
 	const id = useId();
-	const copy = personalSettingsMessages[useLocale() === "es" ? "es" : "en"];
+	const copy = personalSettingsMessages[resolveLocale(useLocale())];
 	return (
 		<>
 			{" "}
@@ -73,7 +74,7 @@ export function AppearanceChoices({
 }
 
 export function AppearanceSettings() {
-	const copy = personalSettingsMessages[useLocale() === "es" ? "es" : "en"];
+	const copy = personalSettingsMessages[resolveLocale(useLocale())];
 	const personal = usePersonalSettings();
 	if (!personal) return null;
 	return (
@@ -126,7 +127,7 @@ export function AppearanceSettings() {
 	);
 }
 export function ProfilePictureControls() {
-	const copy = personalSettingsMessages[useLocale() === "es" ? "es" : "en"];
+	const copy = personalSettingsMessages[resolveLocale(useLocale())];
 	const personal = usePersonalSettings();
 	const input = useRef<HTMLInputElement>(null);
 	const working = useRef(false);

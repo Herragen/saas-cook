@@ -1,6 +1,6 @@
 import { publicConfig } from "@saas-cook/config/client";
 import { getTranslations } from "next-intl/server";
-import { locales } from "../../i18n/locales";
+import { localeNames, locales } from "../../i18n/locales";
 import { PublicPageShell } from "./shell";
 import "./help.css";
 
@@ -94,7 +94,7 @@ export async function HelpPage({ locale }: { locale: string }) {
 								hrefLang={language}
 								aria-current={locale === language ? "page" : undefined}
 							>
-								{t(`languages.${language}`)}
+								{localeNames[language]}
 							</a>
 						))}
 					</nav>

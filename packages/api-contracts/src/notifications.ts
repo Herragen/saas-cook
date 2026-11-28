@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { initialVersion, publicId } from "./inputs/common";
+import { initialVersion, localeSchema, publicId } from "./inputs/common";
 import { platformOperation as op } from "./platform";
 
 const org = { organizationId: publicId };
@@ -9,7 +9,7 @@ const ok = z.object({ ok: z.literal(true) });
 const notificationPreferences = z.strictObject({
 	email: z.boolean(),
 	inApp: z.boolean(),
-	locale: z.enum(["en", "es"]),
+	locale: localeSchema,
 	suppressed: z.boolean(),
 	version: z.number().int(),
 });
@@ -24,7 +24,7 @@ export const notificationsContract = {
 			z.strictObject({
 				email: z.boolean(),
 				inApp: z.boolean(),
-				locale: z.enum(["en", "es"]),
+				locale: localeSchema,
 				...version,
 			}),
 		)

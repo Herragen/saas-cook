@@ -3,6 +3,7 @@ import {
 	billingCommand as commandSchema,
 	billingSelection as selectionSchema,
 } from "@saas-cook/api-contracts/inputs/billing";
+import type { Locale } from "@saas-cook/api-contracts/inputs/common";
 import type { Pool, PoolClient } from "pg";
 import type { z } from "zod";
 
@@ -50,7 +51,7 @@ export interface BillingAccount {
 	fingerprint: string;
 	features: unknown;
 	scheduled: { priceId: string; quantity: number; effectiveAt: string } | null;
-	locale: "en" | "es";
+	locale: Locale;
 	reconciled_at: Date | null;
 }
 export interface BillingHooks {

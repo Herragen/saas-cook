@@ -10,9 +10,9 @@ Status: first slice implemented; release acceptance remains pending. [BO-00 deci
 
 ## Scope and boundaries
 
-`apps/backoffice` serves English/Spanish public staff sign-in, invited user-verified passkey enrollment, sign-out, exact-ID organization lookup and a bounded organization directory. `packages/backoffice-contracts` allowlists input/output; `packages/backoffice` composes restricted services. `packages/auth/src/operator` owns separate Better Auth tables, cookies and ceremonies; `packages/authz/src/platform` owns a distinct pinned model/publication. No customer session, tenant role or API key grants staff access.
+`apps/backoffice` serves public staff sign-in in English, Spanish, and French, invited user-verified passkey enrollment, sign-out, exact-ID organization lookup and a bounded organization directory. `packages/backoffice-contracts` allowlists input/output; `packages/backoffice` composes restricted services. `packages/auth/src/operator` owns separate Better Auth tables, cookies and ceremonies; `packages/authz/src/platform` owns a distinct pinned model/publication. No customer session, tenant role or API key grants staff access.
 
-The staff workspace loads the shared UI stylesheet through the same pinned Tailwind/PostCSS pipeline as the customer app. Shared buttons, inputs, language selector, cards, badges and notices use Foundation theme tokens and system light/dark appearance. The responsive shell follows the customer dashboard's sidebar, typography and spacing without importing its customer identity runtime. English/Spanish forms include field guidance, keyboard submission, a skip link, pending/invalid/denied feedback and an empty/result overview. Backoffice presentation stories are included in the existing Storybook workspace.
+The staff workspace loads the shared UI stylesheet through the same pinned Tailwind/PostCSS pipeline as the customer app. Shared buttons, inputs, language selector, cards, badges and notices use Foundation theme tokens and system light/dark appearance. The responsive shell follows the customer dashboard's sidebar, typography and spacing without importing its customer identity runtime. Localized forms include field guidance, keyboard submission, a skip link, pending/invalid/denied feedback and an empty/result overview. Backoffice presentation stories are included in the existing Storybook workspace.
 
 The query returns ID, name, lifecycle, local occupied/capacity seats, source timestamp and audit reference. It never returns customer contents, accounts, emails or unrestricted totals. Unknown and unauthorized organization IDs have the same external failure. The directory is restricted to exact organization grants; there is no global-account search, projection worker, finance/privacy action, support delegation or self-service privilege editor.
 
@@ -80,7 +80,7 @@ Expired or modified scopes invalidate continuation; no unrestricted totals exist
 
 Directory cursors are authenticated encrypted, purpose-separated from staff
 sessions, bound to the current actor/session/scope/query and valid at most five
-minutes. Empty filtered pages may offer continuation. The English/Spanish UI
+minutes. Empty filtered pages may offer continuation. The localized UI
 clears results on changed filters, authentication actions and failed requests.
 Per-row source timestamps and the page check time describe live observations;
 refresh rechecks data. No directory worker, copied customer data or projection

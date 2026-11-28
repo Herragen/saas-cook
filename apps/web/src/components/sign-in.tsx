@@ -2,6 +2,7 @@
 import { Button, Input } from "@saas-cook/ui";
 import { useLocale, useTranslations } from "next-intl";
 import { type MouseEvent, useEffect, useRef, useState } from "react";
+import { resolveLocale } from "../i18n/locales";
 import { IdentityRequestError, identityRequest } from "../lib/identity-request";
 import { AuthFrame, AuthHeader, AuthNotice, AuthSubmit } from "./auth-ui";
 import { NewPasswordFields } from "./new-password-fields";
@@ -137,7 +138,7 @@ export function SignIn({
 	}
 	return (
 		<AuthFrame
-			locale={locale === "es" ? "es" : "en"}
+			locale={resolveLocale(locale)}
 			showLocaleSwitch
 			localeMode={mode}
 		>

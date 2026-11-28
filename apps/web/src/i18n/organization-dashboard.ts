@@ -186,4 +186,100 @@ export const organizationDashboardCopy = {
 		acceptanceNote:
 			"Continúa con la cuenta que recibió este enlace. Tu acceso se comprobará al aceptar.",
 	},
+	fr: {
+		eyebrow: "Paramètres de l’organisation",
+		description:
+			"Gérez les membres, les accès et les règles de votre espace partagé.",
+		navigation: "Sections des paramètres de l’organisation",
+		membersDescription:
+			"Gérez les membres, les rôles et l’accès à cette organisation.",
+		invitationsDescription:
+			"Invitez des personnes à rejoindre l’organisation et consultez les invitations récentes.",
+		teamsDescription:
+			"Regroupez les membres en équipes pour gérer les accès partagés.",
+		securityDescription:
+			"Définissez les exigences d’authentification de votre organisation.",
+		ownership: "Propriété",
+		ownershipDescription:
+			"Transférez la responsabilité de l’organisation à un autre membre actif.",
+		seatUsage: "Places occupées",
+		seatHint:
+			"Les membres actifs facturables occupent une place. Les invitations ne réservent aucune place.",
+		capacitySettings: "Modifier la capacité",
+		capacityInvalid:
+			"Saisissez un nombre entier compris entre le nombre de places occupées et 100 000.",
+		searchMembers: "Filtrer les membres de cette liste",
+		searchTeams: "Filtrer les équipes de cette liste",
+		searchTeamMembers: "Filtrer les membres disponibles",
+		noMatches: "Aucun résultat dans cette liste. Essayez une autre recherche.",
+		manage: "Gérer",
+		manageMember: "Gérer le membre",
+		saveRole: "Enregistrer le rôle",
+		you: "Vous",
+		active: "Actif",
+		inactive: "Inactif",
+		pending: "En attente",
+		accepted: "Accepté",
+		canceled: "Annulé",
+		expired: "Expiré",
+		unknownStatus: "Indisponible",
+		expires: "Expiration",
+		noInvitations: "Aucune invitation pour le moment.",
+		noTeams: "Créez une équipe pour commencer à gérer les accès partagés.",
+		noTransfers: "Aucun transfert de propriété en attente.",
+		loadedInvitations: "Invitations récentes · 100 entrées maximum",
+		loadedTeams: "Équipes disponibles · 100 entrées maximum",
+		teamNameInvalid: "Saisissez un nom d’équipe de 1 à 80 caractères.",
+		teamMembers: "Membres de l’équipe",
+		allMembersAdded:
+			"Tous les membres actifs font déjà partie de cette équipe.",
+		noRecipients: "Invitez un autre membre avant de transférer la propriété.",
+		memberOverview: "Votre adhésion",
+		memberDescription:
+			"Ouvrez vos projets ou consultez les accès attribués à votre compte.",
+		memberPrivacy:
+			"La gestion des membres et des équipes est réservée aux administrateurs de l’organisation.",
+		ownerOnly: "Seul un propriétaire peut modifier ces règles.",
+		policyEnabled: "Obligatoire",
+		policyOptional: "Facultatif",
+		policyAccepted: "Accepté",
+		policyNotAccepted: "Non accepté",
+		verifyAccount: "Vérifier votre identité depuis votre compte",
+		verifyHint:
+			"Ouvrez votre compte dans un nouvel onglet, terminez la vérification, puis revenez ici et réessayez.",
+		retry: "Réessayer",
+		loading: "Chargement de l’organisation…",
+		working: "Enregistrement…",
+		loadFailed:
+			"Impossible de charger cette organisation. Vérifiez vos accès ou réessayez.",
+		unavailable:
+			"Les services de l’organisation sont temporairement indisponibles. Vos modifications ont été conservées. Réessayez.",
+		refreshFailed:
+			"Modification enregistrée, mais impossible de charger l’organisation mise à jour. Actualisez la page pour voir les dernières informations.",
+		expiredLink:
+			"Cette invitation ou ce transfert a expiré. Demandez un nouveau lien à un administrateur.",
+		confirmChange: "Confirmer la modification",
+		confirmRole:
+			"La modification de ce rôle change immédiatement les accès du membre.",
+		confirmDeactivate:
+			"Ce membre perdra l’accès à l’organisation et à ses projets. Vous pourrez le réactiver plus tard si une place est disponible.",
+		confirmTeamDelete:
+			"Supprimer cette équipe et ses adhésions ? Les accès accordés par cette équipe seront retirés.",
+		confirmTeamMember:
+			"Retirer ce membre de l’équipe ? Il perdra les accès accordés par cette équipe.",
+		confirmInvitation:
+			"Annuler cette invitation ? Son lien d’acceptation cessera de fonctionner.",
+		confirmPolicy:
+			"Ces exigences s’appliquent immédiatement à tous les membres. Assurez-vous de pouvoir respecter les nouvelles règles avant d’enregistrer.",
+		confirmTransfer:
+			"Le destinataire doit accepter avant que la propriété soit transférée. Les accès que vous avez choisis entreront en vigueur à ce moment-là.",
+		confirmAcceptTransfer:
+			"Accepter le transfert et prendre la responsabilité de cette organisation ? Les accès convenus pour le propriétaire sortant entreront en vigueur.",
+		confirmCancelTransfer:
+			"Annuler ce transfert en attente ? Le destinataire ne pourra plus l’accepter.",
+		transferNote:
+			"Le destinataire reçoit un lien d’acceptation. Vous restez propriétaire jusqu’à ce qu’il accepte.",
+		acceptanceNote:
+			"Continuez avec le compte qui a reçu ce lien. Vos accès seront vérifiés au moment de l’acceptation.",
+	},
 } as const;

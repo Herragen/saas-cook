@@ -14,13 +14,17 @@ import {
 	Text,
 } from "@react-email/components";
 import { render } from "@react-email/render";
+import {
+	type Locale,
+	localeSchema,
+} from "@saas-cook/api-contracts/inputs/common";
 import type { Pool, PoolClient } from "pg";
 import { z } from "zod";
 import type { EmailTransport } from "./delivery";
 
 const payloadSchema = z.strictObject({
 	to: z.email(),
-	locale: z.enum(["en", "es"]),
+	locale: localeSchema,
 	kind: z.enum(["billing", "threshold"]),
 	url: z.url(),
 	accessState: z
@@ -85,6 +89,30 @@ const copy = {
 				"Tu acceso de pago está restringido. Revisa el pago y la conciliación.",
 			canceled:
 				"Tu suscripción ha terminado. Revisa tu acceso y opciones actuales.",
+		},
+	},
+	fr: {
+		billing: "Votre état de facturation a changé",
+		threshold: "Seuil d’utilisation des projets atteint",
+		open: "Consulter la facturation et l’utilisation",
+		body: "Consultez l’abonnement actuel, les dates d’effet et la capacité en places confirmée pour votre organisation.",
+		usage: "Votre organisation a atteint",
+		allowance: "de son quota mensuel de création de projets.",
+		over: "Votre organisation dépasse sa capacité confirmée. Aucune place supplémentaire ne peut être attribuée. Les membres actuels conservent leur adhésion.",
+		reset: "La période d’utilisation se termine le",
+		effective: "Prochaine date du cycle de facturation",
+		states: {
+			free: "L’accès local de Foundation est actif.",
+			trial: "Votre période d’essai confirmée est active.",
+			pending:
+				"La confirmation du paiement est en attente. L’accès payant sera accordé après confirmation.",
+			active: "Votre abonnement payant est actif.",
+			grace:
+				"Un paiement est en retard. Le délai de grâce configuré s’applique.",
+			restricted:
+				"Votre accès payant est restreint. Consultez l’état du paiement et du rapprochement.",
+			canceled:
+				"Votre abonnement est terminé. Consultez vos accès et les options disponibles.",
 		},
 	},
 };
@@ -261,7 +289,7 @@ export async function deliverBillingNotices(
 					await transaction(r.user_id, async () => {
 						if (n.expires_at <= new Date()) return;
 						const row = (
-							await c.query<{ email: string; locale: "en" | "es" }>(
+							await c.query<{ email: string; locale: Locale }>(
 								"SELECT u.email,coalesce(a.locale,'en') AS locale FROM tenancy.memberships m JOIN tenancy.organizations o ON o.id=m.organization_id CROSS JOIN LATERAL identity.lookup_user(m.user_id) u LEFT JOIN tenancy.billing_accounts a ON a.organization_id=o.id WHERE m.organization_id=$1 AND m.user_id=$2 AND m.status='active' AND m.role IN ('owner','billing') AND (m.expires_at IS NULL OR m.expires_at>clock_timestamp()) AND o.status='active' AND u.lifecycle_status='active' AND u.email_verified",
 								[o, r.user_id],
 							)

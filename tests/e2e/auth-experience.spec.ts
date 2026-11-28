@@ -154,6 +154,15 @@ test("language switching preserves the auth view and carries only an allowed mod
 	await expect(
 		page.getByRole("link", { name: "English", exact: true }),
 	).toHaveAttribute("href", "/en/account?mode=register");
+	await page.getByRole("link", { name: "Français", exact: true }).click();
+	await expect(page).toHaveURL(/\/fr\/account\?mode=register$/);
+	await expect(page.locator("html")).toHaveAttribute("lang", "fr");
+	await expect(
+		page.getByRole("heading", { name: "Créez votre compte", exact: true }),
+	).toBeVisible();
+	await expect(
+		page.getByLabel("Confirmer le mot de passe", { exact: true }),
+	).toBeVisible();
 	await page.goto(
 		"/en/account?mode=unsupported&email=synthetic%40example.test",
 	);

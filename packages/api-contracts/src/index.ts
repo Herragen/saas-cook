@@ -4,7 +4,7 @@ import { analyticsContract } from "./analytics";
 import { billingContract } from "./billing";
 import { dataJobsContract } from "./data-jobs";
 import { filesContract } from "./files";
-import { publicId } from "./inputs/common";
+import { localeSchema, publicId } from "./inputs/common";
 import { notificationsContract } from "./notifications";
 import { organizationSettingsContract } from "./organization-settings";
 import { platformContract } from "./platform";
@@ -26,12 +26,12 @@ export type { OrganizationCommand, OrganizationSnapshotDto } from "./tenancy";
 
 export const diagnosticInput = z.strictObject({
 	message: z.string().trim().min(1).max(120),
-	locale: z.enum(["en", "es"]),
+	locale: localeSchema,
 });
 // Output allowlist is deliberately separate from persistence and request context.
 export const diagnosticDto = z.object({
 	message: z.string(),
-	locale: z.enum(["en", "es"]),
+	locale: localeSchema,
 	requestId: publicId,
 });
 const errorData = z.object({ requestId: publicId });

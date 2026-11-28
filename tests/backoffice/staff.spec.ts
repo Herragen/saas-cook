@@ -6,7 +6,7 @@ const required = (key: string) => {
 	return value;
 };
 
-test("invited staff passkey, audited scoped lookup, separate cookie and Spanish states", async ({
+test("invited staff passkey, audited scoped lookup, separate cookie and localized states", async ({
 	page,
 	context,
 }) => {
@@ -81,7 +81,13 @@ test("invited staff passkey, audited scoped lookup, separate cookie and Spanish 
 	await expect(
 		page.getByRole("button", { name: "Cerrar sesión", exact: true }),
 	).toBeVisible();
-	await page.getByLabel("Idioma").selectOption("en");
+	await page.getByLabel("Idioma").selectOption("fr");
+	await expect(page).toHaveURL(/\/fr\/staff-access$/);
+	await expect(page.locator("html")).toHaveAttribute("lang", "fr");
+	await expect(
+		page.getByRole("button", { name: "Se déconnecter", exact: true }),
+	).toBeVisible();
+	await page.getByLabel("Langue").selectOption("en");
 	await page.getByRole("link", { name: "Organizations", exact: true }).click();
 	await expect(
 		page.getByRole("link", { name: "Organizations", exact: true }),

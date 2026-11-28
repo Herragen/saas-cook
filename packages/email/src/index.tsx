@@ -18,6 +18,10 @@ const messages = {
 		title: "Tu aplicación está lista",
 		body: "Esta es una vista previa de correo del entorno de prueba. Los flujos de identidad llegarán en la fase 2.",
 	},
+	fr: {
+		title: "Votre application est prête",
+		body: "Cet e-mail est un aperçu de l’environnement de test. Les parcours d’identité arrivent en phase 2.",
+	},
 };
 export type EmailLocale = keyof typeof messages;
 export function RuntimeEmail({ locale }: { locale: EmailLocale }) {

@@ -1,0 +1,6 @@
+{
+	"completed": "Opération terminée.",
+	"failed": "Impossible de terminer l’opération. Vérifiez vos accès, confirmez votre identité et réessayez.",
+	"working": "Opération en cours…",
+	"refresh": "Actualiser"
+}

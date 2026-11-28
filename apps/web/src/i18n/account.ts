@@ -384,4 +384,200 @@ export const accountMessages = {
 		fresh: "Actualizar",
 		removeTeamMember: "Eliminar miembro del equipo",
 	},
+	fr: {
+		requestNewLink: "Demander un nouveau lien",
+		resetEmailNextStep:
+			"Vérifiez vos courriers indésirables si vous ne voyez pas l’e-mail. Suivez le lien de réinitialisation, choisissez un nouveau mot de passe, puis revenez ici pour vous connecter.",
+		resetSecurityNote:
+			"Votre application d’authentification et vos codes de récupération restent valides.",
+		placeholderLogo: "Logo temporaire",
+		showPassword: "Afficher le mot de passe",
+		hidePassword: "Masquer le mot de passe",
+		showConfirmPassword: "Afficher la confirmation du mot de passe",
+		hideConfirmPassword: "Masquer la confirmation du mot de passe",
+		signInTitle: "Bon retour",
+		signInDescription:
+			"Connectez-vous pour retrouver vos organisations et vos projets.",
+		signInAction: "Se connecter",
+		createAccountLink: "Créer un compte",
+		registerTitle: "Créez votre compte",
+		registerDescription:
+			"Renseignez quelques informations pour démarrer avec votre organisation.",
+		resetTitle: "Réinitialisez votre mot de passe",
+		resetDescription:
+			"Nous vous enverrons par e-mail un lien pour choisir un nouveau mot de passe.",
+		linkTitle: "Connectez-vous avec un lien reçu par e-mail",
+		linkDescription:
+			"Recevez un lien de connexion par e-mail, sans mot de passe.",
+		recoverTitle: "Récupérez votre compte",
+		recoverDescription:
+			"Demandez un lien par e-mail pour retrouver l’accès à votre compte.",
+		recoveryAction: "Envoyer un lien de récupération",
+		useEmailLink: "Utiliser un lien reçu par e-mail",
+		alternativeMethods: "ou continuer avec",
+		noAccount: "Première visite ?",
+		hasAccount: "Vous avez déjà un compte ?",
+		checkEmail: "Vérifiez votre boîte de réception",
+		checkEmailDescription: "Suivez le lien reçu par e-mail pour continuer.",
+		registrationSent:
+			"Si cette adresse remplit les conditions, vous allez recevoir un e-mail. Ouvrez-le et confirmez votre adresse pour terminer la création du compte.",
+		emailNextStep:
+			"Vérifiez vos courriers indésirables si vous ne voyez pas l’e-mail. Vous pourrez revenir ici pour vous connecter après confirmation.",
+		tryAnotherEmail: "Essayer une autre adresse e-mail",
+		signingIn: "Connexion…",
+		creatingAccount: "Création du compte…",
+		sendingEmail: "Envoi du lien…",
+		passkeyPending: "En attente de votre clé d’accès…",
+		passkeyFailed:
+			"La connexion avec la clé d’accès n’a pas abouti. Réessayez ou utilisez votre mot de passe ou un lien reçu par e-mail.",
+		authFailed: "Nous n’avons pas pu traiter votre demande. Réessayez.",
+		tooManyRequests:
+			"Trop de tentatives. Patientez un instant, puis réessayez.",
+		emailInvalid: "Saisissez une adresse e-mail valide.",
+		nameRequired: "Saisissez votre nom.",
+		passwordRequired: "Saisissez votre mot de passe.",
+		confirmAction: "Confirmer",
+		confirmationFailed:
+			"Ce lien est invalide ou a expiré. Demandez un nouveau lien de connexion.",
+		password: "Mot de passe",
+		confirmPassword: "Confirmer le mot de passe",
+		newPassword: "Nouveau mot de passe",
+		passwordHelp:
+			"Utilisez entre 12 et 128 caractères. Les espaces et les phrases de passe sont acceptés.",
+		passwordMismatch: "Les mots de passe doivent correspondre.",
+		passwordSignIn: "Se connecter avec un mot de passe",
+		passwordSignInFailed:
+			"Impossible de vous connecter. Vérifiez votre adresse et votre mot de passe, confirmez votre adresse e-mail, puis réessayez.",
+		signedIn:
+			"Connexion acceptée. Effectuez les vérifications demandées ci-dessous.",
+		registrationHelp:
+			"Créez un compte avec un mot de passe, puis confirmez votre adresse e-mail en suivant le lien que nous vous envoyons.",
+		forgotPassword: "Mot de passe oublié ?",
+		resetPasswordRequest: "Envoyer un lien de réinitialisation",
+		resetPasswordHelp:
+			"Saisissez l’adresse e-mail de votre compte avec mot de passe. La réinitialisation laisse votre application d’authentification et vos codes de récupération en place.",
+		resetPasswordSent:
+			"Si cette adresse correspond à un compte avec mot de passe admissible, vous allez recevoir un e-mail de réinitialisation.",
+		resetPassword: "Réinitialiser le mot de passe",
+		resetPasswordConfirmation:
+			"Choisissez un nouveau mot de passe uniquement si vous avez demandé cette réinitialisation.",
+		resetPasswordFailed:
+			"La réinitialisation a échoué. Le lien est peut-être invalide ou expiré. Demandez un nouveau lien, puis réessayez.",
+		resetPasswordComplete:
+			"Votre mot de passe a été réinitialisé et les anciennes sessions ont été fermées. Connectez-vous avec votre nouveau mot de passe, puis effectuez les vérifications demandées.",
+		backToSignIn: "Retour à la connexion",
+		currentPassword: "Mot de passe actuel",
+		mfaPasswordHelp:
+			"Saisissez votre mot de passe actuel pour gérer votre application d’authentification. Laissez ce champ vide si vous utilisez uniquement des liens par e-mail ou des clés d’accès.",
+		capacityDenied:
+			"Aucune place disponible. Augmentez la capacité ou désactivez un membre.",
+		lastOwnerDenied:
+			"Le dernier propriétaire ne peut pas être désactivé. Transférez d’abord la propriété.",
+		conflict: "Cet élément a changé. Actualisez la page avant de réessayer.",
+		policyAssurance:
+			"La modification des règles de sécurité de l’organisation exige une authentification multifacteur récente. Authentifiez-vous d’abord sur la page de votre compte.",
+		requireMfa: "Exiger l’authentification multifacteur pour chaque membre",
+		acceptPasskeyMfa:
+			"Accepter les clés d’accès vérifiées comme authentification multifacteur",
+		passkeyOnly: "Exiger une authentification par clé d’accès",
+		savePolicy: "Enregistrer les règles de sécurité",
+		seatCapacity: "Capacité locale en places",
+		saveCapacity: "Enregistrer la capacité",
+		recover: "Récupérer l’accès au compte",
+		recoveryHelp:
+			"La récupération commence par un lien reçu par e-mail. Si vous avez configuré une application d’authentification, utilisez son code ou un code de récupération enregistré pour terminer la connexion. Un facteur vérifié est requis pour remplacer des clés d’accès existantes.",
+		mfaRequired:
+			"Terminez la connexion avec votre application d’authentification, un code de récupération ou une clé d’accès pour accéder à vos organisations.",
+		newRecoveryCodes: "Remplacer les codes de récupération",
+		recoveryCodesHelp:
+			"Conservez ces codes de récupération en lieu sûr. Chaque code est à usage unique. Vos anciens codes ne fonctionnent plus.",
+		disableMfa: "Désactiver l’application d’authentification",
+		mfaDisableHelp:
+			"Ajoutez une clé d’accès avant de désactiver votre application d’authentification afin de conserver un moyen de récupération vérifié.",
+		useRecoveryCode: "Utiliser un code de récupération",
+		recoveryCode: "Code de récupération",
+		currentSession: "Cette session",
+		otherSession: "Autre session",
+		revokeSession: "Fermer cette session",
+		unnamedPasskey: "Clé d’accès sans nom",
+		title: "Votre compte",
+		welcome: "Connectez-vous à votre compte",
+		email: "Adresse e-mail",
+		name: "Nom",
+		signIn: "Envoyer un lien de connexion",
+		register: "Créer un compte",
+		passkey: "Se connecter avec une clé d’accès",
+		sent: "Si cette adresse remplit les conditions, vous allez recevoir un e-mail. Ouvrez-le et confirmez l’action pour continuer.",
+		signOut: "Se déconnecter",
+		organizations: "Organisations",
+		create: "Créer une organisation",
+		organizationName: "Nom de l’organisation",
+		slug: "Identifiant URL",
+		open: "Ouvrir",
+		loading: "Chargement…",
+		failed:
+			"Cette action n’a pas pu aboutir. Vérifiez vos accès, authentifiez-vous à nouveau si nécessaire, puis réessayez.",
+		unavailable:
+			"Les services de compte sont temporairement indisponibles. Réessayez dans quelques instants.",
+		saved: "Enregistré.",
+		security: "Sécurité",
+		reauthenticate:
+			"Les actions sensibles nécessitent une authentification récente. Reconnectez-vous pour la renouveler.",
+		addPasskey: "Ajouter une clé d’accès",
+		passkeyName: "Nom de la clé d’accès",
+		remove: "Retirer",
+		sessions: "Sessions",
+		revokeOthers: "Fermer les autres sessions",
+		mfa: "Application d’authentification",
+		enableMfa: "Configurer l’application d’authentification",
+		code: "Code de vérification",
+		verify: "Vérifier",
+		mfaSetup:
+			"Ajoutez cette URI à votre application d’authentification, enregistrez vos codes de récupération en lieu sûr, puis saisissez un code.",
+		members: "Membres",
+		invitations: "Invitations",
+		invite: "Inviter un membre",
+		role: "Rôle",
+		status: "État",
+		team: "Nom de l’équipe",
+		createTeam: "Créer une équipe",
+		teams: "Équipes",
+		teamDetails: "Équipe {name}",
+		teamEmpty: "Cette équipe ne compte aucun membre.",
+		removeTeam: "Supprimer l’équipe",
+		removeTeamNamed: "Supprimer l’équipe {name}",
+		removeTeamMemberNamed: "Retirer {email} de l’équipe {team}",
+		addTeamMember: "Ajouter un membre à l’équipe",
+		membership: "Membre",
+		suspend: "Désactiver",
+		activate: "Réactiver",
+		transfer: "Transférer la propriété",
+		recipient: "Membre destinataire",
+		outgoingRole: "Accès du propriétaire sortant après le transfert",
+		leaveOrganization: "Quitter l’organisation",
+		nominate: "Désigner le destinataire",
+		accept: "Accepter",
+		cancel: "Annuler",
+		seats: "Places",
+		back: "Retour au compte",
+		owner: "Propriétaire",
+		admin: "Administrateur",
+		member: "Membre",
+		billing: "Responsable de la facturation",
+		confirm: "Confirmer la connexion",
+		confirmation:
+			"Continuez uniquement si vous avez demandé ce lien de connexion.",
+		pending: "Transferts de propriété en attente",
+		noOrganizations: "Vous n’avez aucune organisation active pour le moment.",
+		inviteReceived: "Acceptez votre invitation à rejoindre une organisation",
+		transferReceived: "Accepter le transfert de propriété",
+		token: "Jeton d’invitation",
+		submit: "Continuer",
+		operationFailed:
+			"Accès refusé ou expiré, ou modification concurrente. Actualisez la page, puis réessayez.",
+		permission:
+			"Les paramètres de l’organisation nécessitent un accès administrateur.",
+		fresh: "Actualiser",
+		removeTeamMember: "Retirer le membre de l’équipe",
+	},
 };

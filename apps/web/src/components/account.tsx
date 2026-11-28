@@ -8,6 +8,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import { PrivacySettings } from "../features/privacy/page";
 import { accountDashboardMessages } from "../i18n/account-dashboard";
+import { resolveLocale } from "../i18n/locales";
 import { identityClient } from "../lib/identity-client";
 import { IdentityRequestError, identityRequest } from "../lib/identity-request";
 import { AuthFrame, AuthHeader } from "./auth-ui";
@@ -43,7 +44,7 @@ export function Account() {
 	const t = useTranslations("Account");
 	const navigation = useTranslations("Navigation");
 	const locale = useLocale();
-	const copy = accountDashboardMessages[locale === "es" ? "es" : "en"];
+	const copy = accountDashboardMessages[resolveLocale(locale)];
 	const { data: session, isPending, refetch } = identityClient.useSession();
 	const [sessionLoaded, setSessionLoaded] = useState(false);
 	useEffect(() => {
@@ -290,7 +291,7 @@ export function Account() {
 	// Background session refreshes must not remount forms and discard typed input.
 	if (isPending && !sessionLoaded)
 		return (
-			<AuthFrame locale={locale === "es" ? "es" : "en"} showLocaleSwitch>
+			<AuthFrame locale={resolveLocale(locale)} showLocaleSwitch>
 				<AuthHeader
 					title={t("signInTitle")}
 					description={t("signInDescription")}

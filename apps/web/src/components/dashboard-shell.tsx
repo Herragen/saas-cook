@@ -12,7 +12,12 @@ import {
 } from "react";
 import { NotificationCenter } from "../features/notifications/notification-center";
 import { dashboardMessages } from "../i18n/dashboard";
-import { resolveLocale } from "../i18n/locales";
+import {
+	type Locale,
+	localeNames,
+	locales,
+	resolveLocale,
+} from "../i18n/locales";
 import { identityClient } from "../lib/identity-client";
 import "./dashboard.css";
 import { UserAvatar } from "./user-avatar";
@@ -138,7 +143,7 @@ export function DashboardShell({
 		| "privacy";
 	organizationId?: string;
 	children: ReactNode;
-	onLocaleChange?: (locale: "en" | "es") => void;
+	onLocaleChange?: (locale: Locale) => void;
 }) {
 	const { data: session } = identityClient.useSession();
 	const [organizations, setOrganizations] = useState<
@@ -227,7 +232,7 @@ export function DashboardFrame({
 		image?: string | null;
 	};
 	onRetry: () => void;
-	onLocaleChange?: (locale: "en" | "es") => void;
+	onLocaleChange?: (locale: Locale) => void;
 }) {
 	const locale = resolveLocale(useLocale());
 	const copy = dashboardMessages[locale];
@@ -415,23 +420,26 @@ export function DashboardFrame({
 							value={locale}
 							onChange={(event) => {
 								if (onLocaleChange) {
-									onLocaleChange(event.target.value === "es" ? "es" : "en");
+									onLocaleChange(resolveLocale(event.target.value));
 									return;
 								}
 								const url = new URL(window.location.href);
 								url.pathname = url.pathname.replace(
-									/^\/(en|es)(?=\/|$)/,
-									`/${event.target.value}`,
+									/^\/[^/]+/,
+									`/${resolveLocale(event.target.value)}`,
 								);
 								window.location.assign(url.href);
 							}}
 						>
-							<NativeSelectOption value="en" lang="en">
-								English
-							</NativeSelectOption>
-							<NativeSelectOption value="es" lang="es">
-								Español
-							</NativeSelectOption>
+							{locales.map((language) => (
+								<NativeSelectOption
+									key={language}
+									value={language}
+									lang={language}
+								>
+									{localeNames[language]}
+								</NativeSelectOption>
+							))}
 						</NativeSelect>
 					</div>
 				</div>

@@ -3,6 +3,7 @@
 import { NativeSelect, NativeSelectOption, SampleForm } from "@saas-cook/ui";
 import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
+import { localeNames, locales } from "../i18n/locales";
 
 const demoOrganizations = [
 	{ id: "demo-north", name: "North Studio" },
@@ -93,12 +94,15 @@ export function Shell({ appName }: { appName: string }) {
 										window.location.assign(`/${event.target.value}/patterns`);
 									}}
 								>
-									<NativeSelectOption value="en" lang="en">
-										English
-									</NativeSelectOption>
-									<NativeSelectOption value="es" lang="es">
-										Español
-									</NativeSelectOption>
+									{locales.map((language) => (
+										<NativeSelectOption
+											key={language}
+											value={language}
+											lang={language}
+										>
+											{localeNames[language]}
+										</NativeSelectOption>
+									))}
 								</NativeSelect>
 							</div>
 						</div>

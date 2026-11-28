@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { accountMessages } from "../i18n/account";
+import { type Locale, resolveLocale } from "../i18n/locales";
 import { identityRequest } from "../lib/identity-request";
 import { AuthFrame, AuthHeader, AuthNotice, AuthSubmit } from "./auth-ui";
 import { NewPasswordFields } from "./new-password-fields";
@@ -9,7 +10,7 @@ export function ResetPassword() {
 	const captured = useRef(false);
 	const submitting = useRef(false);
 	const [token, setToken] = useState<string | null>(null);
-	const [locale, setLocale] = useState<"en" | "es">("en");
+	const [locale, setLocale] = useState<Locale>("en");
 	const [ready, setReady] = useState(false);
 	const [busy, setBusy] = useState(false);
 	const [error, setError] = useState(false);
@@ -19,7 +20,7 @@ export function ResetPassword() {
 		captured.current = true;
 		const query = new URLSearchParams(window.location.search);
 		setToken(query.get("token"));
-		setLocale(query.get("locale") === "es" ? "es" : "en");
+		setLocale(resolveLocale(query.get("locale")));
 		setError(!query.get("token"));
 		window.history.replaceState(null, "", "/auth/reset-password");
 		setReady(true);

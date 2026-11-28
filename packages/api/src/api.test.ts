@@ -113,7 +113,7 @@ it("creates a browser-safe inferred client", async () => {
 // Compile-time acceptance: public inputs and outputs infer from the contract.
 function typeAssertions(api: ApiClient): Promise<DiagnosticDto> {
 	// @ts-expect-error Arbitrary locales are not accepted by the typed client.
-	void api.diagnostics.echo({ message: "hello", locale: "fr" });
+	void api.diagnostics.echo({ message: "hello", locale: "xx" });
 	void api.diagnostics.echo({
 		message: "hello",
 		locale: "en",

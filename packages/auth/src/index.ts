@@ -1,6 +1,10 @@
 import { AsyncLocalStorage } from "node:async_hooks";
 import { createHash, createHmac, randomBytes, randomUUID } from "node:crypto";
 import { passkey } from "@better-auth/passkey";
+import {
+	type Locale,
+	resolveLocale,
+} from "@saas-cook/api-contracts/inputs/common";
 import { identitySchema } from "@saas-cook/db/schema";
 import { enqueueIdentityEmail } from "@saas-cook/email";
 import { logEvent } from "@saas-cook/observability";
@@ -53,7 +57,7 @@ type Ceremony = {
 	userVerified: boolean;
 	mfa: boolean;
 	epoch: string;
-	locale: "en" | "es";
+	locale: Locale;
 	source: string | null;
 	route: string;
 	kind?: "verification" | "reset";
@@ -839,7 +843,7 @@ CASE WHEN pg_input_is_valid(value,'jsonb') THEN value::jsonb->>'userId'=$1 OR va
 				userVerified: false,
 				mfa: false,
 				epoch,
-				locale: body?.locale === "es" ? "es" : "en",
+				locale: resolveLocale(body?.locale),
 				source: ingressSource(request, ingressSecret),
 				route,
 			};

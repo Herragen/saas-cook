@@ -1,13 +1,14 @@
+import { locales } from "@saas-cook/api-contracts/inputs/common";
 import { expect, it } from "vitest";
 import { renderBillingEmail } from "./billing";
 
-it("renders mandatory billing and threshold notices in both locales with HTML/text parity", async () => {
-	for (const locale of ["en", "es"] as const) {
+it("renders mandatory billing and threshold notices in all locales with HTML/text parity", async () => {
+	for (const locale of locales) {
 		const result = await renderBillingEmail({
 			to: "synthetic@example.test",
 			locale,
 			kind: "threshold",
-			url: "https://example.test/en/usage?a=1&b=2",
+			url: `https://example.test/${locale}/usage?a=1&b=2`,
 			threshold: 95,
 			periodEnd: "2026-10-01T00:00:00Z",
 		});

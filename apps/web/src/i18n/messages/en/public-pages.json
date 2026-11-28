@@ -14,10 +14,6 @@
 		"documentation": "Docs",
 		"pageNavigation": "Help navigation",
 		"language": "Documentation language",
-		"languages": {
-			"en": "English",
-			"es": "Español"
-		},
 		"skip": "Skip to guides",
 		"eyebrow": "Guides and support",
 		"intro": "Practical steps for managing your account, working with organization data, and resolving common problems. Choose a topic to get started.",

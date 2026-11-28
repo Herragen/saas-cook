@@ -3,6 +3,7 @@ import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { NextIntlClientProvider, useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 import { localeMessages } from "../i18n/catalogs";
+import { resolveLocale } from "../i18n/locales";
 import { organizationDashboardCopy } from "../i18n/organization-dashboard";
 import { ConfirmDialog, MemberRow, TeamCard } from "./organization";
 import "./dashboard.css";
@@ -47,7 +48,7 @@ function OrganizationExample({
 }: {
 	mode: "members" | "team" | "empty-team";
 }) {
-	const locale = useLocale() === "es" ? "es" : "en";
+	const locale = resolveLocale(useLocale());
 	const copy = organizationDashboardCopy[locale];
 	const t = useTranslations("Account");
 	const [snapshot, setSnapshot] = useState<OrganizationSnapshotDto>({
@@ -162,7 +163,7 @@ const meta = {
 	parameters: { layout: "padded" },
 	decorators: [
 		(Story, context) => {
-			const locale = context.globals.locale === "es" ? "es" : "en";
+			const locale = resolveLocale(context.globals.locale);
 			return (
 				<NextIntlClientProvider
 					locale={locale}

@@ -24,11 +24,11 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import type { z } from "zod";
 import { DashboardShell } from "../../components/dashboard-shell";
+import { type Locale, resolveLocale } from "../../i18n/locales";
 import { billingMessages } from "./messages";
 import { formatBillingAmount } from "./money";
 import "./billing.css";
 
-type Locale = "en" | "es";
 function failure(error: unknown, locale: Locale) {
 	const t = billingMessages[locale],
 		code = (error as { code?: string })?.code;
@@ -49,7 +49,7 @@ export function BillingPage({
 	organizationId: string;
 	usageOnly?: boolean;
 }) {
-	const locale: Locale = useLocale() === "es" ? "es" : "en",
+	const locale: Locale = resolveLocale(useLocale()),
 		t = billingMessages[locale];
 	const [data, setData] = useState<BillingSnapshot | null>(null),
 		[error, setError] = useState(""),
@@ -218,14 +218,7 @@ export function BillingPage({
 																p.currency,
 																locale,
 															)}{" "}
-															/{" "}
-															{p.interval === "month"
-																? locale === "es"
-																	? "mes"
-																	: "month"
-																: locale === "es"
-																	? "año"
-																	: "year"}
+															/ {p.interval === "month" ? t.month : t.year}
 														</NativeSelectOption>
 													))}
 												</NativeSelect>

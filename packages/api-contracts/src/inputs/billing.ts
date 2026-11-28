@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { publicId } from "./common";
+import { localeSchema, publicId } from "./common";
 
 // Billing's established key bounds differ from the Foundation command key.
 const billingOperationKey = z.string().min(1).max(128);
@@ -12,7 +12,7 @@ export const billingCommand = z.discriminatedUnion("kind", [
 		kind: z.literal("checkout"),
 		operationKey: billingOperationKey,
 		selection: billingSelection,
-		locale: z.enum(["en", "es"]),
+		locale: localeSchema,
 	}),
 	z.strictObject({
 		kind: z.literal("change"),

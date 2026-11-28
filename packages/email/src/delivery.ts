@@ -5,6 +5,7 @@ import {
 	randomBytes,
 	randomUUID,
 } from "node:crypto";
+import { localeSchema } from "@saas-cook/api-contracts/inputs/common";
 import type { Pool, PoolClient } from "pg";
 import { z } from "zod";
 import { renderIdentityEmail } from "./identity";
@@ -21,7 +22,7 @@ const payloadSchema = z.strictObject({
 		"transfer-completed",
 		"recovery",
 	]),
-	locale: z.enum(["en", "es"]),
+	locale: localeSchema,
 	transfer: z.object({ fromEmail: z.email(), toEmail: z.email() }).optional(),
 	url: z.url(),
 });

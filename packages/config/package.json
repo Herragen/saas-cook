@@ -8,6 +8,7 @@
 		"./backoffice": "./src/backoffice.ts"
 	},
 	"dependencies": {
+		"@saas-cook/api-contracts": "workspace:*",
 		"@t3-oss/env-core": "0.13.11",
 		"zod": "4.6.6"
 	}

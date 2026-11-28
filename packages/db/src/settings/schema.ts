@@ -45,7 +45,7 @@ export const notificationPreferences = foundation.table(
 		emailSuppressed: boolean("email_suppressed").notNull().default(false),
 		version: integer().notNull().default(1),
 	},
-	() => [check("notification_locale", sql`locale IN ('en','es')`)],
+	() => [check("notification_locale", sql`locale IN ('en','es','fr')`)],
 );
 export const notifications = tenancy
 	.table(

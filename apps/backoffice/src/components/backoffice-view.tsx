@@ -1,5 +1,10 @@
 "use client";
 
+import {
+	localeNames,
+	locales,
+	resolveLocale,
+} from "@saas-cook/api-contracts/inputs/common";
 import type {
 	OrganizationLookupInput,
 	organizationLookupOutput,
@@ -183,16 +188,19 @@ export function BackofficeView({
 							value={locale}
 							onChange={(event) =>
 								window.location.assign(
-									`/${event.target.value === "es" ? "es" : "en"}${page === "staff-access" ? "/staff-access" : detail ? window.location.pathname.replace(/^\/(en|es)/, "") : ""}`,
+									`/${resolveLocale(event.target.value)}${page === "staff-access" ? "/staff-access" : detail ? window.location.pathname.replace(/^\/[^/]+/, "") : ""}`,
 								)
 							}
 						>
-							<NativeSelectOption value="en" lang="en">
-								English
-							</NativeSelectOption>
-							<NativeSelectOption value="es" lang="es">
-								Español
-							</NativeSelectOption>
+							{locales.map((language) => (
+								<NativeSelectOption
+									key={language}
+									value={language}
+									lang={language}
+								>
+									{localeNames[language]}
+								</NativeSelectOption>
+							))}
 						</NativeSelect>
 					</div>
 				</header>

@@ -154,5 +154,86 @@ export const customerMessages = {
 		readOnly:
 			"Los administradores de la organización pueden añadir, editar y eliminar contactos.",
 	},
+	fr: {
+		title: "Clients",
+		example: "Exemple de fonctionnalité métier",
+		description:
+			"Retrouvez les contacts professionnels de votre organisation au même endroit.",
+		add: "Ajouter un client",
+		edit: "Modifier le client",
+		view: "Afficher le client",
+		delete: "Supprimer le client",
+		save: "Enregistrer le client",
+		saving: "Enregistrement…",
+		deleting: "Suppression…",
+		cancel: "Annuler",
+		close: "Fermer",
+		name: "Nom",
+		email: "Adresse e-mail",
+		company: "Entreprise",
+		status: "État",
+		createdAt: "Création",
+		updatedAt: "Dernière modification",
+		actions: "Actions",
+		optional: "Facultatif",
+		notProvided: "Non renseigné",
+		lead: "Prospect",
+		active: "Actif",
+		inactive: "Inactif",
+		all: "Tous les états",
+		search: "Rechercher des clients",
+		searchHint: "Nom, adresse e-mail ou entreprise",
+		apply: "Rechercher",
+		clear: "Effacer les filtres",
+		sort: "Trier par",
+		direction: "Ordre de tri",
+		asc: "Croissant",
+		desc: "Décroissant",
+		size: "Lignes par page",
+		previous: "Précédente",
+		next: "Suivante",
+		pagination: "Pages de clients",
+		loading: "Chargement des clients…",
+		loaded: "Clients chargés.",
+		empty: "Créez votre annuaire de clients",
+		emptyHint:
+			"Ajoutez votre premier contact professionnel pour centraliser ses coordonnées.",
+		noResults: "Aucun client correspondant",
+		noResultsHint: "Essayez une autre recherche ou effacez vos filtres.",
+		saved: "Client enregistré.",
+		deleted: "Client supprimé de l’annuaire.",
+		failed:
+			"La demande n’a pas abouti. Vos modifications sont encore disponibles. Réessayez.",
+		listFailed: "Impossible de charger les clients. Réessayez.",
+		denied:
+			"Vous n’avez pas accès à cette action. Les accès ou les exigences de sécurité de votre organisation ont peut-être changé.",
+		reauthenticate:
+			"Votre session doit être renouvelée. Reconnectez-vous, puis réessayez ici.",
+		security: "Ouvrir les paramètres de sécurité du compte",
+		retry: "Réessayer",
+		stale:
+			"Ce client a été modifié ou supprimé depuis son ouverture. Votre brouillon est conservé. Rechargez la dernière version avant de la modifier à nouveau.",
+		reload: "Recharger la dernière version (abandonner le brouillon)",
+		missing: "Ce client n’est plus disponible. Actualisez l’annuaire.",
+		invalid: "Vérifiez les champs du formulaire, puis réessayez.",
+		invalidQuery:
+			"La requête de cette page est invalide ou son curseur a expiré. Réinitialisez les filtres pour continuer.",
+		deleteTitle: "Supprimer ce client ?",
+		deleteEffect:
+			"Le contact sera retiré de l’annuaire et ses données seront conservées. Cet exemple ne permet pas de restaurer un contact supprimé.",
+		confirmDelete: "Confirmer la suppression",
+		nameInvalid: "Saisissez un nom de 1 à 120 caractères.",
+		emailInvalid:
+			"Saisissez une adresse e-mail valide de 254 caractères maximum.",
+		companyInvalid: "Utilisez au maximum 120 caractères.",
+		statusInvalid: "Choisissez Prospect, Actif ou Inactif.",
+		formHint:
+			"Le nom et l’adresse e-mail sont obligatoires. Aucune invitation ni aucun e-mail ne seront envoyés.",
+		sortHint:
+			"Les contacts sans entreprise apparaissent en dernier. Les dates sont en UTC.",
+		rows: "clients sur cette page",
+		readOnly:
+			"Les gestionnaires d’organisation peuvent ajouter, modifier et supprimer des contacts.",
+	},
 };
 export type CustomerCopy = typeof customerMessages.en;

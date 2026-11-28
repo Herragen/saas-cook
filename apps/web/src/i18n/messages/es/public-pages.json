@@ -14,10 +14,6 @@
 		"documentation": "Documentación",
 		"pageNavigation": "Navegación de ayuda",
 		"language": "Idioma de la documentación",
-		"languages": {
-			"en": "English",
-			"es": "Español"
-		},
 		"skip": "Saltar a las guías",
 		"eyebrow": "Guías y soporte",
 		"intro": "Pasos prácticos para gestionar tu cuenta, trabajar con los datos de tu organización y resolver problemas habituales. Elige un tema para empezar.",

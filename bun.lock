@@ -65,6 +65,7 @@
       "dependencies": {
         "@better-auth/passkey": "1.7.5",
         "@hookform/resolvers": "5.9.1",
+        "@saas-cook/api-contracts": "workspace:*",
         "@saas-cook/auth": "workspace:*",
         "@saas-cook/backoffice": "workspace:*",
         "@saas-cook/backoffice-contracts": "workspace:*",
@@ -168,6 +169,7 @@
       "version": "0.1.0",
       "dependencies": {
         "@better-auth/passkey": "1.7.5",
+        "@saas-cook/api-contracts": "workspace:*",
         "@saas-cook/db": "workspace:*",
         "@saas-cook/email": "workspace:*",
         "@saas-cook/observability": "workspace:*",
@@ -215,6 +217,7 @@
     "packages/config": {
       "name": "@saas-cook/config",
       "dependencies": {
+        "@saas-cook/api-contracts": "workspace:*",
         "@t3-oss/env-core": "0.13.11",
         "zod": "4.6.6",
       },
@@ -244,6 +247,7 @@
       "dependencies": {
         "@react-email/components": "1.0.12",
         "@react-email/render": "2.1.0",
+        "@saas-cook/api-contracts": "workspace:*",
         "pg": "8.23.0",
         "react": "19.3.0",
         "react-dom": "19.3.0",

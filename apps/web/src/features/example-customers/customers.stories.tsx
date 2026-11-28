@@ -5,6 +5,7 @@ import type {
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { useLocale } from "next-intl";
 import { useState } from "react";
+import { resolveLocale } from "../../i18n/locales";
 import { CustomerForm } from "./customer-form";
 import { CustomerTable } from "./customer-table";
 import { customerMessages } from "./messages";
@@ -34,7 +35,7 @@ const customers: CustomerDto[] = Array.from({ length: 5 }, (_, i) => ({
 }));
 function Example({ mode }: { mode: "table" | "form" | "pending" | "failure" }) {
 	const locale = useLocale(),
-		copy = customerMessages[locale === "es" ? "es" : "en"];
+		copy = customerMessages[resolveLocale(locale)];
 	const [query, setQuery] = useState<CustomerQuery>({
 		search: "",
 		sort: "createdAt",

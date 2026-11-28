@@ -167,3 +167,9 @@ schema updates remain separate and require control-admin credentials. Follow
 `0029_backoffice_authorization_compatibility` preserves the exact staff schema
 compatibility gate for the reviewed additive authorization changes. Unknown later
 schema versions still require an explicit compatibility review.
+
+`0030_french_locale` adds `fr` to billing account and notification preference
+constraints and advances the exact Backoffice compatibility gate to 31 entries.
+Existing preference values and defaults are preserved. Apply the migration
+before deploying binaries that write French preferences. No data backfill,
+credential change or authorization model update is required.

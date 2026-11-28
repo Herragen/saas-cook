@@ -9,6 +9,7 @@
 		"typecheck": "bun run typegen && node ../../node_modules/typescript/bin/tsc --noEmit"
 	},
 	"dependencies": {
+		"@saas-cook/api-contracts": "workspace:*",
 		"@saas-cook/backoffice": "workspace:*",
 		"@saas-cook/backoffice-contracts": "workspace:*",
 		"@saas-cook/auth": "workspace:*",

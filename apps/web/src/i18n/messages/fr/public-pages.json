@@ -1,0 +1,185 @@
+{
+	"About": {
+		"help": "Aide",
+		"description": "Un espace de travail partagé pour organiser vos projets et vos clients, gérer les accès et travailler avec vos données.",
+		"signIn": "Se connecter ou créer un compte",
+		"howItWorks": "Fonctionnement",
+		"controlsTitle": "Gestion des organisations",
+		"controlsDescription": "Les autorisations sont vérifiées à chaque opération. Les propriétaires peuvent gérer les membres, consulter la facturation et préparer des exports ou des demandes de suppression.",
+		"configurationNotice": "Les intégrations et les services facultatifs dépendent de la configuration de chaque installation."
+	},
+	"Help": {
+		"back": "Retour à l’application",
+		"title": "Centre d’aide",
+		"documentation": "Documentation",
+		"pageNavigation": "Navigation de l’aide",
+		"language": "Langue de la documentation",
+		"skip": "Aller aux guides",
+		"eyebrow": "Guides et assistance",
+		"intro": "Suivez ces guides pour gérer votre compte, travailler avec les données de votre organisation et résoudre les problèmes fréquents. Choisissez un sujet pour commencer.",
+		"index": "Sur cette page",
+		"availability": "Certains outils dépendent de vos autorisations et des services activés pour votre installation. Si une fonctionnalité est indisponible, demandez au propriétaire de votre organisation ou à l’administrateur de l’installation de vérifier les accès et la configuration.",
+		"shortcuts": {
+			"gettingStarted": "Configurer votre compte",
+			"imports": "Importer un fichier CSV",
+			"troubleshooting": "Résoudre un problème"
+		},
+		"openPrivacy": "Ouvrir les paramètres de confidentialité",
+		"backToTop": "Retour en haut",
+		"gettingStarted": {
+			"title": "Premiers pas",
+			"intro": "Créez un compte vérifié, puis rejoignez ou créez une organisation. Votre compte est personnel et votre appartenance à une organisation détermine votre accès au travail partagé.",
+			"steps": {
+				"account": "Ouvrez la page du compte et choisissez Créer un compte. Saisissez votre nom, votre adresse e-mail et votre mot de passe, confirmez-le, puis envoyez le formulaire.",
+				"verify": "Ouvrez l’e-mail de vérification et suivez son lien. Confirmez l’action sur la page qui s’ouvre. Si le lien a expiré, envoyez à nouveau le formulaire Créer un compte avec la même adresse pour recevoir un nouvel e-mail de vérification.",
+				"signIn": "Connectez-vous avec votre adresse e-mail vérifiée et votre mot de passe. Vous pouvez aussi utiliser un lien de connexion par e-mail ou une clé d’accès enregistrée. Saisissez le code de votre application d’authentification ou un code de récupération si cela vous est demandé.",
+				"organization": "Dans Compte, ouvrez la section Organisations pour créer une organisation ou consulter vos adhésions. Si vous avez reçu une invitation, connectez-vous avec l’adresse invitée et acceptez explicitement l’invitation."
+			},
+			"note": "Un lien de vérification confirme une adresse e-mail. Une invitation ne vous fait rejoindre l’organisation qu’après acceptation. Vérifiez vos courriers indésirables si l’e-mail attendu n’arrive pas.",
+			"action": "Ouvrir votre compte"
+		},
+		"organizations": {
+			"title": "Organisations et projets",
+			"intro": "Le sélecteur d’organisation détermine votre espace de travail. Les accès sont vérifiés à chaque action, de sorte que deux membres peuvent voir des projets différents.",
+			"steps": {
+				"context": "Choisissez l’organisation voulue dans la barre latérale avant de créer, modifier, importer ou exporter des données. Ouvrez Compte pour revenir aux paramètres personnels ou gérer vos adhésions.",
+				"members": "Les propriétaires et les administrateurs gèrent les invitations, les membres et les équipes dans Paramètres de l’organisation. Vérifiez l’adresse e-mail et le rôle avant d’inviter quelqu’un. Le destinataire doit accepter l’invitation. L’appartenance à une équipe et le partage d’un projet accordent des accès distincts.",
+				"project": "Ouvrez Projets et choisissez Créer un projet. Saisissez un nom et un identifiant URL unique en minuscules, puis ajoutez une description si nécessaire. Pour modifier un projet, choisissez Modifier, puis enregistrez vos changements.",
+				"find": "Utilisez Rechercher pour retrouver les projets et les clients auxquels vous avez accès, ou lancez une recherche dans Projets. Choisissez Charger plus de projets si l’option est disponible, même si la page actuelle est vide. Ouvrez Activité pour consulter les changements auxquels vous avez accès."
+			},
+			"note": "Si un enregistrement signale qu’un élément a changé, copiez votre texte non enregistré, puis actualisez la page et consultez la dernière version avant de réessayer. L’appartenance à une organisation ne donne pas accès à tous ses projets privés."
+		},
+		"files": {
+			"title": "Téléverser et vérifier des fichiers",
+			"intro": "Les projets acceptent des fichiers privés au format texte ou CSV en UTF-8. Les fichiers doivent être vérifiés avant de pouvoir être importés ou téléchargés.",
+			"steps": {
+				"open": "Choisissez votre organisation, ouvrez Projets et sélectionnez Modifier sur le projet destiné à recevoir le fichier. Repérez la section Fichiers.",
+				"choose": "Utilisez Choisir un fichier pour sélectionner un fichier .txt ou .csv compris entre 1 octet et 1 Mio. Enregistrez d’abord vos feuilles de calcul en CSV UTF-8. Les classeurs, PDF, archives et fichiers binaires ne sont pas pris en charge.",
+				"verify": "Choisissez Téléverser et vérifier, puis attendez que le fichier indique Prêt. S’il reste En attente de vérification et que Terminer la vérification est proposé, sélectionnez cette action pour terminer le téléversement en cours.",
+				"download": "Choisissez Télécharger à côté d’un fichier prêt. Si la liste ne semble pas à jour après un téléversement, choisissez Recharger. Pour importer un fichier, sélectionnez son projet et le fichier vérifié sur la page Données."
+			},
+			"note": "Les fichiers prêts expirent après 30 jours. Les tentatives inachevées ou rejetées peuvent être supprimées après 20 minutes. Conservez votre propre copie. Vous devez disposer d’un droit de modification pour téléverser un fichier et d’un droit de lecture valide pour le télécharger."
+		},
+		"imports": {
+			"title": "Importer des projets depuis un fichier CSV",
+			"intro": "Les imports créent des projets à partir d’un fichier CSV vérifié. Simulez l’import pour examiner les erreurs de validation avant de lancer le traitement.",
+			"steps": {
+				"prepare": "Préparez un fichier CSV en UTF-8 avec une ligne d’en-tête, au maximum 1 000 lignes de données et 20 colonnes, pour une taille totale de 1 Mio. Chaque champ peut contenir jusqu’à 4 000 caractères. Indiquez un nom de projet et un identifiant URL unique en minuscules sur chaque ligne.",
+				"upload": "Téléversez et vérifiez le CSV dans la section Fichiers d’un projet existant. Ce projet héberge le fichier source. Les projets importés appartiennent directement à l’organisation sélectionnée.",
+				"select": "Ouvrez Données dans la barre latérale de l’organisation. Sous Importer des projets, choisissez le Projet source et le Fichier CSV vérifié. Seuls les fichiers vérifiés apparaissent.",
+				"map": "Saisissez les en-têtes exacts du CSV dans Colonne du nom et Colonne de l’identifiant URL. Renseignez la Colonne de la description uniquement si nécessaire. Choisissez Rejeter pour signaler les identifiants en double comme erreurs, ou Ignorer pour les omettre.",
+				"validate": "Choisissez Simuler l’import et consultez les erreurs par ligne. Corrigez les noms, les identifiants URL ou la correspondance des colonnes, puis téléversez, vérifiez et sélectionnez le fichier corrigé avant de relancer la validation.",
+				"start": "Choisissez Lancer l’import quand tout est prêt. Suivez l’avancement dans Vos traitements. Vous pouvez annuler un traitement en attente, en cours ou en échec. En cas d’échec, corrigez la cause, reconnectez-vous si nécessaire, puis choisissez Réessayer avec vos droits actuels."
+			},
+			"exampleTitle": "Exemple de fichier CSV",
+			"example": "name,slug,description\nRefonte du site,refonte-du-site,Planifier le nouveau site\nÉtude client,etude-client,Rassembler les notes des entretiens",
+			"exampleHint": "Dans cet exemple, associez la Colonne du nom à name, la Colonne de l’identifiant URL à slug et la Colonne de la description à description. Utilisez les en-têtes de votre propre fichier.",
+			"note": "La simulation ne crée aucun projet et ne réserve aucune capacité. Vos accès, votre session et les limites de projets sont vérifiés à nouveau pendant le traitement. L’annulation arrête le traitement sans supprimer les lignes déjà importées."
+		},
+		"exports": {
+			"title": "Exporter les données de l’organisation",
+			"intro": "Un export est une copie téléchargeable, à un instant donné, des données auxquelles vous avez accès. Sa portée est limitée et il ne constitue pas une sauvegarde complète.",
+			"steps": {
+				"choose": "Choisissez l’organisation et ouvrez Données. Sélectionnez Projets (CSV) pour les lignes de projets, Organisation (JSON) pour les données prises en charge ou Journal d’audit (JSON) pour le journal à accès restreint.",
+				"wait": "Retrouvez l’export dans Vos traitements et attendez qu’il se termine. La page actualise automatiquement l’avancement. Actualiser recharge aussi la liste. Un traitement en échec affiche les erreurs et peut proposer Réessayer avec vos droits actuels.",
+				"download": "Une fois le traitement terminé, sélectionnez Télécharger. Enregistrez le fichier dans un espace adapté à son contenu. Téléchargez séparément le contenu des fichiers de projet tant que vous y avez accès.",
+				"refresh": "Téléchargez l’export dans les 24 heures. S’il expire, si les données sources changent ou si vos autorisations changent, créez un nouvel export. Se reconnecter ne restaure pas un fichier expiré."
+			},
+			"note": "L’export Organisation (JSON) comprend les données prises en charge et les métadonnées des fichiers. Le contenu des fichiers, les identifiants, les secrets des fournisseurs et les justificatifs financiers sont exclus. Chaque ensemble est limité à 1 000 lignes et le fichier à 1 Mio. Un export d’audit exige une autorisation explicite d’un propriétaire."
+		},
+		"privacy": {
+			"title": "Confidentialité et notifications",
+			"intro": "La section Confidentialité et préférences regroupe l’export de vos données personnelles, les notifications facultatives et vos choix concernant l’analyse de l’utilisation.",
+			"steps": {
+				"open": "Ouvrez Compte et sélectionnez l’onglet Confidentialité. Les préférences personnelles s’appliquent à votre compte. Les choix d’analyse de l’organisation se gèrent séparément dans Intégrations et données.",
+				"notifications": "Dans Notifications facultatives, choisissez si vous souhaitez recevoir un e-mail à la fin d’un traitement de données et voir les mises à jour dans l’application. Les changements sont enregistrés automatiquement. Lisez le message d’état avant de quitter la page.",
+				"analytics": "Dans Analyse de l’utilisation du produit, choisissez si vous autorisez l’analyse facultative. Si la collecte est désactivée pour cette installation, votre préférence est tout de même enregistrée sans activer la collecte.",
+				"personalExport": "Dans Vos données, sélectionnez Exporter les données de mon compte pour télécharger votre profil, vos préférences et vos adhésions. Pour les données de l’organisation, utilisez sa page Données."
+			},
+			"note": "Vos choix de notifications facultatives ne désactivent pas les messages obligatoires de sécurité ou de facturation. Un désabonnement, un échec de livraison ou un signalement peut maintenir les e-mails facultatifs bloqués. Les avis de traitement apparaissent dans Aide et notifications et sont conservés sept jours."
+		},
+		"deletion": {
+			"title": "Préparer la suppression d’un compte ou d’une organisation",
+			"intro": "La suppression comporte une étape de préparation et une étape de confirmation. Vérifiez le périmètre de la suppression et les conditions liées aux propriétaires avant de continuer.",
+			"steps": {
+				"export": "Téléchargez d’abord les données et les fichiers dont vous avez besoin. Pour votre compte, ouvrez Compte puis Confidentialité. Pour une organisation, ouvrez Intégrations et données, puis suivez Export et suppression de l’organisation.",
+				"ownership": "Pour supprimer votre compte, choisissez Vérifier les responsabilités de propriétaire. Pour chaque élément Successeur ou suppression nécessaire, transférez la propriété à un successeur actif et vérifié, conservez un autre propriétaire actuel ou terminez d’abord la suppression de l’organisation. Une nomination en attente ne suffit pas.",
+				"identity": "Utilisez Confirmez votre identité avant de continuer pour vous authentifier à nouveau. Les étapes sensibles de suppression exigent une confirmation d’identité récente. Revenez ensuite à la page Confidentialité.",
+				"prepare": "Choisissez Préparer une demande de suppression. Cette étape ne lance pas la suppression. Vérifiez la demande ou choisissez Annuler la demande tant qu’elle est en attente de confirmation.",
+				"receipt": "Enregistrez le lien Suivi de la suppression avant de confirmer. Il contient un reçu qui permet de suivre l’avancement même après la perte d’accès au compte. Ouvrez ce lien et choisissez Vérifier l’état pour consulter les mises à jour.",
+				"confirm": "Lisez le texte de consentement et cochez la case correspondante, puis choisissez Confirmer la suppression uniquement lorsque vous êtes prêt. La confirmation révoque les accès et lance une suppression irréversible. Les organisations partagées et leurs abonnements continuent si seul votre compte personnel est supprimé."
+			},
+			"note": "Une demande confirmée ne peut pas être annulée. Certains dossiers de sécurité et financiers à accès restreint peuvent être conservés. Le nettoyage chez le fournisseur ou la résiliation de l’abonnement peuvent rester en attente. La page de suivi ne certifie pas l’effacement des sauvegardes. Contactez l’administrateur de l’installation si la procédure reste bloquée."
+		},
+		"keys": {
+			"title": "Clés API et comptes de service",
+			"intro": "Les clés API permettent à un compte de service d’effectuer les opérations de projet déclarées, dans les limites de ses droits d’accès et des autorisations en vigueur dans l’organisation.",
+			"steps": {
+				"open": "Choisissez l’organisation et ouvrez Clés API. Utilisez un compte de propriétaire ou d’administrateur disposant des droits de gestion et confirmez votre identité si une authentification récente est exigée.",
+				"account": "Saisissez un Nom du compte de service et choisissez Créer un compte de service. Vérifiez ses droits sur les projets. N’autorisez la lecture ou la création dans toute l’organisation que si l’intégration en a besoin.",
+				"issue": "Sélectionnez les Autorisations de la clé et sa date d’expiration, puis choisissez Générer une clé. Copiez immédiatement le secret dans le stockage sécurisé des identifiants côté serveur de votre intégration. Il ne s’affiche qu’une fois.",
+				"rotate": "Utilisez Remplacer la clé pour renouveler un identifiant, Révoquer la clé pour désactiver une clé ou Désactiver le compte pour révoquer toutes ses clés. Mettez à jour les intégrations concernées après le remplacement."
+			},
+			"note": "Le remplacement désactive immédiatement l’ancienne clé. Si la réponse contenant le secret est perdue, actualisez la liste et révoquez ou remplacez la clé. Le secret ne peut pas être récupéré. Ne mettez jamais de clés dans le code du navigateur, les captures d’écran ou les messages d’assistance. Un utilisateur doit toujours se connecter pour gérer la confidentialité ou les paramètres de l’organisation."
+		},
+		"integrations": {
+			"title": "Intégrations, webhooks et audit",
+			"intro": "Utilisez Intégrations et données pour gérer les connexions de l’organisation et accéder au journal d’audit restreint. Ces outils nécessitent des droits de gestion valides.",
+			"steps": {
+				"prepare": "Confirmez votre identité avant toute modification sensible. Demandez à l’administrateur de l’installation d’autoriser le domaine HTTPS public exact de la destination avant de créer une connexion ou un webhook.",
+				"webhook": "Dans Webhooks sortants, saisissez un nom, une URL et un événement pris en charge, puis choisissez Créer un webhook. Enregistrez le secret affiché une seule fois. Configurez le destinataire pour vérifier les livraisons signées et renvoyer le défi de vérification, puis choisissez Vérifier. Consultez Livraisons pour examiner les tentatives.",
+				"integration": "Dans Intégrations, saisissez l’URL approuvée, le jeton du fournisseur et les droits d’accès séparés par des virgules, puis choisissez Connecter. Le point de terminaison doit prendre en charge connection.health. Utilisez Vérifier l’état, Remplacer le jeton ou Déconnecter pour gérer la connexion.",
+				"audit": "Dans Journal d’audit à accès restreint, un propriétaire doit accorder l’autorisation supplémentaire à un propriétaire ou un administrateur admissible. Utilisez ensuite Consulter le journal d’audit et Événements antérieurs pour examiner les événements. Cette même autorisation est nécessaire pour exporter le journal."
+			},
+			"note": "Les secrets de webhooks et les jetons de fournisseurs sont des identifiants. Conservez-les en lieu sûr et ne les incluez jamais dans une demande d’assistance. La déconnexion révoque l’intégration locale sans supprimer le compte chez le fournisseur. Pour la vérification des signatures, contactez le responsable technique du système destinataire."
+		},
+		"billing": {
+			"title": "Facturation et utilisation",
+			"intro": "Les outils de facturation dépendent de la configuration de votre installation et de vos droits de facturation dans l’organisation.",
+			"steps": {
+				"review": "Choisissez l’organisation et ouvrez Facturation pour consulter l’offre actuelle, l’état de l’abonnement et les offres disponibles. Certaines installations appliquent des limites locales sans fournisseur de paiement connecté.",
+				"change": "Pour un changement payant disponible, vérifiez l’offre et la quantité avant d’ouvrir la page de paiement ou le portail de facturation du fournisseur. Revenez dans l’application et attendez que l’état de l’abonnement soit confirmé.",
+				"usage": "Ouvrez Utilisation pour consulter la période en cours, la consommation et les limites. Si la capacité bloque un projet ou un import, demandez à un administrateur de vérifier la limite avant de réessayer.",
+				"invoices": "Consultez les factures disponibles dans Facturation. Utilisez le portail de facturation lorsqu’il est proposé pour effectuer les opérations prises en charge. Si le paiement ou l’abonnement reste en attente, contactez la personne chargée de la facturation de votre organisation."
+			},
+			"note": "L’accès payant est accordé après confirmation par le fournisseur. Les modifications d’abonnement prennent effet après cette confirmation. La suppression d’une organisation peut laisser la résiliation en attente jusqu’à la fin de la période contractuelle. La préparation de la suppression ne résilie pas immédiatement l’abonnement."
+		},
+		"troubleshooting": {
+			"title": "Résoudre un problème",
+			"intro": "Repérez le problème qui correspond à votre situation. S’il persiste, rassemblez les informations indiquées ci-dessous avant de demander de l’aide.",
+			"signIn": {
+				"question": "Je ne peux pas me connecter ou mon lien a expiré.",
+				"answer": "Vérifiez que vous utilisez l’adresse saisie lors de l’inscription ou celle à laquelle l’invitation a été envoyée. Si le lien de vérification a expiré, renvoyez le formulaire Créer un compte avec la même adresse. Pour vous connecter ou réinitialiser votre mot de passe, demandez un nouveau lien avec l’option correspondante sur la page du compte. Utilisez l’e-mail le plus récent et vérifiez vos courriers indésirables. Saisissez le code d’authentification ou de récupération demandé. Si vous n’avez pas accès à un facteur requis, lancez la récupération du compte ou contactez l’administrateur de l’installation."
+			},
+			"access": {
+				"question": "Une page ou une action indique que l’accès est refusé.",
+				"answer": "Vérifiez d’abord l’organisation sélectionnée. Demandez à un propriétaire ou un administrateur de confirmer que votre adhésion est active, que vous disposez des droits nécessaires sur les projets ou les équipes et que la capacité est suffisante. Les actions sensibles peuvent exiger une nouvelle connexion ou une confirmation d’identité. L’accès au journal d’audit nécessite une autorisation distincte. Actualisez la page après un changement d’accès. La présence antérieure d’un élément ne garantit pas que vous y avez toujours accès."
+			},
+			"file": {
+				"question": "Mon fichier a été rejeté ou reste en attente de vérification.",
+				"answer": "Vérifiez l’extension, l’encodage UTF-8 et la limite de 1 Mio. Convertissez la feuille de calcul en CSV avant de la téléverser. Terminez la vérification si l’action est disponible, puis rechargez la liste. Si les téléversements sont indisponibles pour tout le monde, demandez à l’administrateur de vérifier la configuration du stockage et l’état du service."
+			},
+			"job": {
+				"question": "Un import a échoué ou n’avance plus.",
+				"answer": "Consultez les erreurs par ligne, puis vérifiez le fichier CSV, la correspondance des en-têtes, le traitement des doublons et les limites de l’organisation. Une simulation aide à repérer les lignes invalides avant de relancer un import corrigé. Si le traitement peut reprendre, rétablissez vos droits ou reconnectez-vous, puis choisissez Réessayer avec vos droits actuels. L’annulation ne retire pas les lignes déjà importées. Si le traitement reste en attente, demandez à l’administrateur de vérifier le service de traitement en arrière-plan."
+			},
+			"export": {
+				"question": "Je ne peux pas télécharger mon export.",
+				"answer": "Les exports expirent après 24 heures. Chaque téléchargement vérifie votre session, vos autorisations et les données sources. Reconnectez-vous si nécessaire et générez un nouvel export si les données ou les accès ont changé. Téléchargez les fichiers séparément, car l’export Organisation (JSON) ne contient que leurs métadonnées. Un export trop volumineux échoue avec un message au lieu d’omettre des données."
+			},
+			"preference": {
+				"question": "Une préférence ne se charge pas ou les e-mails facultatifs sont désactivés.",
+				"answer": "Choisissez Réessayer dans la section concernée. Si l’enregistrement échoue, vérifiez votre session et rechargez la page pour voir la valeur effectivement enregistrée. Les e-mails facultatifs peuvent rester bloqués après un désabonnement, un échec de livraison ou un signalement. Les avis obligatoires de sécurité et de facturation suivent des règles distinctes. La collecte de données d’utilisation dépend aussi de la configuration de l’installation."
+			}
+		},
+		"contact": {
+			"title": "Besoin d’aide supplémentaire ?",
+			"intro": "Contactez le propriétaire de votre organisation pour les adhésions et l’accès aux projets, ou l’administrateur de l’installation pour la récupération de compte, les problèmes de disponibilité et les suppressions bloquées. Indiquez les éléments suivants.",
+			"context": "Le nom de l’organisation, la page utilisée et l’heure approximative du problème, avec votre fuseau horaire.",
+			"steps": "Ce que vous avez essayé, le résultat attendu et le texte exact de l’erreur. Masquez les données privées dans toute capture d’écran.",
+			"identifier": "L’identifiant de la demande qui a échoué, s’il s’est affiché. Communiquez-le à la place du contenu brut de la demande ou de la réponse.",
+			"security": "Ne communiquez jamais de mots de passe, de liens à usage unique, de clés API, de jetons de fournisseurs, de secrets d’authentification, de codes de récupération ou d’URL de reçu de suppression. La récupération d’un propriétaire exige une vérification indépendante par un administrateur. Une demande d’assistance seule ne donne aucun accès."
+		},
+		"backToIndex": "Retour au sommaire"
+	}
+}

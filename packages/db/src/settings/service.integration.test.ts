@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import type { Locale } from "@saas-cook/api-contracts/inputs/common";
 import { createSmtpTransport, renderOptionalEmail } from "@saas-cook/email";
 import { Pool } from "pg";
 import { afterAll, beforeAll, expect, it } from "vitest";
@@ -17,7 +18,13 @@ let f: Awaited<ReturnType<typeof resourceFixture>>,
 	otherOrg: string;
 let status = 200;
 const attempts: { body: string; headers: Record<string, string> }[] = [],
-	messages: { id: string; to: string; unsubscribe: string }[] = [];
+	messages: {
+		id: string;
+		to: string;
+		unsubscribe: string;
+		locale: Locale;
+		subject: string;
+	}[] = [];
 beforeAll(async () => {
 	f = await resourceFixture();
 	const url = new URL(f.installation.env.DATABASE_URL);
@@ -52,11 +59,10 @@ beforeAll(async () => {
 			secret: f.installation.env.AUTH_SECRET,
 			ready: f.authorization.publication,
 			send: async (m) => {
-				messages.push(m);
 				const content = await renderOptionalEmail({
 					locale: m.locale,
-					url: "http://localhost:3000/en/account",
-					unsubscribeUrl: `http://localhost:3000/en/unsubscribe#${m.unsubscribe}`,
+					url: `http://localhost:3000/${m.locale}/account`,
+					unsubscribeUrl: `http://localhost:3000/${m.locale}/unsubscribe#${m.unsubscribe}`,
 				});
 				await createSmtpTransport({
 					host: "127.0.0.1",
@@ -64,6 +70,7 @@ beforeAll(async () => {
 					from: "optional@example.test",
 					secure: false,
 				})({ ...content, id: m.id, to: m.to });
+				messages.push({ ...m, subject: content.subject });
 			},
 		},
 	);
@@ -200,11 +207,11 @@ it("uses current sensitive assurance, encrypted connection credentials and separ
 		}),
 	).rejects.toThrow();
 });
-it("delivers optional localized mail through Mailpit, scopes notifications and honors suppression", async () => {
+it("delivers optional French mail through Mailpit, scopes notifications and honors suppression", async () => {
 	await notifications.setPreferences(owner, {
 		email: true,
 		inApp: true,
-		locale: "es",
+		locale: "fr",
 		version: 0,
 	});
 	const complete = () =>
@@ -223,6 +230,10 @@ it("delivers optional localized mail through Mailpit, scopes notifications and h
 	expect(await notifications.list(other, otherOrg)).toEqual([]);
 	await notifications.deliver(org);
 	expect(messages).toHaveLength(1);
+	expect(messages[0]).toMatchObject({
+		locale: "fr",
+		subject: "Votre traitement de données est terminé",
+	});
 	await notifications.deliver(org);
 	expect(messages).toHaveLength(1);
 	const list = await notifications.list(owner, org);

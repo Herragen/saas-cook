@@ -7,7 +7,7 @@ The implemented Foundation path is domain transaction → encrypted delivery rec
 | Responsibility | Source |
 | --- | --- |
 | Strict payload, encryption, enqueue, bounded retry/expiry | [delivery.ts](../../packages/email/src/delivery.ts) |
-| English/Spanish React Email, HTML and plain text | [identity.tsx](../../packages/email/src/identity.tsx) |
+| Localized React Email, HTML and plain text | [identity.tsx](../../packages/email/src/identity.tsx) |
 | SMTP adapter and stable Message-ID | [smtp.ts](../../packages/email/src/smtp.ts) |
 | Tenancy notification hook and transaction | [tenancy.ts](../../packages/db/src/tenancy.ts) |
 | Hook composition and server-origin URL | [runtime.ts](../../packages/api/src/runtime.ts) |
@@ -19,11 +19,11 @@ The implemented Foundation path is domain transaction → encrypted delivery rec
 
 Define the semantic event, authorized recipient, locale, expiry and payload fields explicitly. Place replay prevention at the domain transition/receipt boundary so the same command does not enqueue another message. React escaping handles plain text; rich HTML needs an explicit sanitization policy. Render both HTML and text. Keep addresses and token-bearing URLs inside protected delivery data, out of ordinary domain audit/outbox/log payloads. Use validated server origin and a known path; caller-controlled redirects do not belong in email.
 
-Current tenancy notifications select English in runtime composition. Adding Spanish copy alone does not make delivery choose Spanish. Extend locale ownership intentionally and test selection if requested. The runtime preview email in `index.tsx` is synthetic and cannot substitute for a real trigger.
+Organization invitations and ownership notifications use the installation’s configured `DEFAULT_LOCALE`. Account verification, sign-in and password recovery use the locale of the request. The runtime preview email in `index.tsx` is synthetic.
 
 New resource notifications need a durable consumer, current recipient/lifecycle/permission checks at execution, and an appropriate data-retention design. Do not stretch the identity payload into an undocumented generic notification queue. New provider configuration, live recipients or delivery to external systems require task authorization; synthetic Mailpit/fake-transport tests are sufficient for local implementation work.
 
-Verification should prove one semantic message for a replay, no message on rollback, both locales and escaping, unavailable transport recovery, bounded exhaustion, expiry, stable Message-ID, protected/purged payload behavior and sanitized error counters. Preserve original identity-journey tests. Record the exact exercised path, including any locale or recipient behavior not implemented.
+Verification should prove one semantic message for a replay, no message on rollback, all supported locales and escaping, unavailable transport recovery, bounded exhaustion, expiry, stable Message-ID, protected/purged payload behavior and sanitized error counters. Preserve original identity-journey tests. Record the exact exercised path, including any locale or recipient behavior not implemented.
 
 ## Phase 5 mandatory billing delivery
 

@@ -45,6 +45,22 @@ const copy = {
 		passwordResetBody:
 			"Abre el enlace seguro para elegir una contraseña nueva. El enlace caduca en cinco minutos y solo se puede usar una vez. Si tienes la autenticación multifactor activada, seguirás necesitando tu autenticador o un código de recuperación. Si no lo has solicitado, ignora este correo; tu contraseña no cambiará.",
 	},
+	fr: {
+		verification: "Vérifiez votre adresse e-mail",
+		reset: "Récupérez l’accès à votre compte",
+		"password-reset": "Réinitialisez votre mot de passe",
+		"magic-link": "Confirmez votre connexion",
+		invite: "Vous avez reçu une invitation à rejoindre une organisation",
+		transfer: "Acceptez le transfert de propriété de l’organisation",
+		"transfer-completed": "Propriété de l’organisation transférée",
+		completed:
+			"La propriété est passée de {from} à {to}. Consultez l’organisation pour vérifier les accès actuels.",
+		recovery: "Récupération de votre compte",
+		action: "Continuer en toute sécurité",
+		body: "Ouvrez le lien sécurisé ci-dessous pour vérifier et confirmer cette action. Le lien expire bientôt. Si vous n’avez rien demandé, vous pouvez ignorer cet e-mail.",
+		passwordResetBody:
+			"Ouvrez le lien sécurisé ci-dessous pour choisir un nouveau mot de passe. Le lien expire dans cinq minutes et ne peut être utilisé qu’une fois. Si l’authentification multifacteur est activée, vous aurez encore besoin de votre application d’authentification ou d’un code de récupération. Si vous n’avez rien demandé, ignorez cet e-mail. Votre mot de passe restera inchangé.",
+	},
 };
 export async function renderIdentityEmail(input: IdentityEmail) {
 	const content = copy[input.locale];

@@ -17,7 +17,7 @@ The existing authorization model is unchanged; do not bootstrap an existing inst
 Leave `BILLING_ENABLED=false` (default). Current human/service-account authorization,
 local Project capacity, seat admission and monthly Project creation quotas remain real
 PostgreSQL enforcement. Owners/billing managers can open
-`/{locale}/organizations/{organizationId}/billing` and `/usage` in English or Spanish.
+`/{locale}/organizations/{organizationId}/billing` and `/usage` in English, Spanish, or French.
 Billing permission does not grant Project-content permission. Billing API endpoints reject
 all bearer principals, including when a valid session cookie is also present.
 
@@ -163,7 +163,7 @@ Billing lifecycle and usage-threshold notices use a dedicated durable tenant que
 than identity-token payloads. A threshold key includes organization, metric, window and
 percentage. Delivery chooses currently eligible verified owners/billing memberships,
 rechecks lifecycle, readiness and billing permission, and encrypts short-lived payloads.
-English/Spanish rendering selects the billing account's last Checkout locale; organizations
+Rendering in English, Spanish, or French uses the billing account's last Checkout locale; organizations
 without an account use English. Per-recipient locale preferences remain future work.
 
 Delivery expires after seven days, attempts at most eight times, and purges encrypted
