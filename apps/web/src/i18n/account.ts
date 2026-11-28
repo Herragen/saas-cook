@@ -4,7 +4,6 @@ export const accountMessages = {
 		resetEmailNextStep:
 			"Check your spam folder if you don’t see it. Follow the reset link, choose a new password, then return here to sign in.",
 		resetSecurityNote: "Your authenticator and recovery codes stay in place.",
-		placeholderLogo: "Placeholder logo",
 		showPassword: "Show password",
 		hidePassword: "Hide password",
 		showConfirmPassword: "Show confirm password",
@@ -188,7 +187,6 @@ export const accountMessages = {
 			"Si no lo ves, revisa la carpeta de correo no deseado. Sigue el enlace, elige una nueva contraseña y vuelve aquí para iniciar sesión.",
 		resetSecurityNote:
 			"Tu autenticador y tus códigos de recuperación se mantienen.",
-		placeholderLogo: "Logotipo de ejemplo",
 		showPassword: "Mostrar contraseña",
 		hidePassword: "Ocultar contraseña",
 		showConfirmPassword: "Mostrar confirmación de contraseña",

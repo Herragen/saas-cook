@@ -280,7 +280,7 @@ test("data jobs, restricted audit, personal preferences and deletion preparation
 		).toBeVisible();
 		await page.goto("/en/about");
 		await expect(
-			page.getByRole("heading", { name: "SaaS Cook", exact: true }),
+			page.getByRole("heading", { name: "LayerZ", exact: true }),
 		).toBeVisible();
 	} finally {
 		await runtime.close();

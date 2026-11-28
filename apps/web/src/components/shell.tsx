@@ -1,6 +1,8 @@
 "use client";
 
+import { productLogoPath } from "@saas-cook/config/client";
 import { NativeSelect, NativeSelectOption, SampleForm } from "@saas-cook/ui";
+import Image from "next/image";
 import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 import { localeNames, locales } from "../i18n/locales";
@@ -35,10 +37,10 @@ export function Shell({ appName }: { appName: string }) {
 						className="flex items-center gap-3 text-lg font-semibold tracking-tight"
 					>
 						<span
-							className="grid size-9 place-items-center rounded-lg bg-primary text-primary-foreground"
+							className="grid size-9 shrink-0 place-items-center rounded-lg border border-border bg-background"
 							aria-hidden="true"
 						>
-							c.
+							<Image src={productLogoPath} width={19} height={25} alt="" />
 						</span>
 						{appName}
 					</a>

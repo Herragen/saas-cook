@@ -70,6 +70,8 @@ test("mobile shell, static asset and unsupported locale", async ({
 	await page.goto("/en/patterns");
 	await expect(page).toHaveURL(/\/en\/patterns$/);
 	await expect(page.getByRole("main")).toBeVisible();
+	const brand = page.getByRole("link", { name: "LayerZ", exact: true });
+	await expect(brand.locator("img")).toHaveAttribute("src", "/layerz-icon.svg");
 	await page.screenshot({
 		path: testInfo.outputPath("foundation-mobile.png"),
 		fullPage: true,
@@ -85,7 +87,7 @@ test("mobile shell, static asset and unsupported locale", async ({
 	).toBeFocused();
 	await page.keyboard.press("Enter");
 	await expect(page.getByRole("main")).toBeFocused();
-	const asset = await request.get("/foundation.svg");
+	const asset = await request.get("/layerz-icon.svg");
 	expect(asset.ok()).toBe(true);
 	expect(asset.headers()["content-type"]).toContain("image/svg+xml");
 	const invalidLocale = await request.get("/xx");
@@ -110,5 +112,7 @@ test("public diagnostic validates explicit DTOs and generates OpenAPI", async ({
 	expect(invalid.status()).toBe(422);
 	const openapi = await request.get("/api/openapi");
 	expect(openapi.ok()).toBe(true);
-	expect((await openapi.json()).paths).toHaveProperty("/diagnostics/echo");
+	const spec = await openapi.json();
+	expect(spec.info.title).toBe("LayerZ API");
+	expect(spec.paths).toHaveProperty("/diagnostics/echo");
 });

@@ -159,6 +159,7 @@ export function createIdentityRuntime(
 		trustedIngressSecret?: string;
 	},
 ) {
+	const rpName = input.rpName ?? "LayerZ";
 	const options = optionsSchema.parse({
 		secret: input.secret,
 		origin: input.origin,
@@ -360,7 +361,7 @@ SELECT id FROM identity.rate_limit WHERE last_request<$1 ORDER BY last_request F
 			}),
 			passkey({
 				rpID: new URL(options.origin).hostname,
-				rpName: input.rpName ?? "SaaS Cook",
+				rpName,
 				origin: options.origin,
 				authenticatorSelection: { userVerification: "required" },
 				registration: {
@@ -396,7 +397,7 @@ SELECT id FROM identity.rate_limit WHERE last_request<$1 ORDER BY last_request F
 			}),
 			{
 				...twoFactor({
-					issuer: input.rpName ?? "SaaS Cook",
+					issuer: rpName,
 					allowPasswordless: true,
 					skipVerificationOnEnable: false,
 				}),

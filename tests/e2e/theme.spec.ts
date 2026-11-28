@@ -25,6 +25,11 @@ for (const scheme of ["light", "dark"] as const) {
 			"/auth/confirm",
 		]) {
 			await page.goto(path);
+			await expect(page).toHaveTitle("LayerZ");
+			await expect(page.locator('link[rel="icon"]')).toHaveAttribute(
+				"href",
+				"/layerz-icon.svg",
+			);
 			for (const [key, value] of Object.entries(
 				themeAttributes({ palette: "lz-theme" }),
 			))

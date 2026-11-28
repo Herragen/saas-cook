@@ -30,6 +30,20 @@ test("invited staff passkey, audited scoped lookup, separate cookie and localize
 		},
 	});
 	await page.goto("/en");
+	await expect(page).toHaveTitle("LayerZ Backoffice");
+	const brand = page.locator(".bo-brand");
+	await expect(brand).toContainText("LayerZ");
+	const icon = brand.locator("img");
+	await expect(icon).toHaveAttribute("src", "/layerz-icon.svg");
+	await expect
+		.poll(() =>
+			icon.evaluate((element) => (element as HTMLImageElement).naturalWidth),
+		)
+		.toBeGreaterThan(0);
+	await expect(page.locator('link[rel="icon"]')).toHaveAttribute(
+		"href",
+		"/layerz-icon.svg",
+	);
 	await expect(page.locator("html")).toHaveAttribute(
 		"data-palette",
 		"lz-theme",

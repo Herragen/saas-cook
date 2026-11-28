@@ -1,9 +1,11 @@
 "use client";
 
+import { productLogoPath } from "@saas-cook/config/client";
 import { Button } from "@saas-cook/ui";
-import type { ComponentProps, ReactNode } from "react";
-import { accountMessages } from "../i18n/account";
 import { type Locale, localeNames, locales } from "../i18n/locales";
+import Image from "next/image";
+import { type ComponentProps, type ReactNode, useContext } from "react";
+import { AppName } from "./app-brand";
 import "./auth-ui.css";
 
 export function AuthFrame({
@@ -17,7 +19,7 @@ export function AuthFrame({
 	showLocaleSwitch?: boolean;
 	localeMode?: "password" | "register" | "link" | "reset" | "recover";
 }) {
-	const labels = accountMessages[locale];
+	const name = useContext(AppName);
 	return (
 		<div className="auth-page" lang={locale}>
 			<div className="auth-tools">
@@ -37,51 +39,11 @@ export function AuthFrame({
 			</div>
 			<main className="auth-main">
 				<div className="auth-panel">
-					<div className="auth-mark">
-						<svg
-							width="24"
-							height="24"
-							viewBox="0 0 24 24"
-							fill="none"
-							role="img"
-							aria-label={labels.placeholderLogo}
-						>
-							<title>{labels.placeholderLogo}</title>
-							<rect
-								x="3"
-								y="3"
-								width="7"
-								height="7"
-								rx="1.5"
-								fill="currentColor"
-							/>
-							<rect
-								x="14"
-								y="3"
-								width="7"
-								height="7"
-								rx="1.5"
-								fill="currentColor"
-								opacity=".5"
-							/>
-							<rect
-								x="3"
-								y="14"
-								width="7"
-								height="7"
-								rx="1.5"
-								fill="currentColor"
-								opacity=".5"
-							/>
-							<rect
-								x="14"
-								y="14"
-								width="7"
-								height="7"
-								rx="1.5"
-								fill="currentColor"
-							/>
-						</svg>
+					<div className="auth-brand">
+						<span className="auth-mark">
+							<Image src={productLogoPath} width={22} height={29} alt="" />
+						</span>
+						<span>{name}</span>
 					</div>
 					{children}
 				</div>

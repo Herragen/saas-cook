@@ -6,6 +6,8 @@ The customer app, Backoffice and Storybook select `lz-theme` from the shared pro
 
 Dark mode uses neutral obsidian (`#101010`) for the page and sidebar, charcoal (`#191919`) for cards and popovers, and neutral gray for borders and supporting text.
 
+The display name is **LayerZ** in English and Spanish. The customer app defaults to LayerZ through the public `APP_NAME` setting and the staff interface uses LayerZ Backoffice for its browser title and passkey label. Each app packages an identical copy of the symbol at `/layerz-icon.svg` for its navigation and browser icon. The product uses the existing Foundation modules and synthetic fixtures. The `@saas-cook` namespace, database roles and model identifiers retain their compatibility names.
+
 ## Intentional personal-mode extension (2026-09-27)
 
 The [personal settings feature](personal-settings.md) supersedes the original exclusion of user-facing appearance controls and persisted modes. Product configuration remains the fallback and still exclusively owns palette, typography, radius, shadows and density. Only color mode now has a per-user database override, authenticated server resolution and immediate client synchronization. The original design and its verification below are retained as historical evidence; they do not verify the extension.

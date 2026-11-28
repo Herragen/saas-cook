@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
+import { defaultAppName } from "@saas-cook/config/client";
 import { exampleCustomerInputs } from "../../packages/testing/src/example-customers/data";
 import {
 	type CustomerFixtureEnv,
@@ -69,7 +70,7 @@ try {
 		...receipt.env,
 		NODE_ENV: "development",
 		APP_ORIGIN: origin,
-		APP_NAME: "SaaS Cook",
+		APP_NAME: defaultAppName,
 		DEFAULT_LOCALE: "en",
 		PORT: "3103",
 	};

@@ -129,7 +129,7 @@ export function createOperatorIdentity(options: {
 			plugins: [
 				passkey({
 					rpID: new URL(options.origin).hostname,
-					rpName: "SaaS Cook Backoffice",
+					rpName: "LayerZ Backoffice",
 					origin: options.origin,
 					authenticatorSelection: {
 						residentKey: "required",

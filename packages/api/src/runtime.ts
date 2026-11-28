@@ -38,6 +38,7 @@ function createRuntime() {
 	const identity = createIdentityRuntime(identityPool, {
 		origin: env.APP_ORIGIN,
 		secret: env.AUTH_SECRET,
+		rpName: publicConfig(process.env).appName,
 		trustedIngressSecret: env.AUTH_INGRESS_SECRET,
 		readiness,
 	});

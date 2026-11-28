@@ -1,8 +1,10 @@
 "use client";
 
 import { createApiClient } from "@saas-cook/api/client";
+import { productLogoPath } from "@saas-cook/config/client";
 import type { readDashboardFeatures } from "@saas-cook/config/server";
 import { Button, NativeSelect, NativeSelectOption } from "@saas-cook/ui";
+import Image from "next/image";
 import { useLocale, useTranslations } from "next-intl";
 import {
 	createContext,
@@ -15,6 +17,7 @@ import { NotificationBell } from "../features/notifications/bell";
 import { dashboardMessages } from "../i18n/dashboard";
 import { resolveLocale } from "../i18n/locales";
 import { identityClient } from "../lib/identity-client";
+import { AppName } from "./app-brand";
 import "./dashboard.css";
 import { UserAvatar } from "./user-avatar";
 
@@ -26,21 +29,15 @@ export function useDashboardFeatures() {
 	return useContext(Features);
 }
 
-const AppName = createContext("SaaS Cook");
-export function DashboardBrand({
-	name,
-	features = {},
+/** Supplies the server dashboard feature switches to the dashboard and its routes. */
+export function DashboardFeaturesProvider({
+	features,
 	children,
 }: {
-	name: string;
-	features?: Partial<DashboardFeatures>;
+	features: DashboardFeatures;
 	children: ReactNode;
 }) {
-	return (
-		<AppName.Provider value={name}>
-			<Features.Provider value={features}>{children}</Features.Provider>
-		</AppName.Provider>
-	);
+	return <Features.Provider value={features}>{children}</Features.Provider>;
 }
 
 function NavigationIcon({
@@ -275,7 +272,7 @@ export function DashboardFrame({
 			<header className="dashboard-mobile-bar">
 				<span className="dashboard-brand">
 					<span className="dashboard-brand-mark" aria-hidden="true">
-						<NavigationIcon kind="projects" />
+						<Image src={productLogoPath} width={19} height={25} alt="" />
 					</span>
 					{name}
 				</span>
@@ -324,7 +321,7 @@ export function DashboardFrame({
 					href={`/${locale}/account`}
 				>
 					<span className="dashboard-brand-mark" aria-hidden="true">
-						<NavigationIcon kind="projects" />
+						<Image src={productLogoPath} width={19} height={25} alt="" />
 					</span>
 					<span>{name}</span>
 				</a>

@@ -127,7 +127,6 @@ export default async function setup(config: FullConfig) {
 					HOSTNAME: "127.0.0.1",
 					PORT: port,
 					APP_ORIGIN: baseURL,
-					APP_NAME: "SaaS Cook",
 					DEFAULT_LOCALE: "en",
 					DASHBOARD_DATA_ENABLED: String(readDashboardFeatures().data),
 					DATABASE_URL: installation.env.DATABASE_URL,

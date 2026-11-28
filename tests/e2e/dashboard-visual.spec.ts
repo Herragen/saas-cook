@@ -85,13 +85,25 @@ test("authenticated pages: desktop/mobile, English/Spanish, light/dark and shell
 							.locator("#dashboard-organization option")
 							.filter({ hasText: "North Studio" }),
 					).toHaveCount(1);
-					if (section === "projects")
+					if (section === "projects") {
 						await expect(
 							page.getByRole("heading", {
 								name: "Website refresh",
 								exact: true,
 							}),
 						).toBeVisible();
+						const brand = page.locator(
+							size === "desktop"
+								? ".dashboard-desktop-brand"
+								: ".dashboard-mobile-bar .dashboard-brand",
+						);
+						await expect(brand).toBeVisible();
+						await expect(brand).toHaveText("LayerZ");
+						await expect(brand.locator("img")).toHaveAttribute(
+							"src",
+							"/layerz-icon.svg",
+						);
+					}
 					if (section === "organization")
 						await expect(
 							page.getByRole("heading", { name: "North Studio", exact: true }),

@@ -21,6 +21,17 @@ for (const locale of ["en", "es"] as const) {
 			page.on("pageerror", (error) => errors.push(error.message));
 			await page.emulateMedia({ colorScheme: theme, reducedMotion: "reduce" });
 			await page.goto(`/${locale}/account`);
+			await expect(page).toHaveTitle("LayerZ");
+			const brand = page.locator(".auth-brand");
+			await expect(brand).toHaveText("LayerZ");
+			await expect(brand.locator("img")).toHaveAttribute(
+				"src",
+				"/layerz-icon.svg",
+			);
+			await expect(page.locator('link[rel="icon"]')).toHaveAttribute(
+				"href",
+				"/layerz-icon.svg",
+			);
 			await expect(
 				page.getByLabel(locale === "en" ? "Email" : "Correo electrónico", {
 					exact: true,

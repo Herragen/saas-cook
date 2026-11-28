@@ -9,6 +9,7 @@ import type {
 	OrganizationLookupInput,
 	organizationLookupOutput,
 } from "@saas-cook/backoffice-contracts";
+import { defaultAppName, productLogoPath } from "@saas-cook/config/client";
 import {
 	Alert,
 	Badge,
@@ -22,6 +23,7 @@ import {
 	NativeSelect,
 	NativeSelectOption,
 } from "@saas-cook/ui";
+import Image from "next/image";
 import { useFormatter, useLocale, useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 import type { UseFormReturn } from "react-hook-form";
@@ -32,17 +34,9 @@ type Status = "empty" | "working" | "ready" | "enrolled" | "denied" | "invalid";
 function Icon({
 	kind,
 }: {
-	kind: "brand" | "organization" | "key" | "search" | "shield";
+	kind: "organization" | "key" | "search" | "shield";
 }) {
 	const paths = {
-		brand: (
-			<>
-				<rect x="3" y="3" width="7" height="7" rx="1.5" />
-				<rect x="14" y="3" width="7" height="7" rx="1.5" />
-				<rect x="3" y="14" width="7" height="7" rx="1.5" />
-				<rect x="14" y="14" width="7" height="7" rx="1.5" />
-			</>
-		),
 		organization: (
 			<path d="M4 21V4a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v17M2 21h20M9 21v-5h6v5M8 7h2m4 0h2M8 11h2m4 0h2" />
 		),
@@ -133,10 +127,11 @@ export function BackofficeView({
 			<aside className="bo-sidebar" aria-label={t("navigation")}>
 				<a className="bo-brand" href={`/${locale}`}>
 					<span className="bo-brand-mark">
-						<Icon kind="brand" />
+						<Image src={productLogoPath} width={19} height={25} alt="" />
 					</span>
 					<span>
-						SaaS Cook<span className="bo-brand-caption">{t("workspace")}</span>
+						{defaultAppName}
+						<span className="bo-brand-caption">{t("workspace")}</span>
 					</span>
 				</a>
 				<nav aria-label={t("navigation")}>
