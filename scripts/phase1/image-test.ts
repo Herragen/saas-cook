@@ -306,7 +306,7 @@ try {
 	const id = await start();
 	assert.equal(
 		await docker(["exec", id, "/nodejs/bin/node", "--version"]),
-		"v24.22.0",
+		"v24.22.3",
 	);
 	await node(
 		id,
@@ -578,10 +578,10 @@ try {
 		architecture: identity.Architecture,
 		os: identity.Os,
 		buildNode: "24.19.0",
-		runtimeNode: "24.22.0",
+		runtimeNode: "24.22.3",
 		bun: "1.4.2",
 		baseImage:
-			"gcr.io/distroless/nodejs24-debian13:nonroot@sha256:59c479c9b8c123e66047315c968aa2d35e31ae5149c856e4110a79c8b3563f0b",
+			"gcr.io/distroless/nodejs24-debian13:nonroot@sha256:675c532423b908f9e56f9d60a4e62309b63cd2a3175acb90a46b96f7ee68e121",
 		phase2Commands:
 			"Real packaged migration, interrupted/resumed model bootstrap, independent readiness, existing/restored-data rejection and authz publication; operator command help/credential rejection. Signed operator mutation covered by real-service integration suite.",
 	};
