@@ -1,8 +1,11 @@
+import { execFile } from "node:child_process";
 import { randomUUID } from "node:crypto";
+import { promisify } from "node:util";
 import { Pool } from "pg";
 import { afterEach, expect, it } from "vitest";
 import { resourceFixture } from "../../../scripts/phase3/fixture";
 import { withTenantTransaction } from "../../db/src/tenancy";
+import { createTestInstallation } from "../../testing/src/installation";
 import { evaluatePolicy, type PolicyCheck } from "./backend";
 import { getPublication } from "./control";
 import { createAuthorizationService } from "./index";
@@ -42,6 +45,40 @@ async function fixture() {
 	};
 	return { ...f, control, owner, member, org, project, options };
 }
+
+it("exits with a failure when only the control database is reachable", async () => {
+	const installation = await createTestInstallation({ backend: "rbac" });
+	cleanup.push(installation.cleanup);
+	await expect(
+		promisify(execFile)(
+			process.execPath,
+			[
+				"--import",
+				"tsx",
+				"scripts/phase1/command.ts",
+				"authz-switch",
+				"--to",
+				"rbac",
+				"--dry-run",
+			],
+			{
+				env: {
+					PATH: process.env.PATH,
+					NODE_ENV: "test",
+					AUTHORIZATION_BACKEND: "rbac",
+					INSTALLATION_ID: installation.env.INSTALLATION_ID,
+					CONTROL_ADMIN_DATABASE_URL: installation.controlUrl,
+					MIGRATION_DATABASE_URL: "postgres://127.0.0.1:1/postgres",
+				},
+				timeout: 10_000,
+			},
+		),
+	).rejects.toMatchObject({
+		code: 1,
+		killed: false,
+		stderr: expect.stringContaining("authz-switch failed"),
+	});
+});
 
 it("switches both directions without changing grants, identities or recovery epoch and rejects stale runtime mode", async () => {
 	const f = await fixture();

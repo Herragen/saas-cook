@@ -58,8 +58,14 @@ export async function switchAuthorization(options: {
 		!/^[\x21-\x7e]{8,240}$/.test(options.isolationEvidence ?? "")
 	)
 		throw new Error("Process isolation evidence required");
-	const control = await options.controlPool.connect(),
+	const control = await options.controlPool.connect();
+	let app: PoolClient;
+	try {
 		app = await options.applicationPool.connect();
+	} catch (error) {
+		control.release();
+		throw error;
+	}
 	try {
 		if (
 			(await control.query("SELECT current_user")).rows[0].current_user !==
