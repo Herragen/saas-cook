@@ -7,7 +7,7 @@ import { resourceFixture } from "../../../scripts/phase3/fixture";
 import { withTenantTransaction } from "../../db/src/tenancy";
 import { createTestInstallation } from "../../testing/src/installation";
 import { evaluatePolicy, type PolicyCheck } from "./backend";
-import { getPublication } from "./control";
+import { type AuthorizationBackend, getPublication } from "./control";
 import { createAuthorizationService } from "./index";
 import { switchAuthorization } from "./switch";
 
@@ -44,6 +44,39 @@ async function fixture() {
 		isolationEvidence: "synthetic-stopped-processes",
 	};
 	return { ...f, control, owner, member, org, project, options };
+}
+
+function runSwitch(
+	installation: Awaited<ReturnType<typeof createTestInstallation>>,
+	backend: AuthorizationBackend,
+	to: AuthorizationBackend,
+	...args: string[]
+) {
+	return promisify(execFile)(
+		process.execPath,
+		[
+			"--import",
+			"tsx",
+			"scripts/phase1/command.ts",
+			"authz-switch",
+			"--to",
+			to,
+			...args,
+		],
+		{
+			env: {
+				PATH: process.env.PATH,
+				NODE_ENV: "test",
+				AUTHORIZATION_BACKEND: backend,
+				INSTALLATION_ID: installation.env.INSTALLATION_ID,
+				OPENFGA_API_URL:
+					to === "openfga" ? installation.env.OPENFGA_API_URL : undefined,
+				CONTROL_ADMIN_DATABASE_URL: installation.controlUrl,
+				MIGRATION_DATABASE_URL: installation.migrationUrl,
+			},
+			timeout: 10_000,
+		},
+	);
 }
 
 it("exits with a failure when only the control database is reachable", async () => {
@@ -85,33 +118,15 @@ it("confirms a completed switch when the original command is retried", async () 
 	await expect(
 		switchAuthorization({ ...f.options, backend: "openfga", to: "rbac" }),
 	).rejects.toThrow("Independent authorization readiness required");
-	const runSwitch = () =>
-		promisify(execFile)(
-			process.execPath,
-			[
-				"--import",
-				"tsx",
-				"scripts/phase1/command.ts",
-				"authz-switch",
-				"--to",
-				"openfga",
-				"--isolation-evidence",
-				f.options.isolationEvidence,
-			],
-			{
-				env: {
-					PATH: process.env.PATH,
-					NODE_ENV: "test",
-					AUTHORIZATION_BACKEND: "rbac",
-					INSTALLATION_ID: f.options.installationId,
-					OPENFGA_API_URL: f.options.openfgaUrl,
-					CONTROL_ADMIN_DATABASE_URL: f.installation.controlUrl,
-					MIGRATION_DATABASE_URL: f.installation.migrationUrl,
-				},
-				timeout: 10_000,
-			},
+	const switchToOpenFga = () =>
+		runSwitch(
+			f.installation,
+			"rbac",
+			"openfga",
+			"--isolation-evidence",
+			f.options.isolationEvidence,
 		);
-	await expect(runSwitch()).resolves.toMatchObject({
+	await expect(switchToOpenFga()).resolves.toMatchObject({
 		stdout: "authz-switch completed.\n",
 	});
 	const snapshot = async () => ({
@@ -130,7 +145,7 @@ it("confirms a completed switch when the original command is retried", async () 
 		backend: "openfga",
 		generation: "2",
 	});
-	await expect(runSwitch()).resolves.toMatchObject({
+	await expect(switchToOpenFga()).resolves.toMatchObject({
 		stdout: "authz-switch completed.\n",
 	});
 	expect(await snapshot()).toEqual(completed);
@@ -226,10 +241,20 @@ it("switches both directions without changing grants, identities or recovery epo
 					await evaluatePolicy(before, check),
 				);
 			}
-	await switchAuthorization({
-		...f.options,
-		to: "rbac",
-		openfgaUrl: undefined,
+	await expect(
+		runSwitch(f.installation, "openfga", "rbac", "--dry-run"),
+	).resolves.toMatchObject({ stdout: "authz-switch completed.\n" });
+	expect(await getPublication(f.reader, f.options.installationId)).toEqual(fga);
+	const switchToRbac = () =>
+		runSwitch(
+			f.installation,
+			"openfga",
+			"rbac",
+			"--isolation-evidence",
+			f.options.isolationEvidence,
+		);
+	await expect(switchToRbac()).resolves.toMatchObject({
+		stdout: "authz-switch completed.\n",
 	});
 	await expect(
 		f.resources.getProject(f.member, f.org, { id: f.project.id }),
@@ -237,6 +262,7 @@ it("switches both directions without changing grants, identities or recovery epo
 	expect(
 		await getPublication(f.reader, f.options.installationId),
 	).toMatchObject({
+		backend: "rbac",
 		epoch: before.epoch,
 		generation: "3",
 		storeId: null,
@@ -248,14 +274,9 @@ it("switches both directions without changing grants, identities or recovery epo
 	expect(
 		(await f.app.query("SELECT * FROM tenancy.memberships ORDER BY id")).rows,
 	).toEqual(memberships);
-	await expect(
-		switchAuthorization({
-			...f.options,
-			backend: "openfga",
-			to: "rbac",
-			openfgaUrl: undefined,
-		}),
-	).resolves.toEqual({ backend: "rbac", generation: "3", dryRun: false });
+	await expect(switchToRbac()).resolves.toMatchObject({
+		stdout: "authz-switch completed.\n",
+	});
 	expect(
 		(await getPublication(f.reader, f.options.installationId)).generation,
 	).toBe("3");

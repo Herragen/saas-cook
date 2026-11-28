@@ -89,7 +89,13 @@ if (!mode || !modes.includes(mode)) {
 	let applicationPool: Pool | undefined;
 	let controlPool: Pool | undefined;
 	try {
-		const env = readAuthorizationCommandEnv();
+		const to = process.argv[process.argv.indexOf("--to") + 1] as
+			| "rbac"
+			| "openfga";
+		const env = readAuthorizationCommandEnv(
+			process.env,
+			mode === "authz-switch" ? to : undefined,
+		);
 		applicationPool = new Pool({
 			connectionString: env.MIGRATION_DATABASE_URL,
 			max: 1,
@@ -114,9 +120,7 @@ if (!mode || !modes.includes(mode)) {
 						installationId: env.INSTALLATION_ID,
 						backend: env.AUTHORIZATION_BACKEND,
 						openfgaUrl: env.OPENFGA_API_URL,
-						to: process.argv[process.argv.indexOf("--to") + 1] as
-							| "rbac"
-							| "openfga",
+						to,
 						dryRun: process.argv.includes("--dry-run"),
 						isolationEvidence: process.argv.includes("--isolation-evidence")
 							? process.argv[process.argv.indexOf("--isolation-evidence") + 1]

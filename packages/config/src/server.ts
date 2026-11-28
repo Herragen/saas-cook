@@ -263,22 +263,29 @@ export function readMigrationEnv(runtimeEnv: Environment = process.env) {
 		runtimeEnv,
 	});
 }
+/**
+ * Read authorization maintenance credentials and the configured backend.
+ * @param runtimeEnv - Environment values to validate, defaulting to the process environment.
+ * @param switchTarget - Target backend for a switch. Switching to RBAC can run without an OpenFGA URL.
+ * @returns Validated command settings with the source backend preserved for a switch.
+ * @throws If credentials or settings are invalid, or required OpenFGA configuration is missing.
+ */
 export function readAuthorizationCommandEnv(
 	runtimeEnv: Environment = process.env,
+	switchTarget?: "rbac" | "openfga",
 ) {
-	return validateAuthorization(
-		createEnv({
-			...options,
-			server: {
-				MIGRATION_DATABASE_URL: databaseUrl,
-				CONTROL_ADMIN_DATABASE_URL: databaseUrl,
-				INSTALLATION_ID: z.uuid(),
-				AUTHORIZATION_BACKEND: z.enum(["rbac", "openfga"]).default("rbac"),
-				OPENFGA_API_URL: origin.optional(),
-			},
-			runtimeEnv,
-		}),
-	);
+	const env = createEnv({
+		...options,
+		server: {
+			MIGRATION_DATABASE_URL: databaseUrl,
+			CONTROL_ADMIN_DATABASE_URL: databaseUrl,
+			INSTALLATION_ID: z.uuid(),
+			AUTHORIZATION_BACKEND: z.enum(["rbac", "openfga"]).default("rbac"),
+			OPENFGA_API_URL: origin.optional(),
+		},
+		runtimeEnv,
+	});
+	return switchTarget === "rbac" ? env : validateAuthorization(env);
 }
 export function readOperatorCommandEnv(runtimeEnv: Environment = process.env) {
 	return validateAuthorization(
