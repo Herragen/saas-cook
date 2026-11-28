@@ -1,7 +1,7 @@
 import { applicationRuntime } from "@saas-cook/api/runtime";
+import { productTheme } from "@saas-cook/ui/theme";
 import { headers } from "next/headers";
 import { cache } from "react";
-import { productTheme } from "../product-theme";
 
 // React's request cache shares one authenticated snapshot between HTML and metadata.
 export const serverPersonalSettings = cache(async () => {

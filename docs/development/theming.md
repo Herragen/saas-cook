@@ -1,10 +1,10 @@
 # Product appearance
 
-Edit `apps/web/src/product-theme.ts`, then rebuild. This developer-owned, public source configuration is independent of runtime environment validation in `packages/config`. It contains no secrets or tenant IDs. Its color mode is the fallback for users without a saved personal preference; other options remain developer-owned. Both Next.js root layouts use `ThemeDocument`; Storybook starts from the same configuration.
+Edit `productTheme` in `packages/ui/src/theme.ts`, then rebuild. The customer app, Backoffice and Storybook share this developer-owned configuration. The customer app uses its color mode as the fallback for users without a saved personal preference.
 
 ```ts
 export const productTheme = resolveThemeConfig({
-  palette: "teal",
+  palette: "lz-theme",
   mode: "system",
   typography: "system",
   radius: "rounded",
@@ -13,9 +13,9 @@ export const productTheme = resolveThemeConfig({
 } satisfies ThemeConfig);
 ```
 
-| Option | Supported values | Default |
+| Option | Supported values | Validation fallback |
 | --- | --- | --- |
-| Palette | `teal` (existing identity), `blue`, `violet` | `teal` |
+| Palette | `lz-theme` (active product palette), `teal`, `blue`, `violet` | `teal` |
 | Mode | `light`, `dark`, `system` | `system` |
 | Typography | `system` (native sans), `humanist` (local Trebuchet/Verdana), `serif` (Georgia headings with native sans body) | `system` |
 | Radius | `square`, `rounded`, `soft` | `rounded` |
@@ -66,7 +66,7 @@ Shared controls switch color pairs immediately, avoiding a low-contrast intermed
 
 1. Add the bounded preset name to `themeOptions.palette` in `packages/ui/src/theme.ts`.
 2. Add a `:root[data-palette="your-preset"]` block in `theme.css`. Supply `primary-light` and `primary-dark` (which feed both `primary` and the mode previews), plus paired values for `primary-foreground`, `primary-hover`, `accent` and `accent-foreground`. The common neutral surfaces, ring and sidebar aliases inherit automatically. Keep status meanings unchanged. If overriding neutrals, update every affected pair and its contrast coverage.
-3. Select the preset in `product-theme.ts`. No component edit, runtime registry or schema change is required. The Storybook toolbar and palette browser matrix read `themeOptions` automatically.
+3. Select the preset in `productTheme`. The Storybook toolbar and palette browser matrix read `themeOptions` automatically.
 4. Run the checks below. Verify normal and hover button foregrounds, links, selected navigation, input borders, focus outlines, validation and overlays in both modes. Require 4.5:1 normal text, 3:1 large text and applicable non-text contrast. The supplied theme matrix uses the stricter 4.5:1 even for showcase headings.
 
 For deeper design changes, edit the CSS tokens in source; do not expose unrestricted custom-property overrides to browsers or tenants. Tenant branding, uploaded logos, arbitrary user theme configuration and email theming remain outside this feature; only color mode is personal.

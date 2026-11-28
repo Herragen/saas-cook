@@ -1,8 +1,7 @@
-import { themeAttributes } from "@saas-cook/ui/theme";
+import { productTheme, themeAttributes } from "@saas-cook/ui/theme";
 import type { ReactNode } from "react";
 import type { Locale } from "../i18n/locales";
 import { serverPersonalSettings } from "../lib/server-personal-settings";
-import { productTheme } from "../product-theme";
 import { PersonalSettingsProvider } from "./personal-settings-provider";
 
 export async function ThemeDocument({

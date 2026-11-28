@@ -1,5 +1,6 @@
 import "@saas-cook/ui/styles.css";
 import {
+	productTheme,
 	resolveThemeConfig,
 	themeAttributes,
 	themeOptions,
@@ -9,7 +10,6 @@ import { NextIntlClientProvider } from "next-intl";
 import { type ReactNode, useLayoutEffect } from "react";
 import { localeMessages } from "../src/i18n/catalogs";
 import { locales, resolveLocale } from "../src/i18n/locales";
-import { productTheme } from "../src/product-theme";
 
 function PreviewTheme({
 	children,

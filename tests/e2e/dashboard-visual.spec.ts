@@ -2,6 +2,10 @@ import { randomUUID } from "node:crypto";
 import { mkdir } from "node:fs/promises";
 import { expect, test } from "@playwright/test";
 import { themeAttributes, themeOptions } from "../../packages/ui/src/theme";
+import {
+	foundationBackgrounds,
+	productBackgrounds,
+} from "../theme/backgrounds";
 import { contrast } from "../theme/contrast";
 import { dashboardSignUp } from "./dashboard-helpers";
 
@@ -95,13 +99,17 @@ test("authenticated pages: desktop/mobile, English/Spanish, light/dark and shell
 					await expect(page.getByRole("main")).toBeVisible();
 					// Vary visual attributes on the loaded page; keep real identity throttles enabled.
 					for (const palette of themeOptions.palette) {
+						const backgrounds =
+							palette === "lz-theme"
+								? productBackgrounds
+								: foundationBackgrounds;
 						await page.locator("html").evaluate((root, attributes) => {
 							for (const [key, value] of Object.entries(attributes))
 								root.setAttribute(key, value);
 						}, themeAttributes({ palette }));
 						await expect(page.locator("body")).toHaveCSS(
 							"background-color",
-							theme === "dark" ? "rgb(17, 33, 42)" : "rgb(248, 250, 252)",
+							backgrounds[theme],
 						);
 						for (const selector of [
 							".dashboard-description",

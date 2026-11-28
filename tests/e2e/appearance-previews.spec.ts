@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { expect, test } from "@playwright/test";
+import { productBackgrounds } from "../theme/backgrounds";
 import { dashboardSignUp } from "./dashboard-helpers";
 
 test("appearance previews retain their own modes across account and OS changes", async ({
@@ -25,19 +26,19 @@ test("appearance previews retain their own modes across account and OS changes",
 				);
 				await expect(preview).toHaveCSS(
 					"background-color",
-					dark ? "rgb(17, 33, 42)" : "rgb(248, 250, 252)",
+					dark ? productBackgrounds.dark : productBackgrounds.light,
 				);
 				await expect(preview).toHaveCSS(
 					"border-top-color",
-					dark ? "rgb(54, 82, 94)" : "rgb(214, 224, 228)",
+					dark ? "rgb(52, 52, 52)" : "rgb(214, 224, 228)",
 				);
 				await expect(preview.locator("span").nth(1)).toHaveCSS(
 					"background-color",
-					dark ? "rgb(36, 61, 71)" : "rgb(237, 242, 244)",
+					dark ? "rgb(36, 36, 36)" : "rgb(237, 242, 244)",
 				);
 				await expect(preview.locator("span").first()).toHaveCSS(
 					"background-color",
-					dark ? "rgb(158, 224, 203)" : "rgb(23, 103, 93)",
+					dark ? "rgb(128, 171, 255)" : "rgb(113, 44, 246)",
 				);
 			}
 		}

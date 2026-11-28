@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { expect, test } from "@playwright/test";
+import { productBackgrounds } from "../theme/backgrounds";
 import { dashboardSignUp } from "./dashboard-helpers";
 
 const png = Buffer.from(
@@ -43,7 +44,7 @@ test("personal appearance persists across devices, SSR, tabs and account switche
 			).toHaveAttribute("content", "dark");
 			await expect(initial.locator("body")).toHaveCSS(
 				"background-color",
-				"rgb(17, 33, 42)",
+				productBackgrounds.dark,
 			);
 		}
 	} finally {
@@ -77,7 +78,7 @@ test("personal appearance persists across devices, SSR, tabs and account switche
 			await page.emulateMedia({ colorScheme: scheme });
 			await expect(page.locator("body")).toHaveCSS(
 				"background-color",
-				scheme === "light" ? "rgb(248, 250, 252)" : "rgb(17, 33, 42)",
+				productBackgrounds[scheme],
 			);
 			for (const width of [1440, 390]) {
 				await page.setViewportSize({ width, height: 960 });

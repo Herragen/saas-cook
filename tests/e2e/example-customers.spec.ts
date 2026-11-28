@@ -5,6 +5,7 @@ import {
 	type CustomerFixtureEnv,
 	customerFixtureRuntime,
 } from "../../packages/testing/src/example-customers/fixture";
+import { productBackgrounds } from "../theme/backgrounds";
 
 test.describe.configure({ mode: "serial" });
 let runtime: ReturnType<typeof customerFixtureRuntime>;
@@ -145,7 +146,7 @@ test("real CRUD, URL queries, cursor navigation, keyboard dialogs and both local
 	await page.emulateMedia({ colorScheme: "dark" });
 	await expect(page.locator("body")).toHaveCSS(
 		"background-color",
-		"rgb(17, 33, 42)",
+		productBackgrounds.dark,
 	);
 	await page.screenshot({
 		path: info.outputPath("customers-spanish-dark.png"),

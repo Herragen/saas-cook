@@ -1,4 +1,5 @@
 import { expect, type Page, test } from "@playwright/test";
+import { productBackgrounds } from "../theme/backgrounds";
 
 const password = "Synthetic authentication password 2026!";
 const email = "auth-experience@example.test";
@@ -29,7 +30,7 @@ for (const locale of ["en", "es"] as const) {
 			await expect(page.locator("html")).toHaveAttribute("data-mode", "system");
 			await expect(page.locator("body")).toHaveCSS(
 				"background-color",
-				theme === "dark" ? "rgb(17, 33, 42)" : "rgb(248, 250, 252)",
+				productBackgrounds[theme],
 			);
 			for (const viewport of [
 				{ name: "desktop", width: 1440, height: 1000 },

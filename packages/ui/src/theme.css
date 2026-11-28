@@ -11,14 +11,19 @@
 	--primary-dark: #9ee0cb;
 	--border-light: #d6e0e4;
 	--border-dark: #36525e;
+
+	--foreground-dark: #edf5f6;
+	--card-dark: #192d37;
+	--muted-foreground-dark: #b2c7ce;
+	--input-dark: #829da8;
 	--background: light-dark(var(--background-light), var(--background-dark));
-	--foreground: light-dark(#172b35, #edf5f6);
-	--card: light-dark(#ffffff, #192d37);
+	--foreground: light-dark(#172b35, var(--foreground-dark));
+	--card: light-dark(#ffffff, var(--card-dark));
 	--card-foreground: var(--foreground);
 	--popover: var(--card);
 	--popover-foreground: var(--foreground);
 	--muted: light-dark(var(--muted-light), var(--muted-dark));
-	--muted-foreground: light-dark(#52636d, #b2c7ce);
+	--muted-foreground: light-dark(#52636d, var(--muted-foreground-dark));
 	--primary: light-dark(var(--primary-light), var(--primary-dark));
 	--primary-foreground: light-dark(#ffffff, #102f2a);
 	--primary-hover: light-dark(#12584f, #b4ead9);
@@ -29,7 +34,7 @@
 	--secondary-hover: var(--muted);
 	/* Border is decorative; input identifies interactive control boundaries. */
 	--border: light-dark(var(--border-light), var(--border-dark));
-	--input: light-dark(#768993, #829da8);
+	--input: light-dark(#768993, var(--input-dark));
 	--input-background: var(--card);
 	--ring: var(--primary);
 	--sidebar: var(--background);
@@ -93,6 +98,27 @@
 	--primary-hover: light-dark(#5d3189, #e2ccfa);
 	--accent: light-dark(#f1eafa, #423050);
 	--accent-foreground: light-dark(#5d3189, #e2ccfa);
+}
+:root[data-palette="lz-theme"] {
+	--lz-pink: #f3389e;
+	--lz-wordmark: #24086d;
+	--background-dark: #101010;
+	--card-dark: #191919;
+	--muted-dark: #242424;
+	--border-dark: #343434;
+	--input-dark: #777777;
+	--foreground-dark: #f2f2f2;
+	--muted-foreground-dark: #b8b8b8;
+	--primary-light: #712cf6;
+	--primary-dark: #80abff;
+	--primary-foreground: light-dark(#ffffff, var(--lz-wordmark));
+	--primary-hover: light-dark(#5b20d2, #a4c1ff);
+	--accent: light-dark(
+		color-mix(in srgb, var(--lz-pink) 10%, white),
+		color-mix(in srgb, var(--lz-pink) 14%, var(--background-dark))
+	);
+	--accent-foreground: light-dark(var(--lz-wordmark), #ffabd9);
+	--ring: light-dark(var(--primary-light), #5b95ff);
 }
 :root[data-typography="humanist"] {
 	--font-body: "Trebuchet MS", Verdana, sans-serif;

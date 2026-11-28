@@ -1,8 +1,11 @@
 import { expect, test } from "@playwright/test";
 import { themeOptions } from "../../packages/ui/src/theme";
+import { productBackgrounds } from "./backgrounds";
 import { contrast } from "./contrast";
 
 for (const palette of themeOptions.palette) {
+	const darkCard =
+		palette === "lz-theme" ? "rgb(25, 25, 25)" : "rgb(25, 45, 55)";
 	for (const mode of ["light", "dark"] as const) {
 		for (const density of themeOptions.density) {
 			test(`${palette} ${mode} ${density}: rendered states, contrast and body portal`, async ({
@@ -99,7 +102,7 @@ for (const palette of themeOptions.palette) {
 				).toBe(true);
 				await expect(dialog).toHaveCSS(
 					"background-color",
-					mode === "dark" ? "rgb(25, 45, 55)" : "rgb(255, 255, 255)",
+					mode === "dark" ? darkCard : "rgb(255, 255, 255)",
 				);
 				expect(await contrast(dialog)).toBeGreaterThanOrEqual(4.5);
 				expect(await contrast(dialog.locator("p"))).toBeGreaterThanOrEqual(4.5);
@@ -131,12 +134,12 @@ test("Spanish, System changes, reduced motion, forced colors and shape settings"
 	await expect(primary).toHaveCSS("transition-duration", "0s");
 	await expect(page.locator("body")).toHaveCSS(
 		"background-color",
-		"rgb(17, 33, 42)",
+		productBackgrounds.dark,
 	);
 	await page.emulateMedia({ colorScheme: "light" });
 	await expect(page.locator("body")).toHaveCSS(
 		"background-color",
-		"rgb(248, 250, 252)",
+		productBackgrounds.light,
 	);
 	await page.emulateMedia({ forcedColors: "active" });
 	await primary.focus();

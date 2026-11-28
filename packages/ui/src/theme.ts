@@ -2,7 +2,7 @@ import { z } from "zod";
 
 // Option names only. All visual values live in theme.css.
 export const themeOptions = {
-	palette: ["teal", "blue", "violet"],
+	palette: ["teal", "blue", "violet", "lz-theme"],
 	mode: ["system", "light", "dark"],
 	typography: ["system", "humanist", "serif"],
 	radius: ["rounded", "square", "soft"],
@@ -26,6 +26,16 @@ export function resolveThemeConfig(value: unknown = {}): ThemeConfig {
 	const parsed = themeConfigSchema.safeParse(value);
 	return parsed.success ? parsed.data : themeConfigSchema.parse({});
 }
+
+/** Shared product appearance for the customer app, Backoffice and Storybook. */
+export const productTheme = resolveThemeConfig({
+	palette: "lz-theme",
+	mode: "system",
+	typography: "system",
+	radius: "rounded",
+	shadows: "subtle",
+	density: "comfortable",
+} satisfies ThemeConfig);
 
 /** Safe to spread on the server-rendered document; no CSS or script serialization. */
 export function themeAttributes(value: unknown) {

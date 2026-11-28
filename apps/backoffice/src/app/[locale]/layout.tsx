@@ -1,5 +1,5 @@
 import { isLocale } from "@saas-cook/api-contracts/inputs/common";
-import { themeAttributes } from "@saas-cook/ui/theme";
+import { productTheme, themeAttributes } from "@saas-cook/ui/theme";
 import { notFound } from "next/navigation";
 import { NextIntlClientProvider } from "next-intl";
 import { getMessages, setRequestLocale } from "next-intl/server";
@@ -17,7 +17,7 @@ export default async function Layout({
 	if (!isLocale(locale)) notFound();
 	setRequestLocale(locale);
 	return (
-		<html lang={locale} {...themeAttributes({})}>
+		<html lang={locale} {...themeAttributes(productTheme)}>
 			<body>
 				<NextIntlClientProvider
 					locale={locale}

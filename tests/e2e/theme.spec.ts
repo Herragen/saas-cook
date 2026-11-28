@@ -1,9 +1,11 @@
 import { expect, test } from "@playwright/test";
 import { themeAttributes, themeOptions } from "../../packages/ui/src/theme";
 
+import {
+	foundationBackgrounds,
+	productBackgrounds,
+} from "../theme/backgrounds";
 import { contrast } from "../theme/contrast";
-
-const backgrounds = { light: "rgb(248, 250, 252)", dark: "rgb(17, 33, 42)" };
 
 for (const scheme of ["light", "dark"] as const) {
 	test(`${scheme}: server roots have the correct appearance with JavaScript disabled`, async ({
@@ -23,11 +25,13 @@ for (const scheme of ["light", "dark"] as const) {
 			"/auth/confirm",
 		]) {
 			await page.goto(path);
-			for (const [key, value] of Object.entries(themeAttributes({})))
+			for (const [key, value] of Object.entries(
+				themeAttributes({ palette: "lz-theme" }),
+			))
 				await expect(page.locator("html")).toHaveAttribute(key, value);
 			await expect(page.locator("body")).toHaveCSS(
 				"background-color",
-				backgrounds[scheme],
+				productBackgrounds[scheme],
 			);
 			await expect(page.locator('meta[name="color-scheme"]')).toHaveAttribute(
 				"content",
@@ -72,7 +76,7 @@ test("System follows OS changes across root layouts, ignores old storage, and hy
 		await page.goto(path, { waitUntil: "commit" });
 		await expect(page.locator("body")).toHaveCSS(
 			"background-color",
-			backgrounds.light,
+			productBackgrounds.light,
 		);
 		const before = await page
 			.locator("html")
@@ -87,17 +91,17 @@ test("System follows OS changes across root layouts, ignores old storage, and hy
 		).toBe(before);
 		await expect(page.locator("body")).toHaveCSS(
 			"background-color",
-			backgrounds.light,
+			productBackgrounds.light,
 		);
 		await page.emulateMedia({ colorScheme: "dark" });
 		await expect(page.locator("body")).toHaveCSS(
 			"background-color",
-			backgrounds.dark,
+			productBackgrounds.dark,
 		);
 		await page.emulateMedia({ colorScheme: "light" });
 		await expect(page.locator("body")).toHaveCSS(
 			"background-color",
-			backgrounds.light,
+			productBackgrounds.light,
 		);
 		await expect(
 			page.getByRole("button", { name: /Toggle color theme|Appearance/ }),
@@ -111,6 +115,8 @@ test("fixed developer modes and every palette stay stable when the OS changes", 
 }) => {
 	await page.goto("/en/patterns");
 	for (const palette of themeOptions.palette) {
+		const backgrounds =
+			palette === "lz-theme" ? productBackgrounds : foundationBackgrounds;
 		for (const mode of ["light", "dark"] as const) {
 			// Test the production attribute contract without adding a runtime settings API.
 			await page.locator("html").evaluate((root, attributes) => {

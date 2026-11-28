@@ -1,7 +1,7 @@
 "use client";
 import type { PersonalSettings } from "@saas-cook/api/runtime";
 import type { languageRegionInput } from "@saas-cook/api-contracts/inputs/common";
-import type { ThemeConfig } from "@saas-cook/ui/theme";
+import { productTheme, type ThemeConfig } from "@saas-cook/ui/theme";
 import {
 	createContext,
 	type ReactNode,
@@ -14,7 +14,6 @@ import {
 } from "react";
 import type { z } from "zod";
 import { identityClient } from "../lib/identity-client";
-import { productTheme } from "../product-theme";
 
 type Mode = ThemeConfig["mode"];
 type Status = "idle" | "saving" | "saved" | "error";

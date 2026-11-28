@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { productBackgrounds } from "../theme/backgrounds";
 
 test("localized validation, keyboard focus and synthetic organization state", async ({
 	page,
@@ -45,7 +46,7 @@ test("localized validation, keyboard focus and synthetic organization state", as
 	await page.emulateMedia({ colorScheme: "dark" });
 	await expect(page.locator("body")).toHaveCSS(
 		"background-color",
-		"rgb(17, 33, 42)",
+		productBackgrounds.dark,
 	);
 	await expect(page.getByLabel("Project name")).toHaveCSS(
 		"border-top-width",

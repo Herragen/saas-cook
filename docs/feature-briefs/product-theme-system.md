@@ -1,5 +1,11 @@
 # Developer-configured product theme
 
+## Layerz palette (2026-11-29)
+
+The customer app, Backoffice and Storybook select `lz-theme` from the shared product configuration in `packages/ui/src/theme.ts`. Purple anchors light-mode actions, a lighter shade of the logo blue anchors dark-mode actions, and the original blue marks dark-mode focus. Pink tints accent surfaces, including selected navigation, and dark purple from the wordmark supplies paired foregrounds.
+
+Dark mode uses neutral obsidian (`#101010`) for the page and sidebar, charcoal (`#191919`) for cards and popovers, and neutral gray for borders and supporting text.
+
 ## Intentional personal-mode extension (2026-09-27)
 
 The [personal settings feature](personal-settings.md) supersedes the original exclusion of user-facing appearance controls and persisted modes. Product configuration remains the fallback and still exclusively owns palette, typography, radius, shadows and density. Only color mode now has a per-user database override, authenticated server resolution and immediate client synchronization. The original design and its verification below are retained as historical evidence; they do not verify the extension.

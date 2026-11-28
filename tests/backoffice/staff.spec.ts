@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { expect, test } from "@playwright/test";
+import { productBackgrounds } from "../theme/backgrounds";
 
 const required = (key: string) => {
 	const value = process.env[key];
@@ -29,20 +30,17 @@ test("invited staff passkey, audited scoped lookup, separate cookie and localize
 		},
 	});
 	await page.goto("/en");
+	await expect(page.locator("html")).toHaveAttribute(
+		"data-palette",
+		"lz-theme",
+	);
 	await expect(
 		page.getByRole("heading", { name: "Staff backoffice" }),
 	).toBeVisible();
 	// Shared component CSS must be compiled, not merely imported as JSX.
 	const signIn = page.getByRole("button", { name: "Sign in with a passkey" });
-	expect(
-		await signIn.evaluate((button) => ({
-			height: button.getBoundingClientRect().height,
-			background: getComputedStyle(button).backgroundColor,
-		})),
-	).toMatchObject({ height: 40 });
-	expect(
-		await signIn.evaluate((button) => getComputedStyle(button).backgroundColor),
-	).not.toBe("rgba(0, 0, 0, 0)");
+	await expect(signIn).toHaveCSS("height", "40px");
+	await expect(signIn).toHaveCSS("background-color", "rgb(113, 44, 246)");
 	await expect(page.locator("[data-slot=card]")).toHaveCount(1);
 	await page.screenshot({
 		path: "artifacts/backoffice/workspace-empty.png",
@@ -169,9 +167,17 @@ test("invited staff passkey, audited scoped lookup, separate cookie and localize
 	});
 	await page.unroute("**/api/organizations/lookup");
 	await page.emulateMedia({ colorScheme: "dark" });
+	await expect(page.locator(".bo-shell")).toHaveCSS(
+		"background-color",
+		"rgb(25, 25, 25)",
+	);
+	await expect(page.locator(".bo-sidebar")).toHaveCSS(
+		"background-color",
+		productBackgrounds.dark,
+	);
 	await expect(page.getByLabel("Language")).toHaveCSS(
 		"color",
-		"rgb(237, 245, 246)",
+		"rgb(242, 242, 242)",
 	);
 	await page.screenshot({
 		path: "artifacts/backoffice/workspace-dark.png",
