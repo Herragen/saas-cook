@@ -218,6 +218,13 @@
 			"when": 1795908761833,
 			"tag": "0030_french_locale",
 			"breakpoints": true
+		},
+		{
+			"idx": 31,
+			"version": "7",
+			"when": 1795910043726,
+			"tag": "0031_german_locale",
+			"breakpoints": true
 		}
 	]
 }

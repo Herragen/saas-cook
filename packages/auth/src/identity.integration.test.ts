@@ -1287,7 +1287,7 @@ SELECT gen_random_uuid()::text,'Synthetic unattributed user','untrusted-'||index
 		);
 	});
 
-	it.each(["en", "es", "fr"] as const)(
+	it.each(["en", "es", "fr", "de"] as const)(
 		"encrypts every %s identity email journey, retries delivery and verifies localized real SMTP",
 		async (locale) => {
 			const recipient = `identity-${locale}-${randomUUID()}@example.test`;
@@ -1322,6 +1322,16 @@ SELECT gen_random_uuid()::text,'Synthetic unattributed user','untrusted-'||index
 					"transfer-completed": "Propriété de l’organisation transférée",
 					recovery: "Récupération de votre compte",
 				},
+				de: {
+					verification: "Bestätigen Sie Ihre E-Mail-Adresse",
+					reset: "Stellen Sie Ihren Kontozugriff wieder her",
+					"password-reset": "Setzen Sie Ihr Passwort zurück",
+					"magic-link": "Bestätigen Sie Ihre Anmeldung",
+					invite: "Sie wurden in eine Organisation eingeladen",
+					transfer: "Übernehmen Sie die Inhaberschaft der Organisation",
+					"transfer-completed": "Inhaberschaft der Organisation übertragen",
+					recovery: "Ihre Kontowiederherstellung",
+				},
 			}[locale];
 			const emailCopy = {
 				en: {
@@ -1341,6 +1351,12 @@ SELECT gen_random_uuid()::text,'Synthetic unattributed user','untrusted-'||index
 					secure: "Ouvrez le lien sécurisé",
 					transfer:
 						"La propriété est passée de previous@example.test à next@example.test",
+				},
+				de: {
+					action: "Sicher fortfahren",
+					secure: "Öffnen Sie den sicheren Link",
+					transfer:
+						"Die Inhaberschaft wurde von previous@example.test auf next@example.test übertragen",
 				},
 			}[locale];
 			for (const kind of [

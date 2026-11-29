@@ -79,53 +79,60 @@ async function precedingSchema(databaseUrl: string, count: number) {
 }
 
 describe("real PostgreSQL migration and runtime role boundary", () => {
-	it("adds French preferences while preserving the populated preceding schema", async () => {
-		const f = await fixture();
-		await precedingSchema(f.migrator, 30);
-		const database = new Pool({ connectionString: f.migrator });
-		cleanup.push(() => database.end());
-		const organization = randomUUID();
-		await database.query(
-			"INSERT INTO tenancy.organizations(id,name,slug) VALUES($1,'Locale migration',$2)",
-			[organization, `locale-${organization}`],
-		);
-		await database.query(
-			"INSERT INTO tenancy.billing_accounts(organization_id,environment,locale) VALUES($1,'test','es')",
-			[organization],
-		);
-		await database.query(
-			"INSERT INTO foundation.notification_preferences(user_id,locale,version) VALUES('locale-fixture','en',3)",
-		);
-		await runMigrations({ databaseUrl: f.migrator });
-		await runMigrations({ databaseUrl: f.migrator });
-		expect(
-			(await database.query("SELECT locale FROM tenancy.billing_accounts"))
-				.rows,
-		).toEqual([{ locale: "es" }]);
-		expect(
-			(
-				await database.query(
-					"SELECT locale,version FROM foundation.notification_preferences",
-				)
-			).rows,
-		).toEqual([{ locale: "en", version: 3 }]);
-		for (const table of [
-			"tenancy.billing_accounts",
-			"foundation.notification_preferences",
-		]) {
+	it.each([
+		{ precedingCount: 30, existing: "es", added: "fr" },
+		{ precedingCount: 31, existing: "fr", added: "de" },
+	])(
+		"adds $added preferences while preserving the populated preceding schema",
+		async ({ precedingCount, existing, added }) => {
+			const f = await fixture();
+			await precedingSchema(f.migrator, precedingCount);
+			const database = new Pool({ connectionString: f.migrator });
+			cleanup.push(() => database.end());
+			const organization = randomUUID();
+			await database.query(
+				"INSERT INTO tenancy.organizations(id,name,slug) VALUES($1,'Locale migration',$2)",
+				[organization, `locale-${organization}`],
+			);
+			await database.query(
+				"INSERT INTO tenancy.billing_accounts(organization_id,environment,locale) VALUES($1,'test',$2)",
+				[organization, existing],
+			);
+			await database.query(
+				"INSERT INTO foundation.notification_preferences(user_id,locale,version) VALUES('locale-fixture','en',3)",
+			);
+			await runMigrations({ databaseUrl: f.migrator });
+			await runMigrations({ databaseUrl: f.migrator });
+			expect(
+				(await database.query("SELECT locale FROM tenancy.billing_accounts"))
+					.rows,
+			).toEqual([{ locale: existing }]);
 			expect(
 				(
 					await database.query(
-						`UPDATE ${table} SET locale='fr' RETURNING locale`,
+						"SELECT locale,version FROM foundation.notification_preferences",
 					)
 				).rows,
-			).toEqual([{ locale: "fr" }]);
-			await expect(
-				database.query(`UPDATE ${table} SET locale='xx'`),
-			).rejects.toMatchObject({ code: "23514" });
-		}
-		await database.query("SELECT backoffice.assert_compatibility()");
-	});
+			).toEqual([{ locale: "en", version: 3 }]);
+			for (const table of [
+				"tenancy.billing_accounts",
+				"foundation.notification_preferences",
+			]) {
+				expect(
+					(
+						await database.query(
+							`UPDATE ${table} SET locale=$1 RETURNING locale`,
+							[added],
+						)
+					).rows,
+				).toEqual([{ locale: added }]);
+				await expect(
+					database.query(`UPDATE ${table} SET locale='xx'`),
+				).rejects.toMatchObject({ code: "23514" });
+			}
+			await database.query("SELECT backoffice.assert_compatibility()");
+		},
+	);
 
 	it("upgrades populated authorization metadata without switching backend or rewriting source history", async () => {
 		const f = await fixture();
@@ -701,7 +708,7 @@ describe("real PostgreSQL migration and runtime role boundary", () => {
 					"SELECT count(*)::int AS count FROM drizzle.__drizzle_migrations",
 				)
 			).rows[0],
-		).toEqual({ count: 31 });
+		).toEqual({ count: 32 });
 	});
 	it("upgrades Phase 2 to resource tables while preserving tenant and identity history", async () => {
 		const f = await fixture();

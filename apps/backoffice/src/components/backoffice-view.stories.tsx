@@ -5,9 +5,7 @@ import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { NextIntlClientProvider, useLocale } from "next-intl";
 import type { ComponentProps } from "react";
 import { useForm } from "react-hook-form";
-import en from "../i18n/messages/en/backoffice.json";
-import es from "../i18n/messages/es/backoffice.json";
-import fr from "../i18n/messages/fr/backoffice.json";
+import { catalogs } from "../i18n/catalogs";
 import "../app/style.css";
 import { BackofficeView } from "./backoffice-view";
 import {
@@ -28,7 +26,7 @@ function Preview(props: Props) {
 	return (
 		<NextIntlClientProvider
 			locale={locale}
-			messages={{ en, es, fr }[resolveLocale(locale)]}
+			messages={catalogs[resolveLocale(locale)]}
 			timeZone="UTC"
 		>
 			<BackofficeView
@@ -79,7 +77,7 @@ export const Dark: Story = {
 
 export const Directory: Story = {
 	render: () => (
-		<NextIntlClientProvider locale="en" messages={en} timeZone="UTC">
+		<NextIntlClientProvider locale="en" messages={catalogs.en} timeZone="UTC">
 			<DirectoryResults
 				result={{
 					items: [
@@ -100,7 +98,7 @@ export const Directory: Story = {
 };
 export const EmptyDirectoryContinuation: Story = {
 	render: () => (
-		<NextIntlClientProvider locale="en" messages={en} timeZone="UTC">
+		<NextIntlClientProvider locale="en" messages={catalogs.en} timeZone="UTC">
 			<DirectoryResults
 				result={{
 					items: [],

@@ -27,5 +27,12 @@ export function proxy(request: NextRequest) {
 }
 
 export const config = {
-	matcher: ["/", "/en/:path*", "/es/:path*", "/fr/:path*", "/auth/:path*"],
+	matcher: [
+		"/",
+		"/en/:path*",
+		"/es/:path*",
+		"/fr/:path*",
+		"/de/:path*",
+		"/auth/:path*",
+	],
 };

@@ -87,7 +87,7 @@ test("mobile shell, static asset and unsupported locale", async ({
 	const asset = await request.get("/foundation.svg");
 	expect(asset.ok()).toBe(true);
 	expect(asset.headers()["content-type"]).toContain("image/svg+xml");
-	const invalidLocale = await request.get("/fr");
+	const invalidLocale = await request.get("/xx");
 	expect(invalidLocale.status()).toBe(404);
 });
 

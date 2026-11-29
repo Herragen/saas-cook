@@ -66,6 +66,10 @@ describe("Application translation catalogs", () => {
 			locale: "fr",
 			messages: featureMessages("fr"),
 		});
+		const de = createTranslator({
+			locale: "de",
+			messages: featureMessages("de"),
+		});
 		expect(en("DataJobs.rowsChecked", { count: 1 })).toBe("1 row checked");
 		expect(en("DataJobs.rowsChecked", { count: 2 })).toBe("2 rows checked");
 		expect(es("DataJobs.rowsChecked", { count: 1 })).toBe("1 fila revisada");
@@ -76,6 +80,11 @@ describe("Application translation catalogs", () => {
 		);
 		expect(fr("DataJobs.rowsChecked", { count: 1 })).toBe("1 ligne vérifiée");
 		expect(fr("DataJobs.rowsChecked", { count: 2 })).toBe("2 lignes vérifiées");
+		expect(de("DataJobs.rowsChecked", { count: 1 })).toBe("1 Zeile geprüft");
+		expect(de("DataJobs.rowsChecked", { count: 2 })).toBe("2 Zeilen geprüft");
+		expect(de("DataJobs.row", { row: 4, errors: "Duplikat" })).toBe(
+			"Zeile 4: Duplikat",
+		);
 	});
 	it("accepts registered locales and resolves unsupported/missing values centrally", () => {
 		for (const locale of locales) {

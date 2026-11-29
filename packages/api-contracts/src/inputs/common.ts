@@ -10,7 +10,7 @@ export const operationKey = z.string().min(8).max(120);
 export const initialVersion = z.number().int().min(0);
 
 /** Supported application locales for routing and persisted preferences. */
-export const localeSchema = z.enum(["en", "es", "fr"]);
+export const localeSchema = z.enum(["en", "es", "fr", "de"]);
 export type Locale = z.infer<typeof localeSchema>;
 export const locales = localeSchema.options;
 export const defaultLocale: Locale = "en";
@@ -19,6 +19,7 @@ export const localeNames = {
 	en: "English",
 	es: "Español",
 	fr: "Français",
+	de: "Deutsch",
 } satisfies Record<Locale, string>;
 
 /**

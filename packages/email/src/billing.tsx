@@ -115,6 +115,29 @@ const copy = {
 				"Votre abonnement est terminé. Consultez vos accès et les options disponibles.",
 		},
 	},
+	de: {
+		billing: "Ihr Abrechnungsstatus hat sich geändert",
+		threshold: "Nutzungsschwelle für Projekte erreicht",
+		open: "Abrechnung und Nutzung prüfen",
+		body: "Prüfen Sie das aktuelle Abonnement, die Gültigkeitsdaten und die bestätigte Kapazität für Mitgliedsplätze in Ihrer Organisation.",
+		usage: "Ihre Organisation hat bereits",
+		allowance: "ihres monatlichen Kontingents für neue Projekte ausgeschöpft.",
+		over: "Ihre Organisation hat mehr belegte als bestätigte Mitgliedsplätze. Es können keine weiteren Plätze vergeben werden. Bestehende Mitgliedschaften bleiben erhalten.",
+		reset: "Der Nutzungszeitraum endet am",
+		effective: "Nächster Abrechnungstermin",
+		states: {
+			free: "Der lokale Foundation-Zugriff ist aktiv.",
+			trial: "Ihr bestätigter Testzeitraum läuft.",
+			pending:
+				"Die Zahlungsbestätigung steht aus. Kostenpflichtiger Zugriff wurde noch nicht gewährt.",
+			active: "Ihr kostenpflichtiges Abonnement ist aktiv.",
+			grace: "Eine Zahlung ist überfällig. Die festgelegte Nachfrist gilt.",
+			restricted:
+				"Ihr kostenpflichtiger Zugriff ist eingeschränkt. Prüfen Sie die Zahlung und den Abgleichstatus.",
+			canceled:
+				"Ihr Abonnement ist beendet. Prüfen Sie Ihren aktuellen Zugriff und Ihre Möglichkeiten.",
+		},
+	},
 };
 export async function renderBillingEmail(input: Payload) {
 	const p = payloadSchema.parse(input),

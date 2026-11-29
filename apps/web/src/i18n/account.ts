@@ -580,4 +580,205 @@ export const accountMessages = {
 		fresh: "Actualiser",
 		removeTeamMember: "Retirer le membre de l’équipe",
 	},
+	de: {
+		requestNewLink: "Neuen Link anfordern",
+		resetEmailNextStep:
+			"Sehen Sie im Spam-Ordner nach, falls die E-Mail fehlt. Folgen Sie dem Link, wählen Sie ein neues Passwort und kehren Sie dann zur Anmeldung hierher zurück.",
+		resetSecurityNote:
+			"Ihre Authenticator-App und Ihre Wiederherstellungscodes bleiben gültig.",
+		placeholderLogo: "Platzhalter-Logo",
+		showPassword: "Passwort anzeigen",
+		hidePassword: "Passwort ausblenden",
+		showConfirmPassword: "Passwortbestätigung anzeigen",
+		hideConfirmPassword: "Passwortbestätigung ausblenden",
+		signInTitle: "Willkommen zurück",
+		signInDescription:
+			"Melden Sie sich an, um Ihre Organisationen und Projekte zu öffnen.",
+		signInAction: "Anmelden",
+		createAccountLink: "Konto erstellen",
+		registerTitle: "Erstellen Sie Ihr Konto",
+		registerDescription:
+			"Ein paar Angaben genügen, um mit Ihrer Organisation loszulegen.",
+		resetTitle: "Setzen Sie Ihr Passwort zurück",
+		resetDescription:
+			"Wir senden Ihnen per E-Mail einen Link, über den Sie ein neues Passwort wählen können.",
+		linkTitle: "Mit einem E-Mail-Link anmelden",
+		linkDescription:
+			"Lassen Sie sich einen Anmeldelink per E-Mail schicken. Sie brauchen kein Passwort.",
+		recoverTitle: "Stellen Sie Ihr Konto wieder her",
+		recoverDescription:
+			"Fordern Sie einen Link per E-Mail an, um wieder Zugriff auf Ihr Konto zu erhalten.",
+		recoveryAction: "Wiederherstellungslink senden",
+		useEmailLink: "E-Mail-Link verwenden",
+		alternativeMethods: "oder fortfahren mit",
+		noAccount: "Neu hier?",
+		hasAccount: "Sie haben bereits ein Konto?",
+		checkEmail: "Prüfen Sie Ihr Postfach",
+		checkEmailDescription:
+			"Folgen Sie dem Link in Ihrem Postfach, um fortzufahren.",
+		registrationSent:
+			"Wenn diese Adresse verwendet werden kann, erhalten Sie eine E-Mail. Öffnen Sie sie und bestätigen Sie Ihre E-Mail-Adresse, um die Kontoerstellung abzuschließen.",
+		emailNextStep:
+			"Sehen Sie im Spam-Ordner nach, falls die E-Mail fehlt. Nach der Bestätigung können Sie zur Anmeldung hierher zurückkehren.",
+		tryAnotherEmail: "Andere E-Mail-Adresse verwenden",
+		signingIn: "Anmeldung läuft…",
+		creatingAccount: "Konto wird erstellt…",
+		sendingEmail: "Link wird gesendet…",
+		passkeyPending: "Warten auf Ihren Passkey…",
+		passkeyFailed:
+			"Die Anmeldung per Passkey wurde nicht abgeschlossen. Versuchen Sie es erneut oder verwenden Sie Ihr Passwort oder einen E-Mail-Link.",
+		authFailed:
+			"Ihre Anfrage konnte nicht abgeschlossen werden. Versuchen Sie es erneut.",
+		tooManyRequests:
+			"Zu viele Versuche. Warten Sie einen Moment und versuchen Sie es erneut.",
+		emailInvalid: "Geben Sie eine gültige E-Mail-Adresse ein.",
+		nameRequired: "Geben Sie Ihren Namen ein.",
+		passwordRequired: "Geben Sie Ihr Passwort ein.",
+		confirmAction: "Bestätigen",
+		confirmationFailed:
+			"Dieser Link ist ungültig oder abgelaufen. Fordern Sie einen neuen Anmeldelink an.",
+
+		password: "Passwort",
+		confirmPassword: "Passwort bestätigen",
+		newPassword: "Neues Passwort",
+		passwordHelp:
+			"Verwenden Sie 12 bis 128 Zeichen. Leerzeichen und Passphrasen sind erlaubt.",
+		passwordMismatch: "Die Passwörter müssen übereinstimmen.",
+		passwordSignIn: "Mit Passwort anmelden",
+		passwordSignInFailed:
+			"Die Anmeldung ist fehlgeschlagen. Prüfen Sie Ihre E-Mail-Adresse und Ihr Passwort, bestätigen Sie Ihre E-Mail-Adresse und versuchen Sie es erneut.",
+		signedIn:
+			"Die Anmeldung wurde akzeptiert. Führen Sie die unten angezeigte Prüfung durch, falls erforderlich.",
+		registrationHelp:
+			"Erstellen Sie ein Konto mit einem Passwort und bestätigen Sie Ihre E-Mail-Adresse über den Link, den wir Ihnen schicken.",
+		forgotPassword: "Passwort vergessen?",
+		resetPasswordRequest: "Link zum Zurücksetzen senden",
+		resetPasswordHelp:
+			"Geben Sie die E-Mail-Adresse Ihres passwortgeschützten Kontos ein. Beim Zurücksetzen des Passworts bleiben Ihre Authenticator-App und Ihre Wiederherstellungscodes gültig.",
+		resetPasswordSent:
+			"Wenn für diese Adresse ein berechtigtes Konto mit Passwort besteht, erhalten Sie eine E-Mail zum Zurücksetzen.",
+		resetPassword: "Passwort zurücksetzen",
+		resetPasswordConfirmation:
+			"Wählen Sie nur dann ein neues Passwort, wenn Sie das Zurücksetzen angefordert haben.",
+		resetPasswordFailed:
+			"Das Passwort konnte nicht zurückgesetzt werden. Der Link ist möglicherweise ungültig oder abgelaufen. Fordern Sie einen neuen Link an und versuchen Sie es erneut.",
+		resetPasswordComplete:
+			"Ihr Passwort wurde zurückgesetzt und bisherige Sitzungen wurden beendet. Melden Sie sich mit Ihrem neuen Passwort an und führen Sie gegebenenfalls die erforderliche Prüfung durch.",
+		backToSignIn: "Zurück zur Anmeldung",
+		currentPassword: "Aktuelles Passwort",
+		mfaPasswordHelp:
+			"Geben Sie Ihr aktuelles Passwort ein, um Ihre Authenticator-App zu verwalten. Lassen Sie das Feld leer, wenn Sie sich ausschließlich mit E-Mail-Links oder Passkeys anmelden.",
+
+		capacityDenied:
+			"Es sind keine Mitgliedsplätze frei. Erhöhen Sie die Kapazität oder deaktivieren Sie ein Mitglied.",
+		lastOwnerDenied:
+			"Der letzte Inhaber kann nicht deaktiviert werden. Übertragen Sie zuerst die Inhaberschaft.",
+		conflict:
+			"Dieser Eintrag wurde geändert. Aktualisieren Sie ihn, bevor Sie es erneut versuchen.",
+		policyAssurance:
+			"Zum Ändern der Sicherheitseinstellungen der Organisation ist eine aktuelle Mehr-Faktor-Authentifizierung (MFA) erforderlich. Authentifizieren Sie sich zuerst auf Ihrer Kontoseite.",
+		requireMfa: "MFA für alle Mitglieder verlangen",
+		acceptPasskeyMfa: "Verifizierte Passkeys als MFA anerkennen",
+		passkeyOnly: "Anmeldung per Passkey verlangen",
+		savePolicy: "Sicherheitsrichtlinie speichern",
+		seatCapacity: "Lokale Kapazität für Mitgliedsplätze",
+		saveCapacity: "Kapazität speichern",
+		recover: "Kontozugriff wiederherstellen",
+		recoveryHelp:
+			"Die Wiederherstellung beginnt mit einem E-Mail-Link. Wenn Sie eine Authenticator-App eingerichtet haben, schließen Sie die Anmeldung mit einem App-Code oder einem gespeicherten Wiederherstellungscode ab. Zum Ersetzen vorhandener Passkeys ist ein verifizierter Faktor erforderlich.",
+		mfaRequired:
+			"Schließen Sie die Anmeldung mit Ihrer Authenticator-App, einem Wiederherstellungscode oder einem Passkey ab, um auf Ihre Organisationen zuzugreifen.",
+		newRecoveryCodes: "Wiederherstellungscodes ersetzen",
+		recoveryCodesHelp:
+			"Bewahren Sie diese Wiederherstellungscodes sicher auf. Jeder Code ist nur einmal verwendbar. Ihre bisherigen Wiederherstellungscodes sind ungültig.",
+		disableMfa: "Authenticator-App deaktivieren",
+		mfaDisableHelp:
+			"Fügen Sie vor dem Deaktivieren Ihrer Authenticator-App einen Passkey hinzu, damit Ihnen ein verifizierter Faktor zur Wiederherstellung bleibt.",
+		useRecoveryCode: "Wiederherstellungscode verwenden",
+		recoveryCode: "Wiederherstellungscode",
+		currentSession: "Diese Sitzung",
+		otherSession: "Andere Sitzung",
+		revokeSession: "Sitzung abmelden",
+		unnamedPasskey: "Unbenannter Passkey",
+
+		title: "Ihr Konto",
+		welcome: "Bei Ihrem Konto anmelden",
+		email: "E-Mail-Adresse",
+		name: "Name",
+		signIn: "Anmeldelink per E-Mail senden",
+		register: "Konto erstellen",
+		passkey: "Mit Passkey anmelden",
+		sent: "Wenn diese Adresse verwendet werden kann, erhalten Sie eine E-Mail. Öffnen Sie sie und bestätigen Sie den Vorgang, um fortzufahren.",
+		signOut: "Abmelden",
+		organizations: "Organisationen",
+		create: "Organisation erstellen",
+		organizationName: "Name der Organisation",
+		slug: "URL-Name",
+		open: "Öffnen",
+		loading: "Wird geladen…",
+		failed:
+			"Diese Aktion konnte nicht abgeschlossen werden. Prüfen Sie Ihren Zugriff, authentifizieren Sie sich bei Bedarf erneut und versuchen Sie es noch einmal.",
+		unavailable:
+			"Die Kontodienste sind vorübergehend nicht verfügbar. Versuchen Sie es in Kürze erneut.",
+		saved: "Gespeichert.",
+		security: "Sicherheit",
+		reauthenticate:
+			"Sensible Aktionen erfordern eine aktuelle Authentifizierung. Melden Sie sich erneut an, um sie zu erneuern.",
+		addPasskey: "Passkey hinzufügen",
+		passkeyName: "Name des Passkeys",
+		remove: "Entfernen",
+		sessions: "Sitzungen",
+		revokeOthers: "Andere Sitzungen abmelden",
+		mfa: "Authenticator-App",
+		enableMfa: "Authenticator-App einrichten",
+		code: "Bestätigungscode",
+		verify: "Prüfen",
+		mfaSetup:
+			"Fügen Sie diese Authenticator-URI zu Ihrer App hinzu. Speichern Sie Ihre Wiederherstellungscodes sicher und geben Sie dann einen Code ein.",
+		members: "Mitglieder",
+		invitations: "Einladungen",
+		invite: "Mitglied einladen",
+		role: "Rolle",
+		status: "Status",
+		team: "Teamname",
+		createTeam: "Team erstellen",
+		teams: "Teams",
+		teamDetails: "Team {name}",
+		teamEmpty: "Dieses Team hat keine Mitglieder.",
+		removeTeam: "Team löschen",
+		removeTeamNamed: "Team {name} löschen",
+		removeTeamMemberNamed: "{email} aus {team} entfernen",
+		addTeamMember: "Mitglied zum Team hinzufügen",
+		membership: "Mitglied",
+		suspend: "Deaktivieren",
+		activate: "Reaktivieren",
+		transfer: "Inhaberschaft übertragen",
+		recipient: "Empfangendes Mitglied",
+		outgoingRole: "Zugriff des bisherigen Inhabers nach der Übertragung",
+		leaveOrganization: "Organisation verlassen",
+		nominate: "Empfänger vorschlagen",
+		accept: "Annehmen",
+		cancel: "Abbrechen",
+		seats: "Mitgliedsplätze",
+		back: "Zurück zum Konto",
+		owner: "Inhaber",
+		admin: "Administrator",
+		member: "Mitglied",
+		billing: "Abrechnungsverantwortlicher",
+		confirm: "Anmeldung bestätigen",
+		confirmation:
+			"Fahren Sie nur fort, wenn Sie diesen Anmeldelink angefordert haben.",
+		pending: "Ausstehende Übertragungen der Inhaberschaft",
+		noOrganizations: "Sie haben noch keine aktiven Organisationen.",
+		inviteReceived: "Einladung zur Organisation annehmen",
+		transferReceived: "Übertragung der Inhaberschaft annehmen",
+		token: "Einladungs-Token",
+		submit: "Weiter",
+		operationFailed:
+			"Der Zugriff wurde verweigert, ist abgelaufen oder die Änderung steht im Konflikt mit einer anderen. Aktualisieren Sie die Seite und versuchen Sie es erneut.",
+		permission:
+			"Für die Organisationseinstellungen benötigen Sie Administratorzugriff.",
+		fresh: "Aktualisieren",
+		removeTeamMember: "Mitglied aus dem Team entfernen",
+	},
 };

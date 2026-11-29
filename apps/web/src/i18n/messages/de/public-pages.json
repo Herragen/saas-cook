@@ -1,0 +1,185 @@
+{
+	"About": {
+		"help": "Hilfe",
+		"description": "Ein gemeinsamer Arbeitsbereich, in dem Sie Projekte und Kunden verwalten, Zugriffsrechte vergeben und mit Ihren Daten arbeiten können.",
+		"signIn": "Anmelden oder Konto erstellen",
+		"howItWorks": "So funktioniert es",
+		"controlsTitle": "Organisation verwalten",
+		"controlsDescription": "Die Berechtigungen werden bei jedem Vorgang geprüft. Inhaber können Mitglieder verwalten, die Abrechnung prüfen sowie Exporte und Löschanträge vorbereiten.",
+		"configurationNotice": "Welche Integrationen und optionalen Dienste verfügbar sind, hängt von der Konfiguration der Installation ab."
+	},
+	"Help": {
+		"back": "Zurück zur Anwendung",
+		"title": "Hilfezentrum",
+		"documentation": "Dokumentation",
+		"pageNavigation": "Hilfenavigation",
+		"language": "Sprache der Dokumentation",
+		"skip": "Zu den Anleitungen springen",
+		"eyebrow": "Anleitungen und Support",
+		"intro": "Hier erfahren Sie, wie Sie Ihr Konto verwalten, Organisationsdaten bearbeiten und häufige Probleme lösen. Wählen Sie ein Thema aus.",
+		"index": "Auf dieser Seite",
+		"availability": "Einige Funktionen hängen von Ihren Berechtigungen und den aktivierten Diensten ab. Wenn eine Funktion fehlt, bitten Sie den Inhaber der Organisation oder die Administration der Installation, den Zugriff und die Konfiguration zu prüfen.",
+		"shortcuts": {
+			"gettingStarted": "Konto einrichten",
+			"imports": "CSV-Datei importieren",
+			"troubleshooting": "Ein Problem lösen"
+		},
+		"openPrivacy": "Datenschutz öffnen",
+		"backToTop": "Nach oben",
+		"gettingStarted": {
+			"title": "Erste Schritte",
+			"intro": "Erstellen und verifizieren Sie ein Konto. Anschließend können Sie einer Organisation beitreten oder eine eigene erstellen. Ihr Konto ist persönlich. Der Zugriff auf gemeinsame Arbeit hängt von Ihrer Mitgliedschaft in der Organisation ab.",
+			"steps": {
+				"account": "Öffnen Sie die Kontoseite und wählen Sie „Konto erstellen“. Geben Sie Ihren Namen und Ihre E-Mail-Adresse ein, bestätigen Sie Ihr gewähltes Passwort und senden Sie das Formular ab.",
+				"verify": "Öffnen Sie die Bestätigungs-E-Mail und folgen Sie dem Link. Bestätigen Sie den Vorgang auf der geöffneten Seite. Ist der Link abgelaufen, senden Sie das Formular „Konto erstellen“ erneut mit derselben E-Mail-Adresse ab, um eine neue Bestätigungs-E-Mail anzufordern.",
+				"signIn": "Melden Sie sich mit Ihrer bestätigten E-Mail-Adresse und Ihrem Passwort an. Falls Sie einen Anmeldelink oder einen registrierten Passkey verwenden, wählen Sie diese Methode. Geben Sie bei Bedarf einen Code aus der Authenticator-App oder einen Wiederherstellungscode ein.",
+				"organization": "Öffnen Sie im Konto den Bereich „Organisationen“, um eine Organisation zu erstellen oder Ihre Mitgliedschaften einzusehen. Wenn Sie eingeladen wurden, melden Sie sich mit der angegebenen E-Mail-Adresse an und nehmen Sie die Einladung an."
+			},
+			"note": "Ein Bestätigungslink verifiziert die E-Mail-Adresse. Eine Einladung führt erst nach Ihrer Annahme zur Mitgliedschaft. Wenn Sie eine erwartete E-Mail vermissen, sehen Sie im Spam-Ordner nach.",
+			"action": "Ihr Konto öffnen"
+		},
+		"organizations": {
+			"title": "Organisationen und Projekte",
+			"intro": "Über die Organisationsauswahl legen Sie fest, in welcher Organisation Sie arbeiten. Der Zugriff wird bei jeder Aktion geprüft. Daher können zwei Mitglieder unterschiedliche Projekte sehen.",
+			"steps": {
+				"context": "Wählen Sie in der Seitenleiste die gewünschte Organisation aus, bevor Sie Daten erstellen, bearbeiten, importieren oder exportieren. Über „Konto“ gelangen Sie zurück zu Ihren persönlichen Einstellungen oder zur Verwaltung Ihrer Mitgliedschaften.",
+				"members": "Inhaber und Administratoren verwalten Einladungen, Mitglieder und Teams in den Organisationseinstellungen. Prüfen Sie E-Mail-Adresse und Rolle vor dem Einladen. Der Empfänger muss die Einladung annehmen. Teammitgliedschaften und Projektfreigaben beeinflussen den Zugriff unabhängig voneinander.",
+				"project": "Öffnen Sie „Projekte“ und wählen Sie „Projekt erstellen“. Geben Sie einen Namen und einen eindeutigen Slug in Kleinbuchstaben ein. Eine Beschreibung ist optional. Wenn Sie später etwas ändern möchten, wählen Sie beim Projekt „Bearbeiten“ und speichern Sie Ihre Änderungen.",
+				"find": "Suchen Sie über „Suche“ nach Projekt- und Kundennamen, auf die Sie Zugriff haben, oder suchen Sie direkt unter „Projekte“. Wenn „Weitere Projekte laden“ verfügbar ist, können Sie zur nächsten Seite wechseln, auch wenn die aktuelle Seite leer ist. Unter „Aktivitäten“ sehen Sie die Änderungen, für die Sie eine Leseberechtigung haben."
+			},
+			"note": "Wenn beim Speichern eine zwischenzeitliche Änderung gemeldet wird, kopieren Sie zunächst ungespeicherten Text. Aktualisieren Sie dann den Eintrag und prüfen Sie die aktuelle Version, bevor Sie es erneut versuchen. Die Mitgliedschaft allein gibt Ihnen keinen Zugriff auf alle privaten Projekte."
+		},
+		"files": {
+			"title": "Dateien hochladen und prüfen",
+			"intro": "In Projekten können private Text- und CSV-Dateien in UTF-8 gespeichert werden. Sie müssen eine Datei prüfen lassen, bevor Sie sie für einen Import verwenden oder herunterladen können.",
+			"steps": {
+				"open": "Wählen Sie Ihre Organisation, öffnen Sie „Projekte“ und wählen Sie „Bearbeiten“ für das Projekt, in dem die Datei abgelegt werden soll. Wechseln Sie zum Bereich „Dateien“.",
+				"choose": "Wählen Sie unter „Datei auswählen“ eine .txt- oder .csv-Datei mit einer Größe zwischen 1 Byte und 1 MiB. Speichern Sie Tabellen vorher als UTF-8-CSV. Arbeitsmappen, PDF-Dateien, Archive und Binärdateien werden nicht unterstützt.",
+				"verify": "Wählen Sie „Hochladen und prüfen“ und warten Sie auf den Status „Bereit“. Wenn die Datei weiterhin auf die Prüfung wartet und „Prüfung abschließen“ angeboten wird, schließen Sie damit den bestehenden Upload ab.",
+				"download": "Wählen Sie neben einer bereiten Datei „Herunterladen“. Wenn die Liste nach einem Upload veraltet wirkt, wählen Sie „Neu laden“. Für einen Import wählen Sie auf der Seite „Daten“ das Projekt und die geprüfte Datei aus."
+			},
+			"note": "Bereite Dateien laufen nach 30 Tagen ab. Unvollständige oder abgelehnte Uploads können nach 20 Minuten bereinigt werden. Behalten Sie eine eigene Kopie. Beim Hochladen benötigen Sie Bearbeitungszugriff auf das Projekt, beim Herunterladen aktuellen Lesezugriff."
+		},
+		"imports": {
+			"title": "Projekte aus einer CSV-Datei importieren",
+			"intro": "Beim Import werden Projekte aus einer geprüften CSV-Datei erstellt. Prüfen Sie die Datei vor dem Start mit einem Testlauf auf Fehler.",
+			"steps": {
+				"prepare": "Erstellen Sie eine UTF-8-CSV-Datei mit einer Kopfzeile, höchstens 1.000 Datenzeilen und 20 Spalten und einer Gesamtgröße von maximal 1 MiB. Ein Feld darf höchstens 4.000 Zeichen enthalten. Geben Sie pro Zeile einen Projektnamen und einen eindeutigen Slug in Kleinbuchstaben an.",
+				"upload": "Laden Sie die CSV-Datei im Bereich „Dateien“ eines bestehenden Projekts hoch und lassen Sie sie prüfen. Das Projekt enthält die Quelldatei. Die importierten Projekte gehören direkt zur ausgewählten Organisation.",
+				"select": "Öffnen Sie in der Seitenleiste der Organisation „Daten“. Wählen Sie unter „Projekte importieren“ das Quellprojekt und die geprüfte CSV-Datei. Es werden nur Dateien angezeigt, deren Prüfung abgeschlossen ist.",
+				"map": "Geben Sie unter „Spalte für den Namen“ und „Spalte für den Slug“ die genauen Namen aus der CSV-Kopfzeile ein. Geben Sie bei Bedarf eine Beschreibungsspalte an. Wählen Sie „Ablehnen“, um doppelte Slugs als Fehler zu behandeln, oder „Überspringen“, um diese Zeilen auszulassen.",
+				"validate": "Wählen Sie „Testlauf“ und prüfen Sie die Fehler pro Zeile. Korrigieren Sie ungültige Namen, Slugs oder Spaltenzuordnungen, laden Sie die korrigierte CSV-Datei hoch und lassen Sie sie prüfen. Wählen Sie sie anschließend für einen neuen Testlauf aus.",
+				"start": "Wählen Sie „Import starten“, wenn Sie bereit sind. Unter „Ihre Aufträge“ sehen Sie den Fortschritt. Sie können ausstehende, laufende oder fehlgeschlagene Aufträge abbrechen. Beheben Sie bei einem fehlgeschlagenen Auftrag die Ursache, melden Sie sich bei Bedarf erneut an und wählen Sie „Mit aktuellem Zugriff erneut versuchen“."
+			},
+			"exampleTitle": "CSV-Beispiel",
+			"example": "name,slug,description\nWebsite überarbeiten,website-ueberarbeiten,Neue Website planen\nKundenbefragung,kundenbefragung,Interviewnotizen sammeln",
+			"exampleHint": "Verwenden Sie in diesem Beispiel name für die Namensspalte, slug für die Slug-Spalte und description für die Beschreibungsspalte. Die Spaltennamen müssen mit Ihrer eigenen Datei übereinstimmen.",
+			"note": "Ein Testlauf erstellt keine Projekte und reserviert keine Kapazität. Zugriff, Gültigkeit der Sitzung und Projektgrenzen werden beim Ausführen erneut geprüft. Ein Abbruch stoppt die weitere Verarbeitung. Bereits importierte Zeilen bleiben erhalten."
+		},
+		"exports": {
+			"title": "Organisationsdaten exportieren",
+			"intro": "Exporte halten den Stand der Daten fest, auf die Sie gerade Zugriff haben. Sie können sie herunterladen. Der Umfang ist begrenzt und ersetzt keine vollständige Sicherung.",
+			"steps": {
+				"choose": "Wählen Sie die Organisation und öffnen Sie „Daten“. Wählen Sie „Projekte als CSV“ für Projektdaten, „Organisation als JSON“ für unterstützte Organisationsdaten oder „Audit-Protokoll als JSON“ für das zugriffsbeschränkte Audit-Protokoll.",
+				"wait": "Suchen Sie den Export unter „Ihre Aufträge“ und warten Sie auf den Abschluss. Der Fortschritt wird automatisch angezeigt. Mit „Aktualisieren“ laden Sie die Liste erneut. Bei einem fehlgeschlagenen Auftrag sehen Sie Fehler und können gegebenenfalls „Mit aktuellem Zugriff erneut versuchen“ wählen.",
+				"download": "Wählen Sie nach Abschluss „Herunterladen“. Speichern Sie die Datei an einem Ort, der für ihren Inhalt geeignet ist. Laden Sie Projektdateien separat herunter, solange Sie Zugriff haben.",
+				"refresh": "Laden Sie den Export innerhalb von 24 Stunden herunter. Erstellen Sie einen neuen Export, wenn er abgelaufen ist oder sich die Daten oder Berechtigungen geändert haben. Eine erneute Anmeldung stellt abgelaufene Exporte nicht wieder her."
+			},
+			"note": "„Organisation als JSON“ enthält unterstützte Datensätze und Dateimetadaten. Dateiinhalte, Zugangsdaten, Anbieter-Geheimnisse und Finanzbelege sind ausgenommen. Jede Sammlung ist auf 1.000 Zeilen und der gesamte Export auf 1 MiB begrenzt. Für Audit-Exporte muss ein Inhaber zusätzlich ausdrücklich Zugriff gewähren."
+		},
+		"privacy": {
+			"title": "Datenschutz und Benachrichtigungen",
+			"intro": "Unter „Datenschutz und Einstellungen“ finden Sie den Export Ihrer Kontodaten, optionale Benachrichtigungen und Ihre Einstellungen zur Produktanalyse.",
+			"steps": {
+				"open": "Öffnen Sie „Konto“ und wählen Sie „Datenschutz“. Persönliche Einstellungen gelten für Ihr Konto. Die Einstellungen zur Produktanalyse der Organisation verwalten Sie unter „Integrationen und Daten“.",
+				"notifications": "Wählen Sie unter „Optionale Benachrichtigungen“, ob Sie nach Abschluss eines Datenauftrags eine E-Mail und eine Meldung in der App erhalten möchten. Änderungen werden automatisch gespeichert. Lesen Sie die Statusmeldung, bevor Sie die Seite verlassen.",
+				"analytics": "Wählen Sie unter „Produktanalyse“, ob Sie optionale Produktanalyse zulassen möchten. Ihre Einstellung wird auch gespeichert, wenn die Datenerfassung in dieser Installation deaktiviert ist. Die Auswahl allein aktiviert die Erfassung nicht.",
+				"personalExport": "Wählen Sie unter „Ihre Daten“ die Option „Meine Kontodaten exportieren“, um Ihr Profil, Ihre Einstellungen und Ihre Mitgliedschaften herunterzuladen. Organisationsdaten exportieren Sie über die Seite „Daten“ der Organisation."
+			},
+			"note": "Verpflichtende Sicherheits- und Abrechnungsmitteilungen werden unabhängig von diesen Einstellungen verschickt. Nach einer Abmeldung, unzustellbaren E-Mail oder Beschwerde können optionale E-Mails gesperrt bleiben. Meldungen zu Aufträgen erscheinen unter „Hilfe und Benachrichtigungen“ und werden sieben Tage aufbewahrt."
+		},
+		"deletion": {
+			"title": "Löschung eines Kontos oder einer Organisation vorbereiten",
+			"intro": "Die Löschung wird zunächst vorbereitet und dann separat bestätigt. Prüfen Sie den Umfang und die Anforderungen an die Inhaberschaft, bevor Sie fortfahren.",
+			"steps": {
+				"export": "Laden Sie zuerst die benötigten Daten und Dateien herunter. Für Ihr Konto öffnen Sie „Konto“ und wählen „Datenschutz“. Für eine Organisation öffnen Sie „Integrationen und Daten“ und wählen „Organisationsdaten exportieren und Organisation löschen“.",
+				"ownership": "Wählen Sie zur Kontolöschung „Inhaberschaft prüfen“. Klären Sie jeden Eintrag mit dem Status „Nachfolge oder Löschung erforderlich“. Übertragen Sie die Inhaberschaft vollständig an einen aktiven, verifizierten Nachfolger, stellen Sie sicher, dass ein anderer Inhaber verbleibt, oder schließen Sie zuerst die separate Löschung der Organisation ab. Ein Vorschlag zur Übertragung reicht nicht aus.",
+				"identity": "Wählen Sie „Bestätigen Sie Ihre Identität, um fortzufahren“, um sich erneut zu authentifizieren. Für sensible Löschschritte ist eine aktuelle Bestätigung Ihrer Identität erforderlich. Kehren Sie anschließend zum Datenschutz zurück.",
+				"prepare": "Wählen Sie „Löschantrag vorbereiten“. Die Löschung beginnt erst nach Ihrer Bestätigung. Prüfen Sie den Antrag oder wählen Sie „Antrag abbrechen“, solange er auf Bestätigung wartet.",
+				"receipt": "Speichern Sie den Link „Löschstatus“ vor der Bestätigung. Damit können Sie den Fortschritt dieses Antrags auch nach dem Entzug des Kontozugriffs einsehen. Öffnen Sie dazu den gespeicherten Link und wählen Sie „Status prüfen“.",
+				"confirm": "Lesen und aktivieren Sie das Kontrollkästchen zur ausdrücklichen Einwilligung. Wählen Sie „Löschung bestätigen“, sobald Sie bereit sind. Mit der Bestätigung wird Ihnen der Zugriff entzogen und die unwiderrufliche Löschung beginnt. Gemeinsame Organisationen und ihre Abonnements bleiben bestehen, wenn nur Ihr persönliches Konto gelöscht wird."
+			},
+			"note": "Bestätigte Anträge lassen sich nicht abbrechen. Zugriffsbeschränkte Sicherheits- und Finanzunterlagen können aufbewahrt werden. Die Bereinigung beim Anbieter oder die Kündigung des Abonnements kann noch ausstehen. Die Statusseite bestätigt die Löschung von Sicherungskopien nicht. Wenden Sie sich an die Administration der Installation, wenn der Vorgang blockiert bleibt."
+		},
+		"keys": {
+			"title": "API-Schlüssel und Dienstkonten",
+			"intro": "API-Schlüssel erlauben einem Dienstkonto, festgelegte Projektvorgänge im Rahmen seiner zugewiesenen und aktuell gültigen Organisationsberechtigungen auszuführen.",
+			"steps": {
+				"open": "Wählen Sie die Organisation und öffnen Sie „API-Schlüssel“. Melden Sie sich als Inhaber oder Administrator mit Verwaltungsberechtigung an. Bestätigen Sie Ihre Identität, wenn Sie dazu aufgefordert werden.",
+				"account": "Geben Sie unter „Name des Dienstkontos“ einen Namen ein und wählen Sie „Dienstkonto erstellen“. Prüfen Sie den Projektzugriff des Kontos. Erlauben Sie organisationsweiten Lesezugriff oder das Erstellen von Projekten nur, wenn die Integration dies erfordert.",
+				"issue": "Wählen Sie unter „Schlüsselberechtigungen“ die benötigten Rechte und legen Sie das Ablaufdatum fest. Wählen Sie „Schlüssel ausstellen“. Kopieren Sie den geheimen Schlüssel sofort in den sicheren serverseitigen Speicher der Integration. Er wird nur einmal angezeigt.",
+				"rotate": "Mit „Schlüssel ersetzen“ tauschen Sie Zugangsdaten aus. Mit „Schlüssel widerrufen“ sperren Sie einen einzelnen Schlüssel. Mit „Konto deaktivieren“ widerrufen Sie alle Schlüssel des Dienstkontos. Aktualisieren Sie nach dem Austausch alle betroffenen Integrationen."
+			},
+			"note": "Beim Ersetzen wird der alte Schlüssel sofort ungültig. Falls die Antwort mit dem geheimen Schlüssel verloren geht, aktualisieren Sie die Liste und widerrufen oder ersetzen Sie den Schlüssel. Er lässt sich nicht erneut abrufen. Halten Sie Schlüssel aus Browsercode, Screenshots und Support-Nachrichten heraus. Für Datenschutz- oder Organisationseinstellungen ist eine persönliche Anmeldung erforderlich."
+		},
+		"integrations": {
+			"title": "Integrationen, Webhooks und Audit-Protokoll",
+			"intro": "Verbindungen der Organisation und den Zugriff auf das Audit-Protokoll verwalten Sie unter „Integrationen und Daten“. Dazu benötigen Sie aktuelle Verwaltungsberechtigungen.",
+			"steps": {
+				"prepare": "Bestätigen Sie vor sensiblen Änderungen Ihre Identität. Bitten Sie die Administration Ihrer Installation, die genaue öffentliche HTTPS-Domain des Ziels freizugeben, bevor Sie eine Verbindung oder einen Webhook erstellen.",
+				"webhook": "Geben Sie unter „Ausgehende Webhooks“ einen Namen, eine URL und ein unterstütztes Ereignis ein und wählen Sie „Webhook erstellen“. Speichern Sie den einmalig angezeigten geheimen Schlüssel. Konfigurieren Sie den Empfänger so, dass er signierte Zustellungen prüft und die Prüfanforderung unverändert zurückgibt. Wählen Sie anschließend „Prüfen“. Unter „Zustellversuche“ sehen Sie die einzelnen Versuche.",
+				"integration": "Geben Sie unter „Integrationen“ die freigegebene URL, das Anbieter-Token und die durch Kommas getrennten Berechtigungen ein und wählen Sie „Verbinden“. Der Endpunkt muss connection.health unterstützen. Verwenden Sie „Verbindungsstatus prüfen“, „Token ersetzen“ oder „Verbindung trennen“, um die Verbindung zu verwalten.",
+				"audit": "Ein Inhaber muss unter „Zugriffsbeschränktes Audit-Protokoll“ einem berechtigten Inhaber oder Administrator die zusätzliche Audit-Berechtigung erteilen. Mit „Audit-Protokoll abfragen“ und „Ältere Ereignisse“ können Sie anschließend die Einträge prüfen. Für Audit-Exporte benötigen Sie dieselbe zusätzliche Berechtigung."
+			},
+			"note": "Geheime Webhook-Schlüssel und Anbieter-Token sind Zugangsdaten. Bewahren Sie sie sicher auf und geben Sie sie nie in einer Support-Anfrage weiter. Beim Trennen wird die lokale Verbindung aufgehoben. Ein externes Anbieterkonto bleibt bestehen. Fragen zur Prüfung signierter Webhooks richten Sie an die Entwickler der Empfängerseite."
+		},
+		"billing": {
+			"title": "Abrechnung und Nutzung",
+			"intro": "Welche Abrechnungsfunktionen angezeigt werden, hängt von der Konfiguration der Installation und Ihren Abrechnungsberechtigungen ab.",
+			"steps": {
+				"review": "Wählen Sie die Organisation und öffnen Sie „Abrechnung“, um den aktuellen Tarif, den Abonnementstatus und die verfügbaren Tarife zu prüfen. Einige Installationen verwenden lokale Grenzen ohne angebundenen Zahlungsanbieter.",
+				"change": "Prüfen Sie bei einer verfügbaren kostenpflichtigen Änderung den Tarif und die Anzahl der Plätze, bevor Sie die Bezahlseite oder das Abrechnungsportal des Anbieters öffnen. Kehren Sie zur Anwendung zurück und warten Sie auf die Bestätigung des Abonnementstatus.",
+				"usage": "Öffnen Sie „Nutzung“, um den aktuellen Zeitraum, den Verbrauch und die Grenzen zu prüfen. Wenn ein Projekt oder Import an einer Kapazitätsgrenze scheitert, bitten Sie einen Organisationsadministrator, die Grenze zu prüfen, bevor Sie es erneut versuchen.",
+				"invoices": "Verfügbare Rechnungen finden Sie unter „Abrechnung“. Wenn ein Abrechnungsportal angeboten wird, können Sie dort die vom Anbieter unterstützten Vorgänge ausführen. Wenn eine Zahlung oder ein Abonnementstatus aussteht, wenden Sie sich an die für die Abrechnung Ihrer Organisation zuständige Person."
+			},
+			"note": "Kostenpflichtiger Zugriff wird erst nach Bestätigung des Anbieters gewährt. Änderungen am Abonnement werden ebenfalls erst dann wirksam. Bei der Löschung einer Organisation kann die Kündigung bis zum Ende der Vertragslaufzeit ausstehen. Die Vorbereitung eines Löschantrags löst keine sofortige Kündigung aus."
+		},
+		"troubleshooting": {
+			"title": "Fehlerbehebung",
+			"intro": "Wählen Sie das passende Problem. Wenn es weiterhin besteht, erfassen Sie die unten genannten Angaben, bevor Sie Hilfe anfordern.",
+			"signIn": {
+				"question": "Ich kann mich nicht anmelden oder mein E-Mail-Link ist abgelaufen.",
+				"answer": "Prüfen Sie, ob Sie die E-Mail-Adresse verwenden, mit der Sie sich registriert haben oder eingeladen wurden. Ist der Bestätigungslink abgelaufen, wählen Sie erneut „Konto erstellen“ und verwenden Sie dieselbe Adresse. Fordern Sie über die passende Option auf der Kontoseite einen neuen Anmelde- oder Passwort-Reset-Link an. Nutzen Sie die neueste E-Mail und prüfen Sie den Spam-Ordner. Geben Sie bei Bedarf einen Code aus der Authenticator-App oder einen Wiederherstellungscode ein. Wenn Ihnen ein erforderlicher Faktor fehlt, nutzen Sie die Kontowiederherstellung oder wenden Sie sich an die Administration der Installation."
+			},
+			"access": {
+				"question": "Der Zugriff auf eine Seite oder Aktion wird verweigert.",
+				"answer": "Prüfen Sie zuerst die ausgewählte Organisation. Bitten Sie einen Inhaber oder Administrator, Ihre aktive Mitgliedschaft, Projekt- oder Teamfreigaben und die verfügbare Kapazität zu prüfen. Für sensible Aktionen müssen Sie sich gegebenenfalls erneut anmelden oder Ihre Identität bestätigen. Die Audit-Berechtigung muss separat erteilt werden. Aktualisieren Sie die Seite nach einer Zugriffsänderung. Auch bei zuvor sichtbaren Einträgen kann der Zugriff inzwischen entzogen worden sein."
+			},
+			"file": {
+				"question": "Mein Upload wird abgelehnt oder die Datei wird nicht bereitgestellt.",
+				"answer": "Prüfen Sie Dateiendung, UTF-8-Kodierung und die Größenbeschränkung von 1 MiB. Speichern Sie eine Tabelle als CSV, bevor Sie sie hochladen. Schließen Sie die Prüfung ab, falls diese Option angeboten wird, und laden Sie die Liste neu. Wenn niemand Dateien hochladen kann, bitten Sie die Administration der Installation, den Dateispeicher und den Dienststatus zu prüfen."
+			},
+			"job": {
+				"question": "Ein Import ist fehlgeschlagen oder kommt nicht voran.",
+				"answer": "Lesen Sie die Fehler pro Zeile und prüfen Sie die CSV-Quelldatei, die Spaltenzuordnung, die Regeln für Duplikate und die Organisationsgrenzen. Ein Testlauf hilft, ungültige Zeilen vor dem erneuten Import zu finden. Wenn sich ein fehlgeschlagener Auftrag fortsetzen lässt, stellen Sie Ihren Zugriff wieder her oder melden Sie sich erneut an und wählen Sie „Mit aktuellem Zugriff erneut versuchen“. Bereits gespeicherte Zeilen bleiben nach einem Abbruch erhalten. Wenn der Auftrag dauerhaft aussteht, bitten Sie die Administration der Installation, den Hintergrunddienst zu prüfen."
+			},
+			"export": {
+				"question": "Mein Export steht nicht zum Download bereit.",
+				"answer": "Exporte laufen nach 24 Stunden ab. Beim Download werden Ihre aktuelle Sitzung, Berechtigungen und Quelldaten geprüft. Melden Sie sich bei Bedarf erneut an und erstellen Sie nach Daten- oder Zugriffsänderungen einen neuen Export. Laden Sie Dateien separat herunter. Das Organisations-JSON enthält nur deren Metadaten. Ist ein Export zu groß, wird er mit einer Fehlermeldung beendet. Es werden keine Datensätze stillschweigend ausgelassen."
+			},
+			"preference": {
+				"question": "Eine Einstellung lässt sich nicht laden oder optionale E-Mails sind deaktiviert.",
+				"answer": "Wählen Sie im betroffenen Einstellungsbereich „Erneut versuchen“. Schlägt das Speichern fehl, bestätigen Sie Ihre Sitzung und laden Sie die Seite neu, um die gespeicherte Einstellung zu prüfen. Optionale E-Mails können nach einer Abmeldung, unzustellbaren E-Mail oder Beschwerde gesperrt bleiben. Für verpflichtende Sicherheits- und Abrechnungsmitteilungen gelten eigene Regeln. Die Erfassung von Analysedaten hängt auch von der Installationskonfiguration ab."
+			}
+		},
+		"contact": {
+			"title": "Benötigen Sie weitere Hilfe?",
+			"intro": "Wenden Sie sich bei Fragen zu Mitgliedschaft und Projektzugriff an den Inhaber Ihrer Organisation. Bei Problemen mit der Kontowiederherstellung, nicht verfügbaren Diensten oder blockierten Löschungen wenden Sie sich an die Administration der Installation. Geben Sie Folgendes an:",
+			"context": "Den Namen der Organisation, die betroffene Seite und den ungefähren Zeitpunkt des Problems mit Ihrer Zeitzone.",
+			"steps": "Was Sie versucht und erwartet haben sowie den genauen Fehlertext. Machen Sie private Informationen in Screenshots unkenntlich.",
+			"identifier": "Die Kennung der fehlgeschlagenen Anfrage, sofern sie angezeigt wurde. Geben Sie nur diese Kennung weiter und lassen Sie die Inhalte der Anfrage und Antwort weg.",
+			"security": "Geben Sie niemals Passwörter, Einmal-Links, API-Schlüssel, Anbieter-Token, Geheimnisse der Authenticator-App, Wiederherstellungscodes oder einen Link zum Löschstatus weiter. Die Wiederherstellung des Inhaberzugriffs erfordert die unabhängige Bestätigung durch einen Administrator. Eine Support-Nachricht allein gewährt keinen Zugriff."
+		},
+		"backToIndex": "Zurück zur Themenübersicht"
+	}
+}

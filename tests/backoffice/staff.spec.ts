@@ -87,7 +87,13 @@ test("invited staff passkey, audited scoped lookup, separate cookie and localize
 	await expect(
 		page.getByRole("button", { name: "Se déconnecter", exact: true }),
 	).toBeVisible();
-	await page.getByLabel("Langue").selectOption("en");
+	await page.getByLabel("Langue").selectOption("de");
+	await expect(page).toHaveURL(/\/de\/staff-access$/);
+	await expect(page.locator("html")).toHaveAttribute("lang", "de");
+	await expect(
+		page.getByRole("button", { name: "Abmelden", exact: true }),
+	).toBeVisible();
+	await page.getByLabel("Sprache").selectOption("en");
 	await page.getByRole("link", { name: "Organizations", exact: true }).click();
 	await expect(
 		page.getByRole("link", { name: "Organizations", exact: true }),

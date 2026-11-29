@@ -1,0 +1,6 @@
+{
+	"completed": "Vorgang abgeschlossen.",
+	"failed": "Der Vorgang konnte nicht abgeschlossen werden. Prüfen Sie Ihren Zugriff, bestätigen Sie Ihre Identität und versuchen Sie es erneut.",
+	"working": "Wird verarbeitet…",
+	"refresh": "Aktualisieren"
+}

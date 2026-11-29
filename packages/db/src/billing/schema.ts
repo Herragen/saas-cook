@@ -115,7 +115,7 @@ export const billingAccounts = tenancy
 				"billing_access",
 				sql`access_state IN ('free','trial','pending','active','grace','restricted','canceled')`,
 			),
-			check("billing_locale", sql`locale IN ('en','es','fr')`),
+			check("billing_locale", sql`locale IN ('en','es','fr','de')`),
 			...policies(),
 		],
 	)

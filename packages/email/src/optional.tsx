@@ -31,6 +31,12 @@ const copy = {
 		action: "Voir les traitements",
 		unsubscribe: "Se désabonner des e-mails facultatifs",
 	},
+	de: {
+		subject: "Ihr Datenauftrag wurde abgeschlossen",
+		body: "Öffnen Sie die Anwendung, um das Ergebnis mit Ihren aktuellen Zugriffsrechten einzusehen.",
+		action: "Aufträge anzeigen",
+		unsubscribe: "Optionale E-Mails abbestellen",
+	},
 };
 
 /**

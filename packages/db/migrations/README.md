@@ -173,3 +173,8 @@ constraints and advances the exact Backoffice compatibility gate to 31 entries.
 Existing preference values and defaults are preserved. Apply the migration
 before deploying binaries that write French preferences. No data backfill,
 credential change or authorization model update is required.
+
+`0031_german_locale` adds `de` to the billing account and notification
+preference constraints and advances the Backoffice compatibility gate to 32
+entries. Apply this migration before deploying binaries that write German
+preferences.

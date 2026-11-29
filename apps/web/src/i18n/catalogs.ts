@@ -1,6 +1,16 @@
 import { messages } from "@saas-cook/ui/messages";
 import { accountMessages } from "./account";
 import type { Locale } from "./locales";
+import deApiKeys from "./messages/de/api-keys.json";
+import deDataJobs from "./messages/de/data-jobs.json";
+import deDiscovery from "./messages/de/discovery.json";
+import deFeatureUi from "./messages/de/feature-ui.json";
+import deNavigation from "./messages/de/navigation.json";
+import deNotifications from "./messages/de/notifications.json";
+import deOrganizationSettings from "./messages/de/organization-settings.json";
+import dePrivacy from "./messages/de/privacy.json";
+import deProjectFiles from "./messages/de/project-files.json";
+import dePublicPages from "./messages/de/public-pages.json";
 import enApiKeys from "./messages/en/api-keys.json";
 import enDataJobs from "./messages/en/data-jobs.json";
 import enDiscovery from "./messages/en/discovery.json";
@@ -68,6 +78,18 @@ const catalogs = {
 		ApiKeys: frApiKeys,
 		ProjectFiles: frProjectFiles,
 		Navigation: frNavigation,
+	},
+	de: {
+		DataJobs: deDataJobs,
+		Privacy: dePrivacy,
+		OrganizationSettings: deOrganizationSettings,
+		Notifications: deNotifications,
+		PublicPages: dePublicPages,
+		FeatureUi: deFeatureUi,
+		Discovery: deDiscovery,
+		ApiKeys: deApiKeys,
+		ProjectFiles: deProjectFiles,
+		Navigation: deNavigation,
 	},
 };
 /**

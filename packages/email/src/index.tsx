@@ -22,6 +22,10 @@ const messages = {
 		title: "Votre application est prête",
 		body: "Cet e-mail est un aperçu de l’environnement de test. Les parcours d’identité arrivent en phase 2.",
 	},
+	de: {
+		title: "Ihre Anwendung ist bereit",
+		body: "Dies ist eine Beispiel-E-Mail aus der Testumgebung. Die Funktionen zur Identitätsverwaltung folgen in Phase 2.",
+	},
 };
 export type EmailLocale = keyof typeof messages;
 export function RuntimeEmail({ locale }: { locale: EmailLocale }) {

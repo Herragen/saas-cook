@@ -207,48 +207,65 @@ it("uses current sensitive assurance, encrypted connection credentials and separ
 		}),
 	).rejects.toThrow();
 });
-it("delivers optional French mail through Mailpit, scopes notifications and honors suppression", async () => {
-	await notifications.setPreferences(owner, {
-		email: true,
-		inApp: true,
-		locale: "fr",
-		version: 0,
-	});
-	const complete = () =>
-		withTenantTransaction(f.web, org, [owner.userId], false, (c) =>
-			appendTenantAudit(
-				c,
-				org,
-				owner.userId,
-				"bulk.completed",
-				randomUUID(),
-				{ kind: "projects.export" },
-				undefined,
-			),
+it.each([
+	{ locale: "fr", subject: "Votre traitement de données est terminé" },
+	{ locale: "de", subject: "Ihr Datenauftrag wurde abgeschlossen" },
+] as const)(
+	"delivers optional $locale mail through Mailpit, scopes notifications and honors suppression",
+	async ({ locale, subject }) => {
+		const recipient = await f.user();
+		recipient.assertCurrent = owner.assertCurrent;
+		const recipientOrg = (await f.organization(recipient)).id;
+		const messageCount = messages.length;
+		await notifications.setPreferences(recipient, {
+			email: true,
+			inApp: true,
+			locale,
+			version: 0,
+		});
+		const complete = () =>
+			withTenantTransaction(
+				f.web,
+				recipientOrg,
+				[recipient.userId],
+				false,
+				(c) =>
+					appendTenantAudit(
+						c,
+						recipientOrg,
+						recipient.userId,
+						"bulk.completed",
+						randomUUID(),
+						{ kind: "projects.export" },
+						undefined,
+					),
+			);
+		await complete();
+		expect(await notifications.list(other, otherOrg)).toEqual([]);
+		await notifications.deliver(recipientOrg);
+		expect(messages).toHaveLength(messageCount + 1);
+		expect(messages[messageCount]).toMatchObject({
+			locale,
+			subject,
+		});
+		await notifications.deliver(recipientOrg);
+		expect(messages).toHaveLength(messageCount + 1);
+		const list = await notifications.list(recipient, recipientOrg);
+		await notifications.markRead(recipient, recipientOrg, list[0].id);
+		expect((await notifications.list(recipient, recipientOrg))[0].read).toBe(
+			true,
 		);
-	await complete();
-	expect(await notifications.list(other, otherOrg)).toEqual([]);
-	await notifications.deliver(org);
-	expect(messages).toHaveLength(1);
-	expect(messages[0]).toMatchObject({
-		locale: "fr",
-		subject: "Votre traitement de données est terminé",
-	});
-	await notifications.deliver(org);
-	expect(messages).toHaveLength(1);
-	const list = await notifications.list(owner, org);
-	await notifications.markRead(owner, org, list[0].id);
-	expect((await notifications.list(owner, org))[0].read).toBe(true);
-	await expect(
-		notifications.unsubscribe(`${messages[0].unsubscribe}x`),
-	).rejects.toThrow();
-	await notifications.unsubscribe(messages[0].unsubscribe);
-	await complete();
-	await notifications.deliver(org);
-	expect(messages).toHaveLength(1);
-	expect((await notifications.preferences(owner)).suppressed).toBe(true);
-	await notifications.feedback(messages[0].id);
-	await expect(
-		f.web.query("SELECT * FROM foundation.notification_preferences"),
-	).rejects.toThrow();
-});
+		await expect(
+			notifications.unsubscribe(`${messages[messageCount].unsubscribe}x`),
+		).rejects.toThrow();
+		await notifications.unsubscribe(messages[messageCount].unsubscribe);
+		await complete();
+		await notifications.deliver(recipientOrg);
+		expect(messages).toHaveLength(messageCount + 1);
+		expect((await notifications.preferences(recipient)).suppressed).toBe(true);
+		await notifications.feedback(messages[messageCount].id);
+		await expect(
+			f.web.query("SELECT * FROM foundation.notification_preferences"),
+		).rejects.toThrow();
+	},
+);

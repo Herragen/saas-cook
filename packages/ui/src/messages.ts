@@ -301,4 +301,109 @@ export const messages = {
 			success: "Votre brouillon est valide. Aucune donnée n’a été enregistrée.",
 		},
 	},
+	de: {
+		Projects: {
+			eyebrow: "Projekte der Organisation",
+			project: "Projekt",
+			updated: "Aktualisiert",
+			noDescription: "Noch keine Beschreibung.",
+			readDescription: "Vollständige Beschreibung lesen",
+			noResults: "Keine passenden Projekte",
+			emptyTitle: "Platz für Ihr nächstes Projekt",
+			emptyHint:
+				"Hier sehen Sie die Projekte, auf die Sie Zugriff haben. Erstellen Sie ein Projekt, um Ihre Arbeit zu organisieren.",
+			clearSearch: "Suche zurücksetzen",
+			continuationHint:
+				"Es sind möglicherweise weitere Projekte verfügbar. Wechseln Sie zur nächsten Seite.",
+			paginationHint:
+				"Die verfügbaren Projekte werden beim Laden nach und nach angezeigt.",
+			createHint: "Geben Sie Ihrem Projekt einen Namen und eine Beschreibung.",
+			editHint: "Halten Sie die Details und den Status Ihres Projekts aktuell.",
+			projectActions: "Aktionen für {name}",
+			projectDisabled:
+				"Diese Projektaktion ist derzeit deaktiviert. Sie können vorhandene Projekte weiterhin lesen oder löschen.",
+			accountSecurity: "Kontosicherheit öffnen",
+			deleteTitle: "{name} löschen?",
+			deleteHint:
+				"Das Projekt wird in die Liste gelöschter Projekte verschoben und gibt seine Kapazität frei. Sie können es später wiederherstellen, wenn Kapazität verfügbar ist.",
+			confirmDelete: "Projekt löschen",
+			title: "Projekte",
+			subtitle:
+				"Erstellen und organisieren Sie Projekte und teilen Sie Ihre Arbeit in dieser Organisation.",
+			back: "Organisationseinstellungen",
+			name: "Name",
+			slug: "Slug",
+			slugHint:
+				"Verwenden Sie 2–63 Kleinbuchstaben, Ziffern oder Bindestriche.",
+			description: "Beschreibung",
+			status: "Status",
+			active: "Aktiv",
+			completed: "Abgeschlossen",
+			archived: "Archiviert",
+			nameInvalid: "Verwenden Sie 2–80 Zeichen.",
+			slugInvalid:
+				"Geben Sie einen gültigen Slug in Kleinbuchstaben mit 2–63 Zeichen ein.",
+			descriptionInvalid: "Verwenden Sie höchstens 4.000 Zeichen.",
+			create: "Projekt erstellen",
+			save: "Änderungen speichern",
+			saving: "Wird gespeichert…",
+			cancel: "Abbrechen",
+			loading: "Projekte werden geladen…",
+			search: "Projekte suchen",
+			searchSubmit: "Suchen",
+			showDeleted: "Gelöschte Projekte einbeziehen",
+			empty:
+				"Unter den Projekten, auf die Sie Zugriff haben, gibt es keine Treffer.",
+			next: "Weitere Projekte laden",
+			edit: "Bearbeiten",
+			delete: "Löschen",
+			restore: "Wiederherstellen",
+			deleted: "Gelöscht",
+			saved: "Änderungen gespeichert.",
+			permission: "Sie haben keine Berechtigung für diesen Vorgang.",
+			reauthenticate: "Melden Sie sich erneut an, um fortzufahren.",
+			conflict:
+				"Dieser Eintrag wurde geändert. Aktualisieren Sie ihn und versuchen Sie es mit der neuesten Version erneut.",
+			capacity:
+				"Die Organisation hat ihre Projektgrenze erreicht. Löschen Sie ein Projekt oder bitten Sie einen Administrator, die Kapazität zu erhöhen.",
+			failed:
+				"Der Vorgang konnte nicht abgeschlossen werden. Versuchen Sie es erneut.",
+			refresh: "Aktualisieren",
+			newProject: "Neues Projekt",
+			editProject: "Projekt bearbeiten",
+			version: "Version",
+			openProjects: "Projekte öffnen",
+			language: "Sprache",
+		},
+		Shell: {
+			navigation: "Navigation",
+			title: "Hier geht es los.",
+			subtitle: "Die Grundlage Ihrer Anwendung ist bereit.",
+			overview: "Übersicht",
+			organization: "Demo-Organisation",
+			language: "Sprache",
+			foundation: "Foundation-Vorschau",
+			notice:
+				"Dies ist eine Vorschau mit Beispieldaten. Anmeldung, Mitgliedschaften und Zugriffskontrollen folgen in Phase 2.",
+			patternTitle: "Beispielformular ausprobieren",
+			patternDescription:
+				"Ein gemeinsames, barrierefreies Formular mit lokalisierten Prüfmeldungen. Beim Wechsel der Demo-Organisation wird Ihr Entwurf zurückgesetzt.",
+			ready: "Bereit für den nächsten Schritt",
+			readyDescription:
+				"Die gemeinsame Oberfläche, die typisierte API und die Hintergrundverarbeitung bieten jeder neuen Funktion dieselbe Grundlage.",
+			activeOrganization: "Aktuelle Demo-Organisation",
+			localOnly:
+				"Formulareingaben bleiben in dieser Browseransicht und werden nicht gespeichert.",
+			skip: "Zum Inhalt springen",
+		},
+		Form: {
+			name: "Projektname",
+			hint: "Verwenden Sie 2–80 Zeichen. Dies ist ein Beispielformular.",
+			placeholder: "Zum Beispiel: Website überarbeiten",
+			required: "Geben Sie mindestens 2 Zeichen ein.",
+			tooLong: "Verwenden Sie höchstens 80 Zeichen.",
+			submit: "Entwurf prüfen",
+			success: "Ihr Entwurf ist gültig. Es wurde nichts gespeichert.",
+		},
+	},
 } as const;
