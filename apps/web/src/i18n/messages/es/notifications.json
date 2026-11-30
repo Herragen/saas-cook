@@ -7,18 +7,10 @@
 		"mandatoryNotice": "Los avisos obligatorios de seguridad y facturación siguen sus propias reglas.",
 		"description": "Elige dónde recibir actualizaciones de tus trabajos de datos. Los cambios se guardan automáticamente.",
 		"emailDescription": "Recibe un correo cuando termine una importación o exportación.",
-		"inAppDescription": "Consulta las actualizaciones en Ayuda y notificaciones del panel.",
+		"inAppDescription": "Conserva durante siete días los avisos de finalización de trabajos en la API de notificaciones.",
 		"loading": "Cargando preferencias de notificaciones…",
 		"unavailable": "No se han podido cargar tus preferencias de notificaciones. Inténtalo de nuevo para revisarlas.",
 		"retry": "Intentar de nuevo"
-	},
-	"Center": {
-		"title": "Ayuda y notificaciones",
-		"help": "Centro de ayuda",
-		"contact": "Para ayuda con esta organización, contacta con el administrador de tu instalación y comparte solo el identificador de la solicitud fallida.",
-		"noNotifications": "No tienes notificaciones.",
-		"jobFinished": "Un trabajo de datos ha terminado.",
-		"markRead": "Marcar como leído"
 	},
 	"Unsubscribe": {
 		"title": "Desactivar correo opcional",

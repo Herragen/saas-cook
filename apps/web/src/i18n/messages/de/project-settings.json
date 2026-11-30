@@ -1,0 +1,23 @@
+{
+	"settings": "Einstellungen",
+	"activity": "Aktivität",
+	"navigate": "Projektregisterkarten",
+	"loading": "Wird geladen …",
+	"signedOut": "Melde dich erneut an, um fortzufahren.",
+	"denied": "Deine Projektberechtigungen erlauben diese Aktion nicht.",
+	"conflict": "Dieser Hostname ist bereits reserviert oder jemand hat eine neuere Version gespeichert.",
+	"invalid": "Prüfe die Projektdaten und Hostnamen und versuche es erneut.",
+	"missing": "Dieses Projekt ist nicht verfügbar.",
+	"disabled": "Projektänderungen sind derzeit deaktiviert.",
+	"failed": "Die Projektaktion ist fehlgeschlagen. Versuche es erneut.",
+	"invalidDomains": "Gib unterschiedliche Hostnamen wie example.com ein, einen pro Zeile.",
+	"invalidDetails": "Verwende 2–80 Zeichen für den Namen und bis zu 4.000 für die Beschreibung.",
+	"domainsManageOnly": "Nur Projektverantwortliche können die Hostnamen ändern.",
+	"name": "Projektname",
+	"description": "Projektbeschreibung",
+	"primary": "Primäre Domain",
+	"additional": "Weitere Hostnamen, einer pro Zeile",
+	"saving": "Wird gespeichert …",
+	"saveSettings": "Änderungen speichern",
+	"savedSettings": "Einstellungen gespeichert."
+}

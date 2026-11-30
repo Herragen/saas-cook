@@ -192,10 +192,20 @@ test("account tabs show one section, support keyboard navigation and preserve dr
 		await tabs.nth(1).press("Tab");
 		await expect(page.locator("#account-organization-name")).toBeFocused();
 		const organizationName = page.locator("#account-organization-name");
+		const urlName = page.locator("#account-organization-slug");
+		await organizationName.fill("É");
+		await expect(urlName).toHaveValue("e-organization");
+		await organizationName.fill("Équipe & Studio");
+		await expect(urlName).toHaveValue("equipe-studio");
+		await organizationName.press("Tab");
+		await expect(urlName).toBeFocused();
+		await urlName.fill("my-studio");
 		await organizationName.fill("Unfinished organization");
+		await expect(urlName).toHaveValue("my-studio");
 		await tabs.nth(2).click();
 		await tabs.nth(1).click();
 		await expect(organizationName).toHaveValue("Unfinished organization");
+		await expect(urlName).toHaveValue("my-studio");
 		await page.reload();
 		await expectSection(1);
 		await page.goto(`/${locale}/account#privacy`);
@@ -241,9 +251,10 @@ test("organization creation retains values and its operation key after a committ
 	await organizations
 		.getByLabel("Organization name", { exact: true })
 		.fill(`Retry studio ${id}`);
-	await organizations
-		.getByLabel("URL name", { exact: true })
-		.fill(`retry-studio-${id}`);
+	await expect(
+		organizations.getByLabel("URL name", { exact: true }),
+	).toHaveValue(`retry-studio-${id}`);
+	await expect(organizations.getByRole("alert")).toHaveCount(0);
 
 	const requests: Array<{ operationKey: string }> = [];
 	let releaseResponse = () => {};

@@ -1,6 +1,8 @@
 export const messages = {
 	en: {
 		Projects: {
+			primaryDomain: "Primary domain",
+			primaryDomainInvalid: "Enter a hostname such as example.com.",
 			eyebrow: "Organization projects",
 			project: "Project",
 			updated: "Updated",
@@ -22,7 +24,7 @@ export const messages = {
 			accountSecurity: "Open account security",
 			deleteTitle: "Delete {name}?",
 			deleteHint:
-				"This project will move to deleted projects and release its capacity. You can restore it later if capacity is available.",
+				"Deleting this project removes it from the dashboard and releases its capacity.",
 			confirmDelete: "Delete project",
 			title: "Projects",
 			subtitle: "Create, organize and share work in this organization.",
@@ -35,6 +37,9 @@ export const messages = {
 			active: "Active",
 			completed: "Completed",
 			archived: "Archived",
+			inactive: "Inactive",
+			disable: "Disable",
+			archive: "Archive",
 			nameInvalid: "Use 2–80 characters.",
 			slugInvalid: "Enter a valid lowercase slug (2–63 characters).",
 			descriptionInvalid: "Use 4,000 characters or fewer.",
@@ -44,8 +49,7 @@ export const messages = {
 			cancel: "Cancel",
 			loading: "Loading projects…",
 			search: "Search projects",
-			searchSubmit: "Search",
-			showDeleted: "Include deleted projects",
+			showArchived: "Include archived projects",
 			empty: "No accessible projects match your search.",
 			next: "Load more projects",
 			edit: "Edit",
@@ -60,7 +64,6 @@ export const messages = {
 			capacity:
 				"The organization has reached its project limit. Delete a project or ask an administrator to increase capacity.",
 			failed: "The operation could not be completed. Please try again.",
-			refresh: "Refresh",
 			newProject: "New project",
 			editProject: "Edit project",
 			version: "Version",
@@ -99,6 +102,8 @@ export const messages = {
 	},
 	es: {
 		Projects: {
+			primaryDomain: "Dominio principal",
+			primaryDomainInvalid: "Introduce un nombre de dominio como example.com.",
 			eyebrow: "Trabajo de la organización",
 			project: "Proyecto",
 			updated: "Actualizado",
@@ -121,7 +126,7 @@ export const messages = {
 			accountSecurity: "Abrir seguridad de la cuenta",
 			deleteTitle: "¿Eliminar {name}?",
 			deleteHint:
-				"El proyecto pasará a los proyectos eliminados y liberará capacidad. Podrás restaurarlo después si hay capacidad disponible.",
+				"Al eliminar este proyecto, desaparecerá del panel y se liberará su capacidad.",
 			confirmDelete: "Eliminar proyecto",
 			title: "Proyectos",
 			subtitle: "Crea, organiza y comparte el trabajo en esta organización.",
@@ -134,6 +139,9 @@ export const messages = {
 			active: "Activo",
 			completed: "Completado",
 			archived: "Archivado",
+			inactive: "Inactivo",
+			disable: "Deshabilitar",
+			archive: "Archivar",
 			nameInvalid: "Usa entre 2 y 80 caracteres.",
 			slugInvalid:
 				"Introduce un identificador válido en minúsculas (2–63 caracteres).",
@@ -144,8 +152,7 @@ export const messages = {
 			cancel: "Cancelar",
 			loading: "Cargando proyectos…",
 			search: "Buscar proyectos",
-			searchSubmit: "Buscar",
-			showDeleted: "Incluir proyectos eliminados",
+			showArchived: "Incluir proyectos archivados",
 			empty: "No hay proyectos accesibles que coincidan con la búsqueda.",
 			next: "Cargar más proyectos",
 			edit: "Editar",
@@ -160,7 +167,6 @@ export const messages = {
 			capacity:
 				"La organización ha alcanzado su límite de proyectos. Elimina un proyecto o pide a un administrador que aumente la capacidad.",
 			failed: "No se pudo completar la operación. Inténtalo de nuevo.",
-			refresh: "Actualizar",
 			newProject: "Nuevo proyecto",
 			editProject: "Editar proyecto",
 			version: "Versión",
@@ -200,6 +206,8 @@ export const messages = {
 	},
 	fr: {
 		Projects: {
+			primaryDomain: "Domaine principal",
+			primaryDomainInvalid: "Saisissez un nom de domaine comme example.com.",
 			eyebrow: "Projets de l’organisation",
 			project: "Projet",
 			updated: "Dernière modification",
@@ -222,7 +230,7 @@ export const messages = {
 			accountSecurity: "Ouvrir les paramètres de sécurité du compte",
 			deleteTitle: "Supprimer {name} ?",
 			deleteHint:
-				"Le projet sera déplacé vers les projets supprimés et libérera de la capacité. Vous pourrez le restaurer plus tard si la capacité le permet.",
+				"Supprimer ce projet le retire du tableau de bord et libère sa capacité.",
 			confirmDelete: "Supprimer le projet",
 			title: "Projets",
 			subtitle:
@@ -237,6 +245,9 @@ export const messages = {
 			active: "Actif",
 			completed: "Terminé",
 			archived: "Archivé",
+			inactive: "Inactif",
+			disable: "Désactiver",
+			archive: "Archiver",
 			nameInvalid: "Utilisez entre 2 et 80 caractères.",
 			slugInvalid:
 				"Saisissez un identifiant URL valide en minuscules (2 à 63 caractères).",
@@ -247,8 +258,7 @@ export const messages = {
 			cancel: "Annuler",
 			loading: "Chargement des projets…",
 			search: "Rechercher des projets",
-			searchSubmit: "Rechercher",
-			showDeleted: "Inclure les projets supprimés",
+			showArchived: "Inclure les projets archivés",
 			empty: "Aucun projet accessible ne correspond à votre recherche.",
 			next: "Charger plus de projets",
 			edit: "Modifier",
@@ -263,7 +273,6 @@ export const messages = {
 			capacity:
 				"L’organisation a atteint sa limite de projets. Supprimez un projet ou demandez à un administrateur d’augmenter la capacité.",
 			failed: "Impossible de terminer l’opération. Réessayez.",
-			refresh: "Actualiser",
 			newProject: "Nouveau projet",
 			editProject: "Modifier le projet",
 			version: "Version",
@@ -303,6 +312,8 @@ export const messages = {
 	},
 	de: {
 		Projects: {
+			primaryDomain: "Primäre Domain",
+			primaryDomainInvalid: "Gib einen Hostnamen wie example.com ein.",
 			eyebrow: "Projekte der Organisation",
 			project: "Projekt",
 			updated: "Aktualisiert",
@@ -325,7 +336,7 @@ export const messages = {
 			accountSecurity: "Kontosicherheit öffnen",
 			deleteTitle: "{name} löschen?",
 			deleteHint:
-				"Das Projekt wird in die Liste gelöschter Projekte verschoben und gibt seine Kapazität frei. Sie können es später wiederherstellen, wenn Kapazität verfügbar ist.",
+				"Wenn du dieses Projekt löschst, verschwindet es aus dem Dashboard und gibt Kapazität frei.",
 			confirmDelete: "Projekt löschen",
 			title: "Projekte",
 			subtitle:
@@ -340,6 +351,9 @@ export const messages = {
 			active: "Aktiv",
 			completed: "Abgeschlossen",
 			archived: "Archiviert",
+			inactive: "Inaktiv",
+			disable: "Deaktivieren",
+			archive: "Archivieren",
 			nameInvalid: "Verwenden Sie 2–80 Zeichen.",
 			slugInvalid:
 				"Geben Sie einen gültigen Slug in Kleinbuchstaben mit 2–63 Zeichen ein.",
@@ -350,8 +364,7 @@ export const messages = {
 			cancel: "Abbrechen",
 			loading: "Projekte werden geladen…",
 			search: "Projekte suchen",
-			searchSubmit: "Suchen",
-			showDeleted: "Gelöschte Projekte einbeziehen",
+			showArchived: "Archivierte Projekte einbeziehen",
 			empty:
 				"Unter den Projekten, auf die Sie Zugriff haben, gibt es keine Treffer.",
 			next: "Weitere Projekte laden",
@@ -368,7 +381,6 @@ export const messages = {
 				"Die Organisation hat ihre Projektgrenze erreicht. Löschen Sie ein Projekt oder bitten Sie einen Administrator, die Kapazität zu erhöhen.",
 			failed:
 				"Der Vorgang konnte nicht abgeschlossen werden. Versuchen Sie es erneut.",
-			refresh: "Aktualisieren",
 			newProject: "Neues Projekt",
 			editProject: "Projekt bearbeiten",
 			version: "Version",

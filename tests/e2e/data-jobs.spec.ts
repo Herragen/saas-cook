@@ -1,4 +1,4 @@
-import { randomUUID } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { expect, test } from "@playwright/test";
 import {
@@ -39,23 +39,60 @@ test("data jobs, restricted audit, personal preferences and deletion preparation
 				data: {
 					name: "CSV source project",
 					slug: "csv-source",
+					primaryDomain: "csv-source.example.test",
 					operationKey: randomUUID(),
 				},
 			},
 		);
 		expect(created.ok()).toBe(true);
 		await page.goto(`/en/organizations/${org.id}/projects`);
-		await page.getByRole("button", { name: "Edit", exact: true }).click();
-		const files = page.getByRole("region", { name: "Files", exact: true });
-		await files.getByLabel("Choose file").setInputFiles({
-			name: "projects.csv",
-			mimeType: "text/csv",
-			buffer: Buffer.from("name,slug\nImported through UI,ui-imported\n"),
-		});
-		await files.getByRole("button", { name: "Upload and verify" }).click();
+		await page
+			.getByRole("link", { name: "CSV source project", exact: true })
+			.click();
+		await page.getByRole("tab", { name: "Settings", exact: true }).click();
+		await expect(page.locator("#settings-project-name")).toBeVisible();
 		await expect(
-			files.getByRole("button", { name: "Download", exact: true }),
-		).toBeVisible();
+			page.getByRole("region", { name: "Files", exact: true }),
+		).toHaveCount(0);
+
+		const project = await created.json();
+		const contents = Buffer.from(
+			"name,slug\nImported through UI,ui-imported\n",
+		);
+		const filesPath = `/api/v1/organizations/${org.id}/projects/${project.id}/files`;
+		const initiated = await page.request.post(filesPath, {
+			headers: { origin: runtime.origin },
+			data: {
+				name: "projects.csv",
+				contentType: "text/csv",
+				bytes: contents.length,
+				sha256: createHash("sha256").update(contents).digest("hex"),
+				operationKey: randomUUID(),
+			},
+		});
+		expect(initiated.ok()).toBe(true);
+		const { file, url, headers } = await initiated.json();
+		const uploaded = await fetch(url, {
+			method: "PUT",
+			headers,
+			body: contents,
+		});
+		expect(uploaded.ok).toBe(true);
+		const verified = await page.request.post(
+			`${filesPath}/${file.id}/finalize`,
+			{
+				headers: { origin: runtime.origin },
+				data: {},
+			},
+		);
+		expect(verified.ok()).toBe(true);
+		const downloadedSource = await page.request.get(
+			`${filesPath}/${file.id}/download`,
+		);
+		expect(downloadedSource.ok()).toBe(true);
+		expect(
+			Buffer.from((await downloadedSource.json()).base64, "base64"),
+		).toEqual(contents);
 		await page.goto(`/en/organizations/${org.id}/data`);
 		await page
 			.getByLabel("Source project")

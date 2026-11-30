@@ -68,6 +68,68 @@ describe.each(["rbac", "openfga"] as const)(
 				f.resources.getProject(f.member, f.org, { id: p.id }),
 			).rejects.toThrow();
 		});
+		it("updates hostname claims at the expected version and releases them on deletion", async () => {
+			const f = await fixture();
+			const project = await f.create();
+			expect(project.primaryDomain).toBeNull();
+			const settings = {
+				id: project.id,
+				version: project.version,
+				name: "Renamed project",
+				primaryDomain: "Example.test.",
+				additionalDomains: ["www.example.test"],
+			};
+			const updated = await f.resources.updateProjectDomains(
+				f.owner,
+				f.org,
+				settings,
+			);
+			expect(updated).toMatchObject({
+				name: settings.name,
+				primaryDomain: "example.test",
+				additionalDomains: settings.additionalDomains,
+			});
+			await expect(
+				f.resources.updateProjectDomains(f.owner, f.org, settings),
+			).rejects.toMatchObject({ code: "CONFLICT" });
+			await expect(
+				f.resources.getProjectDomains(f.member, f.org, project.id),
+			).rejects.toThrow();
+			const inactive = await f.resources.updateProject(f.owner, f.org, {
+				id: project.id,
+				version: updated.version,
+				status: "inactive",
+			});
+			expect(inactive.status).toBe("inactive");
+			const archived = await f.resources.updateProject(f.owner, f.org, {
+				id: project.id,
+				version: inactive.version,
+				status: "archived",
+			});
+			await expect(
+				f.resources.listProjects(f.owner, f.org, { includeArchived: false }),
+			).resolves.toMatchObject({ items: [] });
+			const deleted = await f.resources.deleteProject(f.owner, f.org, {
+				id: project.id,
+				version: archived.version,
+				operationKey: randomUUID(),
+			});
+			await expect(
+				f.resources.createProject(f.owner, f.org, {
+					name: "Replacement project",
+					slug: "replacement-project",
+					primaryDomain: "example.test",
+					operationKey: randomUUID(),
+				}),
+			).resolves.toMatchObject({ primaryDomain: "example.test" });
+			await expect(
+				f.resources.restoreProject(f.owner, f.org, {
+					id: project.id,
+					version: deleted.version,
+					operationKey: randomUUID(),
+				}),
+			).rejects.toMatchObject({ code: "CONFLICT" });
+		});
 		it("reserves, releases and expires generic capacity exactly once using the same database boundary", async () => {
 			const f = await fixture();
 			const bucket = randomUUID();

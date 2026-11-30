@@ -832,7 +832,7 @@ for (const outgoingRole of ["member", "inactive"] as const) {
 	});
 }
 
-test("Project dashboard validates, edits, detects conflicts and restores localized resources", async ({
+test("Project dashboard detects conflicts, filters archives and hides deleted projects", async ({
 	page,
 	baseURL,
 }, testInfo) => {
@@ -861,9 +861,12 @@ test("Project dashboard validates, edits, detects conflicts and restores localiz
 	await editor
 		.getByRole("button", { name: "Create project", exact: true })
 		.click();
-	await expect(editor.getByRole("alert")).toHaveCount(2);
+	await expect(editor.getByRole("alert")).toHaveCount(3);
 	await editor.getByLabel("Name", { exact: true }).fill("Website refresh");
 	await editor.getByLabel("Slug", { exact: true }).fill(`website-${id}`);
+	await editor
+		.getByLabel("Primary domain", { exact: true })
+		.fill(`website-${id}.example.test`);
 	await editor
 		.getByLabel("Description", { exact: true })
 		.fill("Synthetic browser project");
@@ -876,13 +879,14 @@ test("Project dashboard validates, edits, detects conflicts and restores localiz
 	const card = page.getByRole("listitem").filter({
 		has: page.getByRole("heading", { name: "Website refresh", exact: true }),
 	});
-	await card.getByRole("button", { name: "Edit", exact: true }).click();
-	const editing = page.getByRole("region", {
-		name: "Edit project",
-		exact: true,
-	});
+	const projectsUrl = page.url();
+	await card
+		.getByRole("link", { name: "Website refresh", exact: true })
+		.click();
+	await page.getByRole("tab", { name: "Settings", exact: true }).click();
+	const editing = page.getByRole("tabpanel", { name: "Settings", exact: true });
 	await editing
-		.getByLabel("Description", { exact: true })
+		.getByRole("textbox", { name: "Project description", exact: true })
 		.fill("A stale editor must not overwrite another change");
 	const organizationId = new URL(page.url()).pathname.split("/")[3];
 	const list = await page.request.get(
@@ -904,53 +908,68 @@ test("Project dashboard validates, edits, detects conflicts and restores localiz
 	await editing
 		.getByRole("button", { name: "Save changes", exact: true })
 		.click();
-	// Saving can also refresh the sharing list, which has its own loading status.
-	const conflict = editing.getByRole("status").filter({
-		hasText: "This item has changed",
-	});
-	await expect(conflict).toContainText("This item has changed");
-	await expect(conflict).toBeVisible();
-	await editing.getByRole("button", { name: "Cancel", exact: true }).click();
-	await page.getByRole("button", { name: "Refresh", exact: true }).click();
+	await expect(
+		editing.getByText("someone saved a newer version", { exact: false }),
+	).toBeVisible();
+	await page.goto(projectsUrl);
 	await expect(card).toContainText("Concurrent server change");
-	if (
-		!(await card
-			.locator("details.projects-context")
-			.evaluate((element) => element.hasAttribute("open")))
-	)
-		await card.locator("summary").click();
-	await card.getByRole("button", { name: "Delete", exact: true }).click();
+	const actions = card.getByRole("button", {
+		name: "Actions for Website refresh",
+	});
+	await actions.focus();
+	await page.keyboard.press("Enter");
+	await expect(page.getByRole("menuitem")).toHaveCount(3);
+	await page.getByRole("menuitem", { name: "Archive", exact: true }).click();
+	await expect(card).toHaveCount(0);
+	await page.getByLabel("Include archived projects", { exact: true }).check();
+	await expect(card).toContainText("Archived");
+	await actions.click();
+	await page.getByRole("menuitem", { name: "Delete", exact: true }).click();
 	await page
 		.getByRole("dialog")
 		.getByRole("button", { name: "Delete project", exact: true })
 		.click();
+	await expect(card).toHaveCount(0);
 	await expect(
-		page.getByRole("heading", { name: "Website refresh", exact: true }),
+		page.getByRole("button", { name: "Refresh", exact: true }),
 	).toHaveCount(0);
-	await page.getByLabel("Include deleted projects", { exact: true }).check();
-	await expect(
-		card.getByRole("button", { name: "Restore", exact: true }),
-	).toBeVisible();
-	await card.getByRole("button", { name: "Restore", exact: true }).click();
-	await expect(
-		card.getByRole("button", { name: "Edit", exact: true }),
-	).toBeVisible();
+	await page.reload();
+	await page.getByLabel("Include archived projects", { exact: true }).check();
+	await expect(page.getByText("A place for your next project")).toBeVisible();
+	await expect(card).toHaveCount(0);
+	const endpoint = `/api/v1/organizations/${organizationId}/projects`;
+	const deleted = (
+		await (await page.request.get(`${endpoint}?includeDeleted=true`)).json()
+	).items[0];
+	const restored = await page.request.post(
+		`${endpoint}/${project.id}/restore`,
+		{
+			headers: { origin: baseURL ?? "" },
+			data: { version: deleted.version, operationKey: randomUUID() },
+		},
+	);
+	expect(restored.ok()).toBeTruthy();
+
 	await page
 		.getByLabel("Search projects", { exact: true })
 		.fill("does not match");
-	await page.getByRole("button", { name: "Search", exact: true }).click();
 	await expect(
 		page.getByText("No accessible projects match your search.", {
 			exact: true,
 		}),
 	).toBeVisible();
 	await page.getByLabel("Search projects", { exact: true }).fill("Website");
-	await page.getByRole("button", { name: "Search", exact: true }).click();
 	await expect(card).toBeVisible();
 	await page.getByLabel("Language", { exact: true }).selectOption("es");
 	await expect(
 		page.getByRole("heading", { name: "Proyectos", exact: true }),
 	).toBeVisible();
+	await expect(
+		page.getByRole("heading", { name: "Website refresh", exact: true }),
+	).toHaveCount(0);
+	await page
+		.getByLabel("Incluir proyectos archivados", { exact: true })
+		.check();
 	await expect(
 		page.getByRole("heading", { name: "Website refresh", exact: true }),
 	).toBeVisible();

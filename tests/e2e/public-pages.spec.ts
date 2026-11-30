@@ -61,7 +61,7 @@ for (const [locale, copy] of Object.entries({
 			page.getByRole("link", { name: copy.privacy }),
 		).toHaveAttribute("href", `/${locale}/account#privacy`);
 		const index = page.getByRole("navigation", { name: copy.index });
-		await expect(index.getByRole("link")).toHaveCount(12);
+		await expect(index.getByRole("link")).toHaveCount(11);
 		for (const link of await index.getByRole("link").all()) {
 			const href = await link.getAttribute("href");
 			expect(href).toMatch(/^#[a-z-]+$/);

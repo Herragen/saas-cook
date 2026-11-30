@@ -44,28 +44,17 @@
 			"steps": {
 				"context": "Elige la organización correcta en la barra lateral antes de crear, editar, importar o exportar datos. Usa Cuenta para volver a tus ajustes personales o gestionar tus membresías.",
 				"members": "Los propietarios y administradores gestionan invitaciones, miembros y equipos en Configuración de la organización. Invita al correo correcto con el rol adecuado; el destinatario debe aceptar. La pertenencia a equipos y los permisos de proyecto afectan al acceso por separado.",
-				"project": "Abre Proyectos y elige Crear proyecto. Introduce un nombre y un slug único en minúsculas, con una descripción opcional. Para modificarlo después, elige Editar en el proyecto y guarda los cambios.",
+				"project": "Abre Proyectos y selecciona Nuevo proyecto. Introduce un nombre y un dominio principal, y revisa el slug sugerido. Para editar un proyecto más tarde, ábrelo y usa Configuración.",
 				"find": "Usa Buscar para encontrar nombres de proyectos y clientes accesibles, o busca dentro de Proyectos. Continúa con Cargar más proyectos cuando esté disponible, aunque la página actual esté vacía. Abre Actividad donde se ofrezca para consultar los cambios permitidos."
 			},
 			"note": "Si al guardar se indica que el elemento ha cambiado, actualízalo y revisa su última versión antes de reintentar. Copia antes el texto que no hayas guardado. Ser miembro no da acceso por sí solo a todos los proyectos privados."
-		},
-		"files": {
-			"title": "Subir y verificar archivos",
-			"intro": "Los archivos de proyecto admiten texto UTF-8 y CSV privados. Deben verificarse antes de usarlos en importaciones o descargarlos.",
-			"steps": {
-				"open": "Elige tu organización, abre Proyectos y selecciona Editar en el proyecto que debe contener el archivo. Busca la sección Archivos.",
-				"choose": "Usa Elegir archivo para seleccionar un .txt o .csv de entre 1 byte y 1 MiB. Guarda primero las hojas de cálculo como CSV UTF-8; no se admiten libros de hojas de cálculo, PDF, archivos comprimidos ni binarios.",
-				"verify": "Elige Subir y verificar y espera a que el archivo aparezca como Listo. Si permanece Pendiente de verificación y se ofrece Finalizar verificación, selecciónalo para terminar la subida existente.",
-				"download": "Elige Descargar junto a un archivo listo. Si la lista no se actualiza tras la subida, usa Recargar. Para importar desde un archivo, selecciona su proyecto y el archivo verificado en la página Datos."
-			},
-			"note": "Los archivos listos caducan a los 30 días; los intentos sin finalizar o rechazados pueden limpiarse después de 20 minutos. Conserva tu propia copia. Las subidas requieren permiso de edición del proyecto y las descargas, permiso de lectura vigente."
 		},
 		"imports": {
 			"title": "Importar proyectos desde CSV",
 			"intro": "Las importaciones crean proyectos a partir de un CSV verificado. Valida sin importar para revisar errores antes de iniciar el trabajo.",
 			"steps": {
 				"prepare": "Prepara un CSV UTF-8 con una fila de encabezados y un máximo de 1000 filas de datos, 20 columnas y 1 MiB en total. Cada campo admite hasta 4000 caracteres. Incluye un nombre de proyecto y un slug único en minúsculas por fila.",
-				"upload": "Sube y verifica el CSV en la sección Archivos de un proyecto existente. Ese proyecto contiene el archivo de origen; los proyectos importados pertenecen directamente a la organización seleccionada.",
+				"upload": "Sube y verifica el CSV mediante la API de archivos del proyecto. Elige un proyecto existente para guardar el archivo de origen.",
 				"select": "Abre Datos en la barra lateral de la organización. En Importar proyectos, elige el proyecto de origen y el archivo CSV verificado. Solo aparecen los archivos cuya verificación ha finalizado.",
 				"map": "Introduce los nombres exactos de los encabezados CSV para las columnas de nombre y slug. Añade una columna de descripción solo si la necesitas. Elige Rechazar para tratar los slugs duplicados como errores u Omitir para saltarlos.",
 				"validate": "Elige Validar sin importar y lee los errores por fila. Corrige los nombres, slugs o asignaciones en el archivo de origen, sube y verifica el CSV corregido, selecciónalo y vuelve a validarlo.",
@@ -92,11 +81,11 @@
 			"intro": "Privacidad y preferencias reúne tu exportación personal, las notificaciones opcionales y tus preferencias de analítica.",
 			"steps": {
 				"open": "Abre Cuenta y selecciona la pestaña Privacidad. Las preferencias personales se aplican a tu cuenta; las de analítica de la organización se gestionan por separado en Configuración de la organización → Privacidad.",
-				"notifications": "En Notificaciones opcionales, elige si quieres recibir un correo al terminar un trabajo de datos y si quieres ver avisos en la aplicación. Los cambios se guardan automáticamente. Lee el mensaje de estado antes de salir.",
+				"notifications": "En Notificaciones opcionales, elige si quieres recibir correos al finalizar los trabajos o conservar los avisos en la API de notificaciones. Los cambios se guardan automáticamente. Lee el mensaje de estado antes de salir de la página.",
 				"analytics": "En Analítica del producto, elige si permites la analítica opcional. Si la recopilación está desactivada en esta instalación, tu preferencia se guarda igualmente; seleccionarla no activa la recopilación por sí sola.",
 				"personalExport": "En Tus datos, selecciona Exportar mis datos para descargar tu perfil, preferencias y membresías. Usa la página Datos de la organización si necesitas sus registros."
 			},
-			"note": "Las preferencias opcionales no desactivan los avisos obligatorios de seguridad o facturación. Una baja, rebote o queja puede mantener desactivado el correo opcional. Los avisos de trabajos aparecen en Ayuda y notificaciones y se conservan siete días."
+			"note": "Las preferencias opcionales no desactivan los avisos obligatorios de seguridad o facturación. Una baja, rebote o queja puede mantener desactivado el correo opcional."
 		},
 		"deletion": {
 			"title": "Preparar la eliminación de una cuenta u organización",
@@ -154,10 +143,6 @@
 			"access": {
 				"question": "Una página o acción indica que no tengo acceso.",
 				"answer": "Comprueba primero la organización seleccionada. Pide a un propietario o administrador que confirme tu membresía activa, los permisos de proyecto o equipo y la capacidad disponible. Las acciones sensibles pueden requerir iniciar sesión de nuevo o confirmar tu identidad. La auditoría necesita un permiso independiente. Actualiza tras los cambios de acceso; haber visto antes un elemento no garantiza que sigas teniendo permiso."
-			},
-			"file": {
-				"question": "Mi archivo se rechaza o nunca aparece como listo.",
-				"answer": "Comprueba la extensión, la codificación UTF-8 y el límite de 1 MiB. Convierte la hoja de cálculo a CSV en lugar de subir el libro. Finaliza la verificación si se ofrece esa acción y recarga la lista. Si nadie puede subir archivos, pide al administrador de la instalación que revise la configuración de almacenamiento y el estado del servicio."
 			},
 			"job": {
 				"question": "Una importación ha fallado o no avanza.",

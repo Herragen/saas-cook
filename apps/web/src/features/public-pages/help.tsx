@@ -16,11 +16,6 @@ const guides = [
 		steps: ["context", "members", "project", "find"],
 	},
 	{
-		id: "files",
-		key: "files",
-		steps: ["open", "choose", "verify", "download"],
-	},
-	{
 		id: "imports",
 		key: "imports",
 		steps: ["prepare", "upload", "select", "map", "validate", "start"],
@@ -56,14 +51,7 @@ const guides = [
 		steps: ["review", "change", "usage", "invoices"],
 	},
 ] as const;
-const questions = [
-	"signIn",
-	"access",
-	"file",
-	"job",
-	"export",
-	"preference",
-] as const;
+const questions = ["signIn", "access", "job", "export", "preference"] as const;
 
 /**
  * Loads localized product guides and an in-page topic index.

@@ -1,0 +1,23 @@
+{
+	"settings": "Paramètres",
+	"activity": "Activité",
+	"navigate": "Onglets du projet",
+	"loading": "Chargement…",
+	"signedOut": "Reconnectez-vous pour continuer.",
+	"denied": "Vos droits sur le projet ne permettent pas cette action.",
+	"conflict": "Ce domaine est déjà réservé, ou une version plus récente a été enregistrée.",
+	"invalid": "Vérifiez les informations et les domaines du projet, puis réessayez.",
+	"missing": "Ce projet est indisponible.",
+	"disabled": "Les modifications du projet sont désactivées.",
+	"failed": "L’opération sur le projet a échoué. Réessayez.",
+	"invalidDomains": "Saisissez des domaines distincts, comme example.com, un par ligne.",
+	"invalidDetails": "Utilisez 2 à 80 caractères pour le nom et jusqu’à 4 000 pour la description.",
+	"domainsManageOnly": "Seuls les gestionnaires du projet peuvent modifier les noms d’hôtes.",
+	"name": "Nom du projet",
+	"description": "Description du projet",
+	"primary": "Domaine principal",
+	"additional": "Domaines supplémentaires, un par ligne",
+	"saving": "Enregistrement…",
+	"saveSettings": "Enregistrer les modifications",
+	"savedSettings": "Paramètres enregistrés."
+}

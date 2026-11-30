@@ -1,0 +1,23 @@
+{
+	"settings": "Settings",
+	"activity": "Activity",
+	"navigate": "Project tabs",
+	"loading": "Loading…",
+	"signedOut": "Sign in again to continue.",
+	"denied": "Your Project permissions do not allow this action.",
+	"conflict": "This hostname is already reserved, or someone saved a newer version.",
+	"invalid": "Check the project details and hostnames, then try again.",
+	"missing": "This project is unavailable.",
+	"disabled": "Project changes are currently disabled.",
+	"failed": "The project operation failed. Try again.",
+	"invalidDomains": "Enter distinct hostnames such as example.com, one per line.",
+	"invalidDetails": "Use 2–80 characters for the name and up to 4,000 for the description.",
+	"domainsManageOnly": "Only Project managers can change hostnames.",
+	"name": "Project name",
+	"description": "Project description",
+	"primary": "Primary domain",
+	"additional": "Additional hostnames, one per line",
+	"saving": "Saving…",
+	"saveSettings": "Save changes",
+	"savedSettings": "Settings saved."
+}

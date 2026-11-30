@@ -7,18 +7,10 @@
 		"mandatoryNotice": "Les avis obligatoires de sécurité et de facturation suivent leurs propres règles.",
 		"description": "Choisissez où recevoir les mises à jour sur vos traitements de données. Les modifications sont enregistrées automatiquement.",
 		"emailDescription": "Recevez un e-mail lorsqu’un import ou un export se termine.",
-		"inAppDescription": "Consultez les mises à jour dans Aide et notifications sur votre tableau de bord.",
+		"inAppDescription": "Conservez les avis de fin de traitement pendant sept jours dans l’API de notifications.",
 		"loading": "Chargement des préférences de notification…",
 		"unavailable": "Impossible de charger vos préférences de notification. Réessayez pour les consulter.",
 		"retry": "Réessayer"
-	},
-	"Center": {
-		"title": "Aide et notifications",
-		"help": "Centre d’aide",
-		"contact": "Pour obtenir de l’aide sur cette organisation, contactez votre administrateur d’installation et communiquez uniquement l’identifiant de la demande qui a échoué.",
-		"noNotifications": "Vous n’avez aucune notification.",
-		"jobFinished": "Un traitement de données est terminé.",
-		"markRead": "Marquer comme lue"
 	},
 	"Unsubscribe": {
 		"title": "Se désabonner des e-mails facultatifs",
