@@ -187,7 +187,13 @@ test("organization tabs, retry keys, sensitive denial, and localized member acce
 		await expect(
 			member.getByRole("heading", { name: "Tu membresía", exact: true }),
 		).toBeVisible();
-		await expect(member.getByRole("tab")).toHaveCount(0);
+		await expect(member.getByRole("tab")).toHaveText([
+			"Miembros",
+			"Privacidad",
+		]);
+		await expect(
+			member.getByRole("tab", { name: "Miembros", selected: true }),
+		).toBeVisible();
 		expect((await member.request.get(`${endpoint}/summary`)).status()).toBe(
 			200,
 		);
@@ -196,6 +202,12 @@ test("organization tabs, retry keys, sensitive denial, and localized member acce
 			path: testInfo.outputPath("organization-spanish-member.png"),
 			fullPage: true,
 		});
+		await member.getByRole("tab", { name: "Privacidad", exact: true }).click();
+		const privacy = member.getByRole("tabpanel", { name: "Privacidad" });
+		await expect(privacy).toBeVisible();
+		await expect(
+			privacy.getByLabel("Permitir analítica opcional de esta organización"),
+		).toHaveCount(0);
 	} finally {
 		await memberContext.close();
 	}
