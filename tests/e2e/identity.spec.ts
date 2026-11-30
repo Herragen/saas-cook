@@ -861,12 +861,9 @@ test("Project dashboard detects conflicts, filters archives and hides deleted pr
 	await editor
 		.getByRole("button", { name: "Create project", exact: true })
 		.click();
-	await expect(editor.getByRole("alert")).toHaveCount(3);
+	await expect(editor.getByRole("alert")).toHaveCount(2);
 	await editor.getByLabel("Name", { exact: true }).fill("Website refresh");
 	await editor.getByLabel("Slug", { exact: true }).fill(`website-${id}`);
-	await editor
-		.getByLabel("Primary domain", { exact: true })
-		.fill(`website-${id}.example.test`);
 	await editor
 		.getByLabel("Description", { exact: true })
 		.fill("Synthetic browser project");

@@ -68,32 +68,24 @@ describe.each(["rbac", "openfga"] as const)(
 				f.resources.getProject(f.member, f.org, { id: p.id }),
 			).rejects.toThrow();
 		});
-		it("updates hostname claims at the expected version and releases them on deletion", async () => {
+		it("edits Project details at the expected version and preserves status and restore behavior", async () => {
 			const f = await fixture();
 			const project = await f.create();
-			expect(project.primaryDomain).toBeNull();
 			const settings = {
 				id: project.id,
 				version: project.version,
 				name: "Renamed project",
-				primaryDomain: "Example.test.",
-				additionalDomains: ["www.example.test"],
 			};
-			const updated = await f.resources.updateProjectDomains(
-				f.owner,
-				f.org,
-				settings,
-			);
-			expect(updated).toMatchObject({
-				name: settings.name,
-				primaryDomain: "example.test",
-				additionalDomains: settings.additionalDomains,
-			});
+			const updated = await f.resources.updateProject(f.owner, f.org, settings);
+			expect(updated).toMatchObject({ name: settings.name });
 			await expect(
-				f.resources.updateProjectDomains(f.owner, f.org, settings),
+				f.resources.updateProject(f.owner, f.org, settings),
 			).rejects.toMatchObject({ code: "CONFLICT" });
 			await expect(
-				f.resources.getProjectDomains(f.member, f.org, project.id),
+				f.resources.updateProject(f.member, f.org, {
+					...settings,
+					version: updated.version,
+				}),
 			).rejects.toThrow();
 			const inactive = await f.resources.updateProject(f.owner, f.org, {
 				id: project.id,
@@ -115,20 +107,12 @@ describe.each(["rbac", "openfga"] as const)(
 				operationKey: randomUUID(),
 			});
 			await expect(
-				f.resources.createProject(f.owner, f.org, {
-					name: "Replacement project",
-					slug: "replacement-project",
-					primaryDomain: "example.test",
-					operationKey: randomUUID(),
-				}),
-			).resolves.toMatchObject({ primaryDomain: "example.test" });
-			await expect(
 				f.resources.restoreProject(f.owner, f.org, {
 					id: project.id,
 					version: deleted.version,
 					operationKey: randomUUID(),
 				}),
-			).rejects.toMatchObject({ code: "CONFLICT" });
+			).resolves.toMatchObject({ id: project.id, deletedAt: null });
 		});
 		it("reserves, releases and expires generic capacity exactly once using the same database boundary", async () => {
 			const f = await fixture();

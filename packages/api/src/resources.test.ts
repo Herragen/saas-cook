@@ -12,7 +12,6 @@ const fixture = vi.hoisted(() => {
 		name: "Reference project",
 		slug: "reference-project",
 		description: "A synthetic project",
-		primaryDomain: null,
 		status: "active",
 		ownerMembershipId: "30000000-0000-4000-8000-000000000003",
 		version: 1,

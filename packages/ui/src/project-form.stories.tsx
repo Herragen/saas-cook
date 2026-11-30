@@ -78,7 +78,6 @@ export const CreateUnderOrganization: Story = {
 		await expect(args.onSave).toHaveBeenCalledWith({
 			name: "Website refresh",
 			slug: "website-refresh",
-			primaryDomain: "example.com",
 			description: "",
 			status: "active",
 		});

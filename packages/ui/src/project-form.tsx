@@ -42,7 +42,6 @@ export function ProjectForm({
 			slug: "",
 			description: "",
 			status: "active",
-			primaryDomain: "",
 		},
 	});
 	const slugSuggestion = useSlugSuggestion("project", (slug) => {
@@ -99,31 +98,6 @@ export function ProjectForm({
 							className="text-destructive"
 						>
 							{t("slugInvalid")}
-						</p>
-					)}
-				</div>
-			)}
-			{!initial && (
-				<div className="grid gap-2">
-					<label htmlFor={`${id}-domain`}>{t("primaryDomain")}</label>
-					<Input
-						id={`${id}-domain`}
-						placeholder="example.com"
-						autoComplete="off"
-						disabled={pending}
-						aria-invalid={Boolean(errors.primaryDomain)}
-						aria-describedby={
-							errors.primaryDomain ? `${id}-domain-error` : undefined
-						}
-						{...register("primaryDomain")}
-					/>
-					{errors.primaryDomain && (
-						<p
-							id={`${id}-domain-error`}
-							role="alert"
-							className="text-destructive"
-						>
-							{t("primaryDomainInvalid")}
 						</p>
 					)}
 				</div>

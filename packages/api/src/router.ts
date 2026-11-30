@@ -653,22 +653,6 @@ export const router = api.router({
 						runtime.resources.listProjects(actor, organizationId, input),
 				),
 		),
-		domains: api.projects.domains.handler(
-			({ context, input: { organizationId, id } }) =>
-				resourceOperation(
-					context,
-					organizationId,
-					{ mutate: false, serviceAccounts: false },
-					(runtime, actor) =>
-						runtime.resources.getProjectDomains(actor, organizationId, id),
-				),
-		),
-		setDomains: api.projects.setDomains.handler(
-			({ context, input: { organizationId, ...input } }) =>
-				humanOperation(context, organizationId, (runtime, actor) =>
-					runtime.resources.updateProjectDomains(actor, organizationId, input),
-				),
-		),
 		get: api.projects.get.handler(
 			({ context, input: { organizationId, ...input } }) =>
 				resourceOperation(

@@ -52,9 +52,6 @@ test("project submissions survive a lost committed response and ignore an older 
 	await projectName.fill("Previous query project");
 	await expect(slug).toHaveValue(`previous-${suffix}`);
 	await editor
-		.getByLabel("Primary domain", { exact: true })
-		.fill(`previous-${suffix}.example.test`);
-	await editor
 		.getByLabel("Description", { exact: true })
 		.fill("Keep this draft when the response is lost.");
 	const submissions: unknown[] = [];
@@ -110,7 +107,6 @@ test("project submissions survive a lost committed response and ignore an older 
 		data: {
 			name: "Current query project",
 			slug: `current-${suffix}`,
-			primaryDomain: `current-${suffix}.example.test`,
 			operationKey: randomUUID(),
 		},
 	});
@@ -181,7 +177,6 @@ test("project actions honor a different organization's denial and keep the rejec
 		data: {
 			name: "Private project",
 			slug: `private-project-${suffix}`,
-			primaryDomain: `private-project-${suffix}.example.test`,
 			operationKey: randomUUID(),
 		},
 	});
@@ -206,9 +201,6 @@ test("project actions honor a different organization's denial and keep the rejec
 		});
 		await editor.getByLabel("Name", { exact: true }).fill("Rejected project");
 		await editor.getByLabel("Slug", { exact: true }).fill(`rejected-${suffix}`);
-		await editor
-			.getByLabel("Primary domain", { exact: true })
-			.fill(`rejected-${suffix}.example.test`);
 		await editor
 			.getByRole("button", { name: "Create project", exact: true })
 			.click();
@@ -257,7 +249,6 @@ test("Projects belong directly to their Organization and obsolete requests are r
 				data: {
 					name: "Obsolete assignment",
 					slug: `obsolete-${suffix}`,
-					primaryDomain: `obsolete-${suffix}.example.test`,
 					operationKey: randomUUID(),
 					workspaceId: null,
 				},
@@ -271,13 +262,13 @@ test("Projects belong directly to their Organization and obsolete requests are r
 	await page.getByRole("button", { name: "New project", exact: true }).click();
 	const editor = page.getByRole("region", { name: "New project", exact: true });
 	await expect(editor.getByLabel("Workspace", { exact: true })).toHaveCount(0);
+	await expect(
+		editor.getByLabel("Primary domain", { exact: true }),
+	).toHaveCount(0);
 	await editor.getByLabel("Name", { exact: true }).fill("Organization project");
 	await expect(editor.getByLabel("Slug", { exact: true })).toHaveValue(
 		"organization-project",
 	);
-	await editor
-		.getByLabel("Primary domain", { exact: true })
-		.fill(`project-${suffix}.example.test`);
 	await editor
 		.getByLabel("Description", { exact: true })
 		.fill("A project in this organization.");
@@ -305,6 +296,28 @@ test("Projects belong directly to their Organization and obsolete requests are r
 			})
 		).status(),
 	).toBe(404);
+	expect(rows[0]).not.toHaveProperty("primaryDomain");
+	expect(
+		(
+			await page.request.get(`${endpoint}/projects/${rows[0].id}/domains`)
+		).status(),
+	).toBe(404);
+	await page
+		.getByRole("link", { name: "Organization project", exact: true })
+		.click();
+	await expect(page.getByLabel("Project name", { exact: true })).toHaveValue(
+		"Organization project",
+	);
+	await expect(page.getByLabel("Primary domain", { exact: true })).toHaveCount(
+		0,
+	);
+	await page
+		.getByLabel("Project name", { exact: true })
+		.fill("Renamed project");
+	await page.getByRole("button", { name: "Save changes", exact: true }).click();
+	await expect(
+		page.getByRole("heading", { name: "Renamed project", exact: true }),
+	).toBeVisible();
 	await page.goto(`/es/organizations/${organizationId}/projects`);
 	await expect(
 		page.getByRole("heading", { name: "Proyectos", exact: true }),

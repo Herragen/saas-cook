@@ -44,7 +44,7 @@
 			"steps": {
 				"context": "Choisissez l’organisation voulue dans la barre latérale avant de créer ou modifier des données. Ouvrez Compte pour revenir aux paramètres personnels ou gérer vos adhésions.",
 				"members": "Les propriétaires et les administrateurs gèrent les invitations, les membres et les équipes dans Paramètres de l’organisation. Vérifiez l’adresse e-mail et le rôle avant d’inviter quelqu’un. Le destinataire doit accepter l’invitation. L’appartenance à une équipe et le partage d’un projet accordent des accès distincts.",
-				"project": "Ouvrez Projets et choisissez Nouveau projet. Saisissez un nom et un domaine principal, puis vérifiez l’identifiant suggéré. Pour modifier un projet, ouvrez-le et utilisez Paramètres.",
+				"project": "Ouvrez Projets et choisissez Nouveau projet. Saisissez un nom et vérifiez l’identifiant suggéré. Pour modifier un projet plus tard, ouvrez-le et utilisez Paramètres.",
 				"find": "Lancez une recherche dans Projets. Choisissez Charger plus de projets si l’option est disponible, même si la page actuelle est vide. Ouvrez Activité pour consulter les changements auxquels vous avez accès.",
 				"search": "Utilisez Rechercher pour retrouver les projets auxquels vous avez accès.",
 				"searchCustomers": "Utilisez Rechercher pour retrouver les projets et les clients auxquels vous avez accès."

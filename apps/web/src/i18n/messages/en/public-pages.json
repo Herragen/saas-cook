@@ -44,7 +44,7 @@
 			"steps": {
 				"context": "Choose the intended organization in the sidebar before creating or editing data. Use Account to return to personal settings or manage your organization memberships.",
 				"members": "Owners and administrators manage invitations, members, and teams in Organization settings. Invite the correct email address and role; the recipient must accept. Team membership and project sharing affect access separately.",
-				"project": "Open Projects and choose New project. Enter a name and primary domain, and review the suggested slug. To edit a project later, open it and use Settings.",
+				"project": "Open Projects and choose New project. Enter a name and review the suggested slug. To edit a project later, open it and use Settings.",
 				"find": "Search within Projects. Continue with Load more projects when available, even if the current page is empty. Open Activity where available to review permitted changes.",
 				"search": "Use Search to find projects you can access.",
 				"searchCustomers": "Use Search to find projects and customers you can access."

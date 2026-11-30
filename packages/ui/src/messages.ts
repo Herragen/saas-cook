@@ -1,8 +1,6 @@
 export const messages = {
 	en: {
 		Projects: {
-			primaryDomain: "Primary domain",
-			primaryDomainInvalid: "Enter a hostname such as example.com.",
 			eyebrow: "Organization projects",
 			project: "Project",
 			updated: "Updated",
@@ -103,8 +101,6 @@ export const messages = {
 	},
 	es: {
 		Projects: {
-			primaryDomain: "Dominio principal",
-			primaryDomainInvalid: "Introduce un nombre de dominio como example.com.",
 			eyebrow: "Trabajo de la organización",
 			project: "Proyecto",
 			updated: "Actualizado",
@@ -208,8 +204,6 @@ export const messages = {
 	},
 	fr: {
 		Projects: {
-			primaryDomain: "Domaine principal",
-			primaryDomainInvalid: "Saisissez un nom de domaine comme example.com.",
 			eyebrow: "Projets de l’organisation",
 			project: "Projet",
 			updated: "Dernière modification",
@@ -315,8 +309,6 @@ export const messages = {
 	},
 	de: {
 		Projects: {
-			primaryDomain: "Primäre Domain",
-			primaryDomainInvalid: "Gib einen Hostnamen wie example.com ein.",
 			eyebrow: "Projekte der Organisation",
 			project: "Projekt",
 			updated: "Aktualisiert",

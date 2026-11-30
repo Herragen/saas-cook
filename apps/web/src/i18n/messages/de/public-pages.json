@@ -44,7 +44,7 @@
 			"steps": {
 				"context": "Wählen Sie in der Seitenleiste die gewünschte Organisation aus, bevor Sie Daten erstellen oder bearbeiten. Über „Konto“ gelangen Sie zurück zu Ihren persönlichen Einstellungen oder zur Verwaltung Ihrer Mitgliedschaften.",
 				"members": "Inhaber und Administratoren verwalten Einladungen, Mitglieder und Teams in den Organisationseinstellungen. Prüfen Sie E-Mail-Adresse und Rolle vor dem Einladen. Der Empfänger muss die Einladung annehmen. Teammitgliedschaften und Projektfreigaben beeinflussen den Zugriff unabhängig voneinander.",
-				"project": "Öffne Projekte und wähle Neues Projekt. Gib einen Namen und eine Hauptdomain ein und prüfe den vorgeschlagenen URL-Namen. Öffne das Projekt später über die Liste, um seine Einstellungen zu ändern.",
+				"project": "Öffnen Sie „Projekte“ und wählen Sie „Neues Projekt“. Geben Sie einen Namen ein und prüfen Sie den vorgeschlagenen URL-Namen. Öffnen Sie das Projekt später unter „Einstellungen“, um es zu bearbeiten.",
 				"find": "Suchen Sie direkt unter „Projekte“. Wenn „Weitere Projekte laden“ verfügbar ist, können Sie zur nächsten Seite wechseln, auch wenn die aktuelle Seite leer ist. Unter „Aktivitäten“ sehen Sie die Änderungen, für die Sie eine Leseberechtigung haben.",
 				"search": "Suchen Sie über „Suche“ nach Projekten, auf die Sie Zugriff haben.",
 				"searchCustomers": "Suchen Sie über „Suche“ nach Projekten und Kunden, auf die Sie Zugriff haben."

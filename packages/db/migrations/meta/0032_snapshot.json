@@ -3542,105 +3542,6 @@
 			},
 			"isRLSEnabled": true
 		},
-		"tenancy.project_domains": {
-			"name": "project_domains",
-			"schema": "tenancy",
-			"columns": {
-				"organization_id": {
-					"name": "organization_id",
-					"type": "uuid",
-					"primaryKey": false,
-					"notNull": true
-				},
-				"project_id": {
-					"name": "project_id",
-					"type": "uuid",
-					"primaryKey": false,
-					"notNull": true
-				},
-				"hostname": {
-					"name": "hostname",
-					"type": "text",
-					"primaryKey": false,
-					"notNull": true
-				},
-				"claimed": {
-					"name": "claimed",
-					"type": "boolean",
-					"primaryKey": false,
-					"notNull": true,
-					"default": true
-				}
-			},
-			"indexes": {
-				"project_domains_claimed_hostname": {
-					"name": "project_domains_claimed_hostname",
-					"columns": [
-						{
-							"expression": "organization_id",
-							"isExpression": false,
-							"asc": true,
-							"nulls": "last"
-						},
-						{
-							"expression": "hostname",
-							"isExpression": false,
-							"asc": true,
-							"nulls": "last"
-						}
-					],
-					"isUnique": true,
-					"where": "\"tenancy\".\"project_domains\".\"claimed\"",
-					"concurrently": false,
-					"method": "btree",
-					"with": {}
-				}
-			},
-			"foreignKeys": {
-				"project_domains_project_claim_state": {
-					"name": "project_domains_project_claim_state",
-					"tableFrom": "project_domains",
-					"tableTo": "projects",
-					"schemaTo": "tenancy",
-					"columnsFrom": ["organization_id", "project_id", "claimed"],
-					"columnsTo": ["organization_id", "id", "domains_claimed"],
-					"onDelete": "cascade",
-					"onUpdate": "cascade"
-				}
-			},
-			"compositePrimaryKeys": {
-				"project_domains_organization_id_project_id_hostname_pk": {
-					"name": "project_domains_organization_id_project_id_hostname_pk",
-					"columns": ["organization_id", "project_id", "hostname"]
-				}
-			},
-			"uniqueConstraints": {},
-			"policies": {
-				"migration_control": {
-					"name": "migration_control",
-					"as": "PERMISSIVE",
-					"for": "ALL",
-					"to": ["saas_cook_migrator"],
-					"using": "true",
-					"withCheck": "true"
-				},
-				"tenant_isolation": {
-					"name": "tenant_isolation",
-					"as": "PERMISSIVE",
-					"for": "ALL",
-					"to": ["public"],
-					"using": "organization_id = nullif(current_setting('app.organization_id',true),'')::uuid",
-					"withCheck": "organization_id = nullif(current_setting('app.organization_id',true),'')::uuid"
-				}
-			},
-			"checkConstraints": {
-				"project_domains_hostname": {
-					"name": "project_domains_hostname",
-					"value": "length(hostname) <= 253 AND hostname ~ '^[a-z0-9]([a-z0-9-]*[a-z0-9])?([.][a-z0-9]([a-z0-9-]*[a-z0-9])?)+$'"
-				}
-			},
-			"isRLSEnabled": true
-		},
 		"tenancy.projects": {
 			"name": "projects",
 			"schema": "tenancy",
@@ -3675,22 +3576,6 @@
 					"primaryKey": false,
 					"notNull": true,
 					"default": "''"
-				},
-				"primary_domain": {
-					"name": "primary_domain",
-					"type": "text",
-					"primaryKey": false,
-					"notNull": false
-				},
-				"domains_claimed": {
-					"name": "domains_claimed",
-					"type": "boolean",
-					"primaryKey": false,
-					"notNull": true,
-					"generated": {
-						"as": "deleted_at IS NULL",
-						"type": "stored"
-					}
 				},
 				"status": {
 					"name": "status",
@@ -3816,11 +3701,6 @@
 					"name": "projects_org_id",
 					"nullsNotDistinct": false,
 					"columns": ["organization_id", "id"]
-				},
-				"projects_org_id_domains_claimed": {
-					"name": "projects_org_id_domains_claimed",
-					"nullsNotDistinct": false,
-					"columns": ["organization_id", "id", "domains_claimed"]
 				},
 				"projects_org_slug": {
 					"name": "projects_org_slug",

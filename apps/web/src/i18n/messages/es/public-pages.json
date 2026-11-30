@@ -44,7 +44,7 @@
 			"steps": {
 				"context": "Elige la organización correcta en la barra lateral antes de crear o editar datos. Usa Cuenta para volver a tus ajustes personales o gestionar tus membresías.",
 				"members": "Los propietarios y administradores gestionan invitaciones, miembros y equipos en Configuración de la organización. Invita al correo correcto con el rol adecuado; el destinatario debe aceptar. La pertenencia a equipos y los permisos de proyecto afectan al acceso por separado.",
-				"project": "Abre Proyectos y selecciona Nuevo proyecto. Introduce un nombre y un dominio principal, y revisa el slug sugerido. Para editar un proyecto más tarde, ábrelo y usa Configuración.",
+				"project": "Abre Proyectos y elige Nuevo proyecto. Introduce un nombre y revisa el identificador sugerido. Para editar un proyecto más adelante, ábrelo y usa Configuración.",
 				"find": "Busca dentro de Proyectos. Continúa con Cargar más proyectos cuando esté disponible, aunque la página actual esté vacía. Abre Actividad donde se ofrezca para consultar los cambios permitidos.",
 				"search": "Usa Buscar para encontrar los proyectos a los que tienes acceso.",
 				"searchCustomers": "Usa Buscar para encontrar los proyectos y clientes a los que tienes acceso."

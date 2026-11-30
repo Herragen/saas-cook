@@ -2,10 +2,7 @@ import { oc } from "@orpc/contract";
 import { z } from "zod";
 import { operationKey, publicId, resourceSlug } from "./inputs/common";
 import {
-	domainSettings,
 	projectDescription,
-	projectHostname,
-	projectSettingsUpdate,
 	projectStatus,
 	resourceName,
 } from "./inputs/resources";
@@ -51,7 +48,6 @@ const projectDto = z.object({
 	description: z.string(),
 	status,
 	ownerMembershipId: publicId.nullable(),
-	primaryDomain: z.string().nullable(),
 	version,
 	createdAt: z.string(),
 	updatedAt: z.string(),
@@ -64,32 +60,8 @@ const grantSubject = z.strictObject({
 	kind: z.enum(["membership", "team"]),
 	id: publicId,
 });
-const settingsDto = z.object({
-	name: z.string(),
-	description: z.string(),
-	primaryDomain: z.string().nullable(),
-	additionalDomains: z.array(z.string()),
-	version,
-});
 export const resourcesContract = {
 	projects: {
-		domains: protectedOperation
-			.route({
-				method: "GET",
-				path: `${projectPath}/{id}/domains`,
-				summary: "Read managed Project settings",
-			})
-			.input(z.strictObject(projectReference))
-			.output(settingsDto),
-		setDomains: protectedOperation
-			.route({
-				method: "PUT",
-				path: `${projectPath}/{id}/domains`,
-				summary:
-					"Replace Project hostnames and optionally edit Project details at the current version",
-			})
-			.input(projectSettingsUpdate.safeExtend({ organizationId }))
-			.output(settingsDto),
 		list: protectedOperation
 			.route({
 				method: "GET",
@@ -130,8 +102,6 @@ export const resourcesContract = {
 			})
 			.input(
 				z.strictObject({
-					primaryDomain: projectHostname.optional(),
-					additionalDomains: domainSettings.shape.additionalDomains,
 					organizationId,
 					name,
 					slug,

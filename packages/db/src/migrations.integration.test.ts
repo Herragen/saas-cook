@@ -492,15 +492,7 @@ describe("real PostgreSQL migration and runtime role boundary", () => {
 					"SELECT to_jsonb(p) AS row FROM tenancy.projects p ORDER BY id",
 				)
 			).rows,
-		).toEqual(
-			beforeProjects.map(({ row }) => ({
-				row: {
-					...row,
-					primary_domain: null,
-					domains_claimed: row.deleted_at === null,
-				},
-			})),
-		);
+		).toEqual(beforeProjects);
 		expect(
 			(
 				await migration.query(

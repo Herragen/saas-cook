@@ -4,7 +4,7 @@
 .projects-list-heading,
 .projects-item-main {
 	display: grid;
-	grid-template-columns: minmax(0, 1fr) minmax(100px, 1fr) 100px 105px 36px;
+	grid-template-columns: minmax(0, 1fr) 100px 105px 36px;
 	align-items: center;
 	gap: 20px;
 }
@@ -42,11 +42,6 @@
 .projects-item a:hover {
 	text-decoration: underline;
 	text-underline-offset: 3px;
-}
-.projects-domain {
-	color: var(--muted-foreground);
-	font-size: 12px;
-	overflow-wrap: anywhere;
 }
 .projects-pagination {
 	display: flex;

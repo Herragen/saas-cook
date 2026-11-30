@@ -3,7 +3,6 @@
 import type { ProjectDto } from "@saas-cook/api-contracts";
 import {
 	projectDescription,
-	projectSettingsUpdate,
 	resourceName,
 } from "@saas-cook/api-contracts/inputs/resources";
 import {
@@ -22,9 +21,6 @@ import { ResourceActivity } from "../platform/activity";
 import { api, websiteError } from "./client";
 
 type Props = { organizationId: string; projectId: string };
-type Settings = Awaited<
-	ReturnType<ReturnType<typeof api>["projects"]["domains"]>
->;
 type ErrorKey = ReturnType<typeof websiteError>;
 
 const tabs = ["settings", "activity"] as const;
@@ -82,21 +78,7 @@ export function ProjectSettings({ organizationId, projectId }: Props) {
 							))}
 						</TabsList>
 						<TabsContent value="settings">
-							<SettingsForm
-								project={project}
-								onSave={({ name, description, primaryDomain, version }) =>
-									setProject(
-										(previous) =>
-											previous && {
-												...previous,
-												name,
-												description,
-												primaryDomain,
-												version,
-											},
-									)
-								}
-							/>
+							<SettingsForm project={project} onSave={setProject} />
 						</TabsContent>
 						<TabsContent value="activity">
 							<ResourceActivity
@@ -117,44 +99,17 @@ function SettingsForm({
 	onSave,
 }: {
 	project: ProjectDto;
-	onSave: (
-		value: Pick<
-			ProjectDto,
-			"name" | "description" | "primaryDomain" | "version"
-		>,
-	) => void;
+	onSave: (value: ProjectDto) => void;
 }) {
 	const t = useTranslations("ProjectSettings");
 	const { organizationId, id } = project;
-	const [settings, setSettings] = useState<Settings>();
-	const [limited, setLimited] = useState(false);
-	const [loadError, setLoadError] = useState<ErrorKey>();
-	const [feedback, setFeedback] = useState<
-		ErrorKey | "invalidDomains" | "invalidDetails"
-	>();
+	const [feedback, setFeedback] = useState<ErrorKey | "invalidDetails">();
 	const [pending, setPending] = useState(false);
 	const [saved, setSaved] = useState(false);
-	useEffect(() => {
-		let active = true;
-		void api()
-			.projects.domains({ organizationId, id })
-			.then((result) => {
-				if (active) setSettings(result);
-			})
-			.catch((error) => {
-				if (!active) return;
-				const key = websiteError(error);
-				if (key === "denied") setLimited(true);
-				else setLoadError(key);
-			});
-		return () => {
-			active = false;
-		};
-	}, [organizationId, id]);
 
 	async function save(event: FormEvent<HTMLFormElement>) {
 		event.preventDefault();
-		if (pending || (!settings && !limited)) return;
+		if (pending) return;
 		const fields = new FormData(event.currentTarget);
 		const name = resourceName.safeParse(fields.get("name"));
 		const description = projectDescription.safeParse(fields.get("description"));
@@ -164,36 +119,15 @@ function SettingsForm({
 		setPending(true);
 		setFeedback(undefined);
 		try {
-			if (settings) {
-				const next = projectSettingsUpdate.safeParse({
+			onSave(
+				await api().projects.update({
+					organizationId,
 					id,
-					version: settings.version,
+					version: project.version,
 					name: name.data,
 					description: description.data,
-					primaryDomain: fields.get("primary"),
-					additionalDomains: String(fields.get("additional"))
-						.split(/\r?\n/)
-						.map((hostname) => hostname.trim())
-						.filter(Boolean),
-				});
-				if (!next.success) return setFeedback("invalidDomains");
-				const result = await api().projects.setDomains({
-					organizationId,
-					...next.data,
-				});
-				setSettings(result);
-				onSave(result);
-			} else {
-				onSave(
-					await api().projects.update({
-						organizationId,
-						id,
-						version: project.version,
-						name: name.data,
-						description: description.data,
-					}),
-				);
-			}
+				}),
+			);
 			setSaved(true);
 		} catch (error) {
 			setFeedback(websiteError(error));
@@ -202,103 +136,49 @@ function SettingsForm({
 		}
 	}
 
-	const value = settings ?? project;
 	return (
 		<div className="grid gap-4">
-			{loadError && (
-				<p role="alert" className="text-destructive">
-					{t(loadError)}
-				</p>
-			)}
-			{!settings && !limited && !loadError && (
-				<p role="status">{t("loading")}</p>
-			)}
-			{limited && (
-				<p className="text-muted-foreground">{t("domainsManageOnly")}</p>
-			)}
-			{(settings || limited) && (
-				<form
-					key={value.version}
-					className="grid max-w-lg gap-4"
-					onSubmit={save}
-				>
-					<div className="grid gap-2">
-						<label
-							htmlFor="settings-project-name"
-							className="text-[13px] font-medium"
-						>
-							{t("name")}
-						</label>
-						<Input
-							id="settings-project-name"
-							name="name"
-							defaultValue={value.name}
-							required
-							maxLength={80}
-							disabled={pending}
-						/>
-					</div>
-					<div className="grid gap-2">
-						<label
-							htmlFor="settings-project-description"
-							className="text-[13px] font-medium"
-						>
-							{t("description")}
-						</label>
-						<Textarea
-							id="settings-project-description"
-							name="description"
-							defaultValue={value.description}
-							rows={3}
-							maxLength={4000}
-							disabled={pending}
-						/>
-					</div>
-					{settings && (
-						<>
-							<div className="grid gap-2">
-								<label
-									htmlFor="primary-domain"
-									className="text-[13px] font-medium"
-								>
-									{t("primary")}
-								</label>
-								<Input
-									id="primary-domain"
-									name="primary"
-									defaultValue={settings.primaryDomain ?? ""}
-									placeholder="example.com"
-									required
-									maxLength={253}
-									disabled={pending}
-								/>
-							</div>
-							<div className="grid gap-2">
-								<label
-									htmlFor="additional-domains"
-									className="text-[13px] font-medium"
-								>
-									{t("additional")}
-								</label>
-								<Textarea
-									id="additional-domains"
-									name="additional"
-									defaultValue={settings.additionalDomains.join("\n")}
-									rows={4}
-									disabled={pending}
-								/>
-							</div>
-						</>
-					)}
-					<Button
-						type="submit"
-						className="justify-self-start"
-						disabled={pending}
+			<form
+				key={project.version}
+				className="grid max-w-lg gap-4"
+				onSubmit={save}
+			>
+				<div className="grid gap-2">
+					<label
+						htmlFor="settings-project-name"
+						className="text-[13px] font-medium"
 					>
-						{pending ? t("saving") : t("saveSettings")}
-					</Button>
-				</form>
-			)}
+						{t("name")}
+					</label>
+					<Input
+						id="settings-project-name"
+						name="name"
+						defaultValue={project.name}
+						required
+						maxLength={80}
+						disabled={pending}
+					/>
+				</div>
+				<div className="grid gap-2">
+					<label
+						htmlFor="settings-project-description"
+						className="text-[13px] font-medium"
+					>
+						{t("description")}
+					</label>
+					<Textarea
+						id="settings-project-description"
+						name="description"
+						defaultValue={project.description}
+						rows={3}
+						maxLength={4000}
+						disabled={pending}
+					/>
+				</div>
+				<Button type="submit" className="justify-self-start" disabled={pending}>
+					{pending ? t("saving") : t("saveSettings")}
+				</Button>
+			</form>
 			{feedback && (
 				<p role="alert" className="text-destructive">
 					{t(feedback)}

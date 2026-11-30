@@ -39,7 +39,6 @@ test("data jobs, restricted audit, personal preferences and deletion preparation
 				data: {
 					name: "CSV source project",
 					slug: "csv-source",
-					primaryDomain: "csv-source.example.test",
 					operationKey: randomUUID(),
 				},
 			},
