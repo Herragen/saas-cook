@@ -189,6 +189,30 @@ const options = {
 		);
 	},
 };
+const dashboardToggle = z
+	.enum(["true", "false"])
+	.default("true")
+	.transform((value) => value === "true");
+const dashboard = {
+	DASHBOARD_SEARCH_ENABLED: dashboardToggle,
+	DASHBOARD_CUSTOMERS_ENABLED: dashboardToggle,
+	DASHBOARD_BILLING_ENABLED: dashboardToggle,
+	DASHBOARD_API_KEYS_ENABLED: dashboardToggle,
+	DASHBOARD_DATA_ENABLED: dashboardToggle,
+};
+
+/** Validates the dashboard switches and returns only the booleans safe to send to the browser. */
+export function readDashboardFeatures(runtimeEnv: Environment = process.env) {
+	const env = createEnv({ ...options, server: dashboard, runtimeEnv });
+	return {
+		search: env.DASHBOARD_SEARCH_ENABLED,
+		customers: env.DASHBOARD_CUSTOMERS_ENABLED,
+		billing: env.DASHBOARD_BILLING_ENABLED,
+		keys: env.DASHBOARD_API_KEYS_ENABLED,
+		data: env.DASHBOARD_DATA_ENABLED,
+	};
+}
+
 export function readWebEnv(runtimeEnv: Environment = process.env) {
 	// Public values are runtime inputs too: reject invalid locale/branding before
 	// serving health checks or pages, without logging the supplied values.
@@ -211,6 +235,7 @@ export function readWebEnv(runtimeEnv: Environment = process.env) {
 				])
 				.default(100),
 			...identity,
+			...dashboard,
 			...authorization,
 			...billing,
 			...files,

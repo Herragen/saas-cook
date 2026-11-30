@@ -1,5 +1,6 @@
 import "@saas-cook/ui/styles.css";
 import { publicConfig } from "@saas-cook/config/client";
+import { readDashboardFeatures } from "@saas-cook/config/server";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { NextIntlClientProvider } from "next-intl";
@@ -33,7 +34,10 @@ export default async function LocaleLayout({
 				messages={await getMessages({ locale })}
 				timeZone="UTC"
 			>
-				<DashboardBrand name={publicConfig(process.env).appName}>
+				<DashboardBrand
+					name={publicConfig(process.env).appName}
+					features={readDashboardFeatures()}
+				>
 					{children}
 				</DashboardBrand>
 			</NextIntlClientProvider>

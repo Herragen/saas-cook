@@ -2,7 +2,7 @@
 import { Button, Checkbox } from "@saas-cook/ui";
 import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
-import { DashboardShell } from "../../components/dashboard-shell";
+import { useDashboardFeatures } from "../../components/dashboard-shell";
 import { Status, useOperation } from "../../components/feature-ui";
 import { api } from "../../lib/api-client";
 import { download } from "../../lib/download";
@@ -11,34 +11,26 @@ import "./privacy.css";
 
 type Client = ReturnType<typeof api>["privacy"];
 /**
- * Displays an organization's export/deletion workflow in its dashboard.
- * @param props - organizationId selects the organization; services verify current access.
- * @returns A dashboard with privacy controls and operation status feedback.
- */
-export function PrivacyPage({ organizationId }: { organizationId: string }) {
-	return (
-		<DashboardShell section="privacy" organizationId={organizationId}>
-			<PrivacySettings organizationId={organizationId} />
-		</DashboardShell>
-	);
-}
-/**
- * Displays privacy controls inside the account tab or organization dashboard.
- * @param props - Optional organizationId selects organization scope; omission selects the current account.
+ * Displays privacy controls inside the account tab or organization settings.
+ * @param props - Optional organizationId selects organization scope. Show organization analytics for managers; services enforce access.
  * @returns Privacy controls with explicit deletion preparation/confirmation and status feedback.
  * Services recheck fresh authentication, ownership and permissions before any destructive effect.
  */
 export function PrivacySettings({
 	organizationId,
+	showOrganizationAnalytics = false,
 }: {
 	organizationId?: string;
+	showOrganizationAnalytics?: boolean;
 }) {
 	const op = useOperation();
 	const [operationArea, setOperationArea] = useState<
 		"data" | "analytics" | "deletion"
 	>("deletion");
 	const { locale } = op;
+	const features = useDashboardFeatures();
 	const t = useTranslations("Privacy");
+	const showAnalytics = !organizationId || showOrganizationAnalytics;
 	const [obligations, setObligations] =
 			useState<Awaited<ReturnType<Client["previewDeletion"]>>>(),
 		[request, setRequest] =
@@ -64,10 +56,10 @@ export function PrivacySettings({
 	useEffect(() => {
 		void retry;
 		let active = true;
-		if (!organizationId) {
+		if (showAnalytics) {
 			setAnalyticsState("loading");
 			void api()
-				.analytics.preferences({ organizationId: null })
+				.analytics.preferences({ organizationId: organizationId ?? null })
 				.then((a) => {
 					if (active) {
 						setAnalytics(a);
@@ -81,7 +73,7 @@ export function PrivacySettings({
 		return () => {
 			active = false;
 		};
-	}, [organizationId, retry]);
+	}, [organizationId, retry, showAnalytics]);
 
 	function run(area: typeof operationArea, work: () => Promise<unknown>) {
 		if (op.busy) return;
@@ -109,97 +101,101 @@ export function PrivacySettings({
 				}
 			>
 				<div>
-					{organizationId ? <h1>{t("title")}</h1> : <h2>{t("title")}</h2>}
+					<h2>{t("title")}</h2>
 					<p>{organizationId ? t("organizationIntro") : t("accountIntro")}</p>
 				</div>
 			</header>
-			<section className="privacy-panel" aria-labelledby="privacy-data-title">
-				<div className="privacy-setting-row">
-					<div>
-						<h2 id="privacy-data-title">{t("dataTitle")}</h2>
-						<p>
-							{organizationId
-								? t("organizationExportDescription")
-								: t("personalExportDescription")}
-						</p>
+			{(!organizationId || features.data !== false) && (
+				<section className="privacy-panel" aria-labelledby="privacy-data-title">
+					<div className="privacy-setting-row">
+						<div>
+							<h2 id="privacy-data-title">{t("dataTitle")}</h2>
+							<p>
+								{organizationId
+									? t("organizationExportDescription")
+									: t("personalExportDescription")}
+							</p>
+						</div>
+						{organizationId ? (
+							<a
+								className="privacy-link"
+								href={`/${locale}/organizations/${organizationId}/data`}
+							>
+								{t("export")} <span aria-hidden="true">↗</span>
+							</a>
+						) : (
+							<Button
+								variant="secondary"
+								disabled={op.busy}
+								onClick={() =>
+									void run("data", async () =>
+										download(await api().privacy.exportAccount({})),
+									)
+								}
+							>
+								{t("personalExport")}
+							</Button>
+						)}
 					</div>
-					{organizationId ? (
-						<a
-							className="privacy-link"
-							href={`/${locale}/organizations/${organizationId}/data`}
-						>
-							{t("export")} <span aria-hidden="true">↗</span>
-						</a>
-					) : (
-						<Button
-							variant="secondary"
-							disabled={op.busy}
-							onClick={() =>
-								void run("data", async () =>
-									download(await api().privacy.exportAccount({})),
-								)
-							}
-						>
-							{t("personalExport")}
-						</Button>
-					)}
-				</div>
-				{operationStatus("data")}
-			</section>
+					{operationStatus("data")}
+				</section>
+			)}
 			{!organizationId && (
-				<>
-					<div className="privacy-panel">
-						<NotificationPreferences />
-					</div>
-					<section
-						className="privacy-panel"
-						aria-labelledby="privacy-analytics-title"
-					>
-						<h2 id="privacy-analytics-title">{t("analyticsTitle")}</h2>
-						<p>{t("analyticsDescription")}</p>
-						{analyticsState === "loading" && (
-							<p role="status">{t("loadingPreferences")}</p>
-						)}
-						{analyticsState === "error" && (
-							<div className="privacy-inline-feedback">
-								<p role="status">{t("preferencesUnavailable")}</p>
-								<Button
-									variant="secondary"
-									onClick={() => setRetry((value) => value + 1)}
-								>
-									{t("retry")}
-								</Button>
-							</div>
-						)}
-						{analyticsState === "ready" && analytics && (
-							<>
-								<label className="privacy-choice" htmlFor="privacy-analytics">
-									<Checkbox
-										id="privacy-analytics"
-										disabled={op.busy}
-										checked={analytics.enabled}
-										onCheckedChange={(checked) =>
-											void run("analytics", async () =>
-												setAnalytics(
-													await api().analytics.setPreference({
-														organizationId: null,
-														enabled: checked === true,
-														version: analytics.version,
-													}),
-												),
-											)
-										}
-									/>
-									<span>{t("analytics")}</span>
-								</label>
-								{!analytics.configured && (
-									<p className="privacy-note">{t("analyticsNotConfigured")}</p>
-								)}
-							</>
-						)}
-						{operationStatus("analytics")}
-					</section>
-				</>
+				<div className="privacy-panel">
+					<NotificationPreferences />
+				</div>
+			)}
+			{showAnalytics && (
+				<section
+					className="privacy-panel"
+					aria-labelledby="privacy-analytics-title"
+				>
+					<h2 id="privacy-analytics-title">{t("analyticsTitle")}</h2>
+					{!organizationId && <p>{t("analyticsDescription")}</p>}
+					{analyticsState === "loading" && (
+						<p role="status">{t("loadingPreferences")}</p>
+					)}
+					{analyticsState === "error" && (
+						<div className="privacy-inline-feedback">
+							<p role="status">{t("preferencesUnavailable")}</p>
+							<Button
+								variant="secondary"
+								onClick={() => setRetry((value) => value + 1)}
+							>
+								{t("retry")}
+							</Button>
+						</div>
+					)}
+					{analyticsState === "ready" && analytics && (
+						<>
+							<label className="privacy-choice" htmlFor="privacy-analytics">
+								<Checkbox
+									id="privacy-analytics"
+									disabled={op.busy}
+									checked={analytics.enabled}
+									onCheckedChange={(checked) =>
+										void run("analytics", async () =>
+											setAnalytics(
+												await api().analytics.setPreference({
+													organizationId: organizationId ?? null,
+													enabled: checked === true,
+													version: analytics.version,
+												}),
+											),
+										)
+									}
+								/>
+								<span>
+									{t(organizationId ? "organizationAnalytics" : "analytics")}
+								</span>
+							</label>
+							{!analytics.configured && (
+								<p className="privacy-note">{t("analyticsNotConfigured")}</p>
+							)}
+						</>
+					)}
+					{operationStatus("analytics")}
+				</section>
 			)}
 			<section
 				className="privacy-panel privacy-danger"

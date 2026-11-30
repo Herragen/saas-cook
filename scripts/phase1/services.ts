@@ -10,12 +10,14 @@ const openfga =
 	mode === "down" ||
 	backend === "openfga" ||
 	process.env.COMPOSE_PROFILES?.split(",").includes("openfga");
+const override = process.env.SERVICES_COMPOSE_OVERRIDE;
 const result = spawnSync(
 	"docker",
 	[
 		"compose",
 		"-f",
 		"infra/compose.yaml",
+		...(override ? ["-f", override] : []),
 		...(openfga ? ["--profile", "openfga"] : []),
 		mode,
 		...(mode === "up" ? ["-d", "--wait"] : []),

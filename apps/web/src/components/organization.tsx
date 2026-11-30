@@ -26,6 +26,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
+import { PrivacySettings } from "../features/privacy/page";
 import { resolveLocale } from "../i18n/locales";
 import { organizationDashboardCopy } from "../i18n/organization-dashboard";
 import { DashboardShell } from "./dashboard-shell";
@@ -36,7 +37,15 @@ type CommandInput = OrganizationCommand extends infer Command
 		? Omit<Command, "operationKey">
 		: never
 	: never;
-type Section = "members" | "invitations" | "teams" | "security" | "ownership";
+const sections = [
+	"members",
+	"invitations",
+	"teams",
+	"security",
+	"ownership",
+	"privacy",
+] as const;
+type Section = (typeof sections)[number];
 type Summary = Pick<OrganizationSnapshotDto, "organization" | "membership">;
 type Feedback = {
 	scope: string;
@@ -723,6 +732,7 @@ function SecurityPolicy({
 export function Organization({ organizationId }: { organizationId: string }) {
 	const { locale, t, copy } = useCopy();
 	const projects = useTranslations("Projects");
+	const navigation = useTranslations("Navigation");
 	const [snapshot, setSnapshot] = useState<OrganizationSnapshotDto | null>(
 		null,
 	);
@@ -749,20 +759,22 @@ export function Organization({ organizationId }: { organizationId: string }) {
 		const request = ++generation.current;
 		setLoading(true);
 		setLoadFailed(false);
+		let own: Summary | null = null;
 		try {
 			const api = createApiClient(`${window.location.origin}/api/rpc`);
-			const own = await api.organizations.summary({ organizationId });
+			own = await api.organizations.summary({ organizationId });
+			if (!mounted.current || request !== generation.current) return false;
+			setSummary(own);
 			const current = ["owner", "admin"].includes(own.membership.role)
 				? await api.organizations.get({ organizationId })
 				: null;
 			if (mounted.current && request === generation.current) {
-				setSummary(own);
 				setSnapshot(current);
 			}
 			return true;
 		} catch {
 			if (mounted.current && request === generation.current) {
-				setSummary(null);
+				if (!own) setSummary(null);
 				setSnapshot(null);
 				setLoadFailed(true);
 			}
@@ -792,12 +804,7 @@ export function Organization({ organizationId }: { organizationId: string }) {
 		}
 		function readSection() {
 			const hash = window.location.hash.slice(1);
-			if (
-				["members", "invitations", "teams", "security", "ownership"].includes(
-					hash,
-				)
-			)
-				setSection(hash as Section);
+			setSection(sections.find((section) => section === hash) ?? "members");
 		}
 		readSection();
 		window.addEventListener("hashchange", readSection);
@@ -900,7 +907,14 @@ export function Organization({ organizationId }: { organizationId: string }) {
 		{ id: "teams", label: t("teams") },
 		{ id: "security", label: t("security") },
 		{ id: "ownership", label: copy.ownership },
+		{ id: "privacy", label: navigation("privacy") },
 	];
+	const availableTabs = snapshot
+		? tabs
+		: tabs.filter(({ id }) => id === "members" || id === "privacy");
+	const activeSection = availableTabs.some(({ id }) => id === section)
+		? section
+		: "members";
 	const selectSection = (next: Section) => {
 		setSection(next);
 		window.history.replaceState(
@@ -1044,7 +1058,9 @@ export function Organization({ organizationId }: { organizationId: string }) {
 					)}
 				{loadFailed && !acceptance && (
 					<div className="dashboard-notice">
-						<p role="status">{copy.loadFailed}</p>
+						<p role="status">
+							{summary ? copy.snapshotFailed : copy.loadFailed}
+						</p>
 						<div className="org-inline-actions">
 							<Button
 								className="dashboard-secondary"
@@ -1057,8 +1073,59 @@ export function Organization({ organizationId }: { organizationId: string }) {
 						</div>
 					</div>
 				)}
+				{summary && (
+					<div className="org-tab-bar">
+						<div
+							className="dashboard-subnav org-tabs"
+							role="tablist"
+							aria-label={copy.navigation}
+						>
+							{availableTabs.map((tab, index) => (
+								<Button
+									variant="ghost"
+									size="plain"
+									type="button"
+									role="tab"
+									key={tab.id}
+									id={`org-tab-${tab.id}`}
+									aria-controls={`org-panel-${tab.id}`}
+									aria-selected={activeSection === tab.id}
+									tabIndex={activeSection === tab.id ? 0 : -1}
+									onClick={() => selectSection(tab.id)}
+									onKeyDown={(event) => {
+										let next = index;
+										if (event.key === "ArrowRight")
+											next = (index + 1) % availableTabs.length;
+										else if (event.key === "ArrowLeft")
+											next =
+												(index + availableTabs.length - 1) %
+												availableTabs.length;
+										else if (event.key === "Home") next = 0;
+										else if (event.key === "End")
+											next = availableTabs.length - 1;
+										else return;
+										event.preventDefault();
+										const target = availableTabs[next];
+										if (target) {
+											selectSection(target.id);
+											document.getElementById(`org-tab-${target.id}`)?.focus();
+										}
+									}}
+								>
+									{tab.label}
+								</Button>
+							))}
+						</div>
+					</div>
+				)}
 				{summary && !snapshot && (
-					<>
+					<div
+						className="org-panel"
+						id="org-panel-members"
+						role="tabpanel"
+						aria-labelledby="org-tab-members"
+						hidden={activeSection !== "members"}
+					>
 						<section
 							className="dashboard-section"
 							aria-labelledby="membership-heading"
@@ -1103,52 +1170,10 @@ export function Organization({ organizationId }: { organizationId: string }) {
 								confirm={confirm}
 							/>
 						</section>
-					</>
+					</div>
 				)}
 				{snapshot && (
 					<>
-						<div className="org-tab-bar">
-							<div
-								className="dashboard-subnav org-tabs"
-								role="tablist"
-								aria-label={copy.navigation}
-							>
-								{tabs.map((tab, index) => (
-									<Button
-										variant="ghost"
-										size="plain"
-										type="button"
-										role="tab"
-										key={tab.id}
-										id={`org-tab-${tab.id}`}
-										aria-controls={`org-panel-${tab.id}`}
-										aria-selected={section === tab.id}
-										tabIndex={section === tab.id ? 0 : -1}
-										onClick={() => selectSection(tab.id)}
-										onKeyDown={(event) => {
-											let next = index;
-											if (event.key === "ArrowRight")
-												next = (index + 1) % tabs.length;
-											else if (event.key === "ArrowLeft")
-												next = (index + tabs.length - 1) % tabs.length;
-											else if (event.key === "Home") next = 0;
-											else if (event.key === "End") next = tabs.length - 1;
-											else return;
-											event.preventDefault();
-											const target = tabs[next];
-											if (target) {
-												selectSection(target.id);
-												document
-													.getElementById(`org-tab-${target.id}`)
-													?.focus();
-											}
-										}}
-									>
-										{tab.label}
-									</Button>
-								))}
-							</div>
-						</div>
 						<section
 							className="org-panel"
 							id="org-panel-members"
@@ -1497,6 +1522,22 @@ export function Organization({ organizationId }: { organizationId: string }) {
 							</div>
 						</section>
 					</>
+				)}
+				{summary && (
+					<section
+						className="org-panel"
+						id="org-panel-privacy"
+						role="tabpanel"
+						aria-labelledby="org-tab-privacy"
+						hidden={activeSection !== "privacy"}
+					>
+						<PrivacySettings
+							organizationId={organizationId}
+							showOrganizationAnalytics={["owner", "admin"].includes(
+								summary.membership.role,
+							)}
+						/>
+					</section>
 				)}
 				<ConfirmDialog
 					value={confirmation}

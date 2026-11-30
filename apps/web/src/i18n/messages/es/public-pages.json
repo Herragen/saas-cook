@@ -91,7 +91,7 @@
 			"title": "Privacidad y notificaciones",
 			"intro": "Privacidad y preferencias reúne tu exportación personal, las notificaciones opcionales y tus preferencias de analítica.",
 			"steps": {
-				"open": "Abre Cuenta y selecciona la pestaña Privacidad. Las preferencias personales se aplican a tu cuenta; las de analítica de la organización se gestionan por separado en Integraciones y datos.",
+				"open": "Abre Cuenta y selecciona la pestaña Privacidad. Las preferencias personales se aplican a tu cuenta; las de analítica de la organización se gestionan por separado en Configuración de la organización → Privacidad.",
 				"notifications": "En Notificaciones opcionales, elige si quieres recibir un correo al terminar un trabajo de datos y si quieres ver avisos en la aplicación. Los cambios se guardan automáticamente. Lee el mensaje de estado antes de salir.",
 				"analytics": "En Analítica del producto, elige si permites la analítica opcional. Si la recopilación está desactivada en esta instalación, tu preferencia se guarda igualmente; seleccionarla no activa la recopilación por sí sola.",
 				"personalExport": "En Tus datos, selecciona Exportar mis datos para descargar tu perfil, preferencias y membresías. Usa la página Datos de la organización si necesitas sus registros."
@@ -102,7 +102,7 @@
 			"title": "Preparar la eliminación de una cuenta u organización",
 			"intro": "La eliminación separa la preparación de la confirmación. Revisa el alcance y los requisitos de propiedad antes de continuar.",
 			"steps": {
-				"export": "Descarga primero los datos y archivos que necesites. Para tu cuenta, abre Cuenta y selecciona Privacidad. Para una organización, abre Integraciones y datos y sigue el enlace Exportación y eliminación de la organización.",
+				"export": "Descarga primero los datos y archivos que necesites. Para tu cuenta, abre Cuenta y selecciona Privacidad. Para una organización, abre Configuración de la organización y selecciona Privacidad.",
 				"ownership": "Para eliminar tu cuenta, selecciona Comprobar propiedad. Resuelve cada elemento que necesite sucesor o eliminación: completa la transferencia a un sucesor activo y verificado, conserva otro propietario actual o termina antes la eliminación de esa organización. No basta con una propuesta de transferencia pendiente.",
 				"identity": "Usa Confirma tu identidad antes de continuar para abrir la reautenticación de la cuenta. Los pasos sensibles de eliminación requieren una confirmación reciente de identidad. Vuelve a la página de privacidad al terminar.",
 				"prepare": "Elige Preparar solicitud de eliminación. Prepararla no inicia la eliminación. Revisa la solicitud o elige Cancelar solicitud mientras siga pendiente de confirmación.",

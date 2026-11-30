@@ -101,6 +101,7 @@ test("data jobs, restricted audit, personal preferences and deletion preparation
 		await expect(
 			page.getByRole("table", { name: "Security events" }),
 		).toBeVisible();
+		await page.goto(`/en/organizations/${org.id}#privacy`);
 		await page
 			.getByLabel("Allow optional analytics for this organization")
 			.click();
@@ -145,13 +146,19 @@ test("data jobs, restricted audit, personal preferences and deletion preparation
 				() => document.documentElement.scrollWidth <= window.innerWidth,
 			),
 		).toBe(true);
-		await expect(
-			page.getByLabel("Permitir analítica opcional de esta organización"),
-		).toBeVisible();
 		await page.screenshot({
 			path: info.outputPath("data-jobs-settings-es-mobile.png"),
 			fullPage: true,
 		});
+		await page.goto(`/es/organizations/${org.id}#privacy`);
+		await expect(
+			page.getByRole("tab", { name: "Privacidad", selected: true }),
+		).toBeVisible();
+		const organizationAnalytics = page.getByLabel(
+			"Permitir analítica opcional de esta organización",
+		);
+		await expect(organizationAnalytics).toBeVisible();
+		await expect(organizationAnalytics).not.toBeChecked();
 		await page.goto(`/es/organizations/${org.id}/data`);
 		await expect(
 			page.getByRole("heading", { name: "Datos de la organización" }),

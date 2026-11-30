@@ -24,7 +24,7 @@ PostHog protocol reference: [API overview](https://posthog.com/docs/api), [perso
 - **Paid conversion:** eligible organization creation cohort with a first positive paid invoice, after reclassification corrections. Free plans/trials do not qualify.
 - **Retention:** the activated organization cohort, grouped by activation week; weeks 1–12 count later-week core activity only for cohorts with the entire observation week available. Empty denominators return null rates.
 
-Account and organization settings call the same preferences service. No client-supplied business event or tenant ID is trusted as analytics authority.
+The Privacy tabs in Account and Organization Settings call the same preferences service. Organization analytics preferences remain available to authorized managers when the Data dashboard switch is off. No client-supplied business event or tenant ID is trusted as analytics authority.
 
 ## Durable erasure verification
 

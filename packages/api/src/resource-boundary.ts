@@ -1,5 +1,6 @@
 import { ORPCError } from "@orpc/server";
 import { ApiKeyError, ResourceAuthorizationDenied } from "@saas-cook/authz";
+import { readDashboardFeatures } from "@saas-cook/config/server";
 import { BillingError } from "@saas-cook/db/billing";
 import { type ResourceActor, ResourceError } from "@saas-cook/db/resources";
 import { TenancyError, type TenantActor } from "@saas-cook/db/tenancy";
@@ -23,7 +24,10 @@ export async function resourceOperation<T>(
 		const request = context.request;
 		if (!request) throw failure("UNAUTHORIZED");
 		const authorization = request.headers.get("authorization");
-		if (request.headers.has("authorization") && !capability.serviceAccounts)
+		if (
+			request.headers.has("authorization") &&
+			(!capability.serviceAccounts || !readDashboardFeatures().keys)
+		)
 			throw failure("FORBIDDEN");
 		if (!authorization && !request.headers.get("cookie"))
 			throw failure("UNAUTHORIZED");

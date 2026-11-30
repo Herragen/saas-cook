@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { expect, test } from "@playwright/test";
+import { readDashboardFeatures } from "@saas-cook/config/server";
 import {
 	type CustomerFixtureEnv,
 	customerFixtureRuntime,
@@ -115,7 +116,34 @@ test("privacy settings recover from loading failures, persist preferences and gu
 			path: info.outputPath("privacy-account-desktop.png"),
 			fullPage: true,
 		});
-		await page.goto(`/en/organizations/${org.id}/privacy`);
+		await page.goto(`/en/organizations/${org.id}`);
+		await page.getByRole("tab", { name: "Ownership", exact: true }).focus();
+		await page.keyboard.press("ArrowRight");
+		await expect(
+			page.getByRole("tab", { name: "Privacy", selected: true }),
+		).toBeFocused();
+		await expect(page).toHaveURL(`/en/organizations/${org.id}#privacy`);
+		const organizationAnalytics = page.getByRole("checkbox", {
+			name: "Allow optional analytics for this organization",
+		});
+		await expect(organizationAnalytics).toBeChecked();
+		await organizationAnalytics.click();
+		await expect(organizationAnalytics).not.toBeChecked();
+		await page.route("**/api/rpc/organizations/get", (route) =>
+			route.fulfill({ status: 503, body: "Management snapshot unavailable" }),
+		);
+		await page.reload();
+		await expect(
+			page.getByText(
+				"We couldn’t load the organization’s management details. Try again.",
+			),
+		).toBeVisible();
+		await expect(
+			page.getByRole("tab", { name: "Privacy", selected: true }),
+		).toBeVisible();
+		await expect(organizationAnalytics).toBeVisible();
+		await expect(organizationAnalytics).not.toBeChecked();
+
 		await page
 			.getByRole("button", { name: "Prepare deletion request" })
 			.click();
@@ -137,9 +165,21 @@ test("privacy settings recover from loading failures, persist preferences and gu
 		await page.setViewportSize({ width: 390, height: 844 });
 		await page.emulateMedia({ colorScheme: "dark" });
 		await page.goto(`/es/organizations/${org.id}/privacy`);
+		await expect(page).toHaveURL(`/es/organizations/${org.id}#privacy`);
 		await expect(
-			page.getByRole("link", { name: "Exportar datos" }),
-		).toHaveAttribute("href", `/es/organizations/${org.id}/data`);
+			page.getByRole("tab", { name: "Privacidad", selected: true }),
+		).toBeVisible();
+		const organizationExport = page.getByRole("link", {
+			name: "Exportar datos",
+		});
+		if (!readDashboardFeatures().data) {
+			await expect(organizationExport).toHaveCount(0);
+		} else {
+			await expect(organizationExport).toHaveAttribute(
+				"href",
+				`/es/organizations/${org.id}/data`,
+			);
+		}
 		await page
 			.getByRole("button", { name: "Preparar solicitud de eliminación" })
 			.click();

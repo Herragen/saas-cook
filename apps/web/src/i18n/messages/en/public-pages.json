@@ -91,7 +91,7 @@
 			"title": "Privacy and notifications",
 			"intro": "Privacy and preferences keeps your personal export, optional notifications, and analytics choices in one place.",
 			"steps": {
-				"open": "Open Account and select the Privacy tab. Personal preferences apply to your account; organization analytics choices are managed separately in Integrations and data.",
+				"open": "Open Account and select the Privacy tab. Personal preferences apply to your account; organization analytics choices are managed separately in Organization Settings → Privacy.",
 				"notifications": "Under Optional notifications, choose whether to receive an email when a data job finishes and whether to see in-app updates. Changes save automatically. Read the status message before leaving the page.",
 				"analytics": "Under Product analytics, choose whether to allow optional product analytics. If collection is disabled for this installation, your preference is still saved; selecting it does not enable collection by itself.",
 				"personalExport": "Under Your data, select Export my account data to download your profile, preferences, and memberships. Use the organization Data page instead when you need organization records."
@@ -102,7 +102,7 @@
 			"title": "Prepare account or organization deletion",
 			"intro": "Deletion has separate preparation and confirmation steps. Review the scope and ownership requirements before continuing.",
 			"steps": {
-				"export": "Download the data and files you need first. For your account, open Account and select Privacy. For an organization, open Integrations and data and follow Organization export and deletion.",
+				"export": "Download the data and files you need first. For your account, open Account and select Privacy. For an organization, open Organization settings and select Privacy.",
 				"ownership": "For account deletion, select Check ownership. Resolve every Needs successor or deletion item: complete a transfer to an active verified successor, retain another current owner, or complete the organization’s separate deletion first. A pending transfer nomination is not enough.",
 				"identity": "Use Confirm your identity before continuing to open account reauthentication. Sensitive deletion steps require a recent identity confirmation. Return to the privacy page after completing it.",
 				"prepare": "Choose Prepare deletion request. Preparing does not start deletion. Review the request, or choose Cancel request while it is still awaiting confirmation.",

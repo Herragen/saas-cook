@@ -1,5 +1,6 @@
 import { implement, ORPCError } from "@orpc/server";
 import { contract } from "@saas-cook/api-contracts";
+import { readDashboardFeatures } from "@saas-cook/config/server";
 import { exampleCustomerHandlers } from "./example-customers/handlers";
 import {
 	humanOperation,
@@ -16,23 +17,39 @@ import {
 } from "./tenancy";
 
 const api = implement(contract).$context<RequestContext>();
+function requireFeature(
+	feature: keyof ReturnType<typeof readDashboardFeatures>,
+) {
+	return api.middleware(({ context, next }) => {
+		const features = readDashboardFeatures();
+		if (!features[feature])
+			throw new ORPCError("NOT_FOUND", {
+				data: { requestId: context.requestId },
+			});
+		return next();
+	});
+}
+
 export const router = api.router({
 	dataJobs: {
-		list: api.dataJobs.list.handler(({ context, input: { organizationId } }) =>
-			resourceOperation(
-				context,
-				organizationId,
-				{ mutate: false, serviceAccounts: false },
-				async (runtime, a) => {
-					if ("kind" in a) throw new ORPCError("FORBIDDEN");
-					const r = runtime.platformModules;
-					if (!r) throw new ORPCError("SERVICE_UNAVAILABLE");
-					return r.dataJobs.list(a, organizationId);
-				},
+		list: api.dataJobs.list
+			.use(requireFeature("data"))
+			.handler(({ context, input: { organizationId } }) =>
+				resourceOperation(
+					context,
+					organizationId,
+					{ mutate: false, serviceAccounts: false },
+					async (runtime, a) => {
+						if ("kind" in a) throw new ORPCError("FORBIDDEN");
+						const r = runtime.platformModules;
+						if (!r) throw new ORPCError("SERVICE_UNAVAILABLE");
+						return r.dataJobs.list(a, organizationId);
+					},
+				),
 			),
-		),
-		dryRun: api.dataJobs.dryRun.handler(
-			({ context, input: { organizationId, ...input } }) =>
+		dryRun: api.dataJobs.dryRun
+			.use(requireFeature("data"))
+			.handler(({ context, input: { organizationId, ...input } }) =>
 				resourceOperation(
 					context,
 					organizationId,
@@ -44,9 +61,10 @@ export const router = api.router({
 						return r.dataJobs.dryRun(a, organizationId, input);
 					},
 				),
-		),
-		start: api.dataJobs.start.handler(
-			({ context, input: { organizationId, ...input } }) =>
+			),
+		start: api.dataJobs.start
+			.use(requireFeature("data"))
+			.handler(({ context, input: { organizationId, ...input } }) =>
 				resourceOperation(
 					context,
 					organizationId,
@@ -58,9 +76,10 @@ export const router = api.router({
 						return r.dataJobs.start(a, organizationId, input);
 					},
 				),
-		),
-		cancel: api.dataJobs.cancel.handler(
-			({ context, input: { organizationId, ...input } }) =>
+			),
+		cancel: api.dataJobs.cancel
+			.use(requireFeature("data"))
+			.handler(({ context, input: { organizationId, ...input } }) =>
 				resourceOperation(
 					context,
 					organizationId,
@@ -72,9 +91,10 @@ export const router = api.router({
 						return r.dataJobs.cancel(a, organizationId, input.id);
 					},
 				),
-		),
-		resume: api.dataJobs.resume.handler(
-			({ context, input: { organizationId, ...input } }) =>
+			),
+		resume: api.dataJobs.resume
+			.use(requireFeature("data"))
+			.handler(({ context, input: { organizationId, ...input } }) =>
 				resourceOperation(
 					context,
 					organizationId,
@@ -86,9 +106,10 @@ export const router = api.router({
 						return r.dataJobs.resume(a, organizationId, input.id);
 					},
 				),
-		),
-		download: api.dataJobs.download.handler(
-			({ context, input: { organizationId, ...input } }) =>
+			),
+		download: api.dataJobs.download
+			.use(requireFeature("data"))
+			.handler(({ context, input: { organizationId, ...input } }) =>
 				resourceOperation(
 					context,
 					organizationId,
@@ -100,7 +121,7 @@ export const router = api.router({
 						return r.dataJobs.download(a, organizationId, input.id);
 					},
 				),
-		),
+			),
 	},
 	privacy: {
 		exportAccount: api.privacy.exportAccount.handler(({ context }) =>
@@ -279,8 +300,9 @@ export const router = api.router({
 		),
 	},
 	organizationSettings: {
-		webhooks: api.organizationSettings.webhooks.handler(
-			({ context, input: { organizationId } }) =>
+		webhooks: api.organizationSettings.webhooks
+			.use(requireFeature("data"))
+			.handler(({ context, input: { organizationId } }) =>
 				resourceOperation(
 					context,
 					organizationId,
@@ -292,9 +314,10 @@ export const router = api.router({
 						return r.organizationSettings.webhooks(a, organizationId);
 					},
 				),
-		),
-		createWebhook: api.organizationSettings.createWebhook.handler(
-			({ context, input: { organizationId, ...input } }) =>
+			),
+		createWebhook: api.organizationSettings.createWebhook
+			.use(requireFeature("data"))
+			.handler(({ context, input: { organizationId, ...input } }) =>
 				resourceOperation(
 					context,
 					organizationId,
@@ -306,9 +329,10 @@ export const router = api.router({
 						return r.organizationSettings.addWebhook(a, organizationId, input);
 					},
 				),
-		),
-		webhookCommand: api.organizationSettings.webhookCommand.handler(
-			({ context, input: { organizationId, ...input } }) =>
+			),
+		webhookCommand: api.organizationSettings.webhookCommand
+			.use(requireFeature("data"))
+			.handler(({ context, input: { organizationId, ...input } }) =>
 				resourceOperation(
 					context,
 					organizationId,
@@ -324,9 +348,10 @@ export const router = api.router({
 						);
 					},
 				),
-		),
-		webhookDeliveries: api.organizationSettings.webhookDeliveries.handler(
-			({ context, input: { organizationId, ...input } }) =>
+			),
+		webhookDeliveries: api.organizationSettings.webhookDeliveries
+			.use(requireFeature("data"))
+			.handler(({ context, input: { organizationId, ...input } }) =>
 				resourceOperation(
 					context,
 					organizationId,
@@ -342,9 +367,10 @@ export const router = api.router({
 						);
 					},
 				),
-		),
-		integrations: api.organizationSettings.integrations.handler(
-			({ context, input: { organizationId } }) =>
+			),
+		integrations: api.organizationSettings.integrations
+			.use(requireFeature("data"))
+			.handler(({ context, input: { organizationId } }) =>
 				resourceOperation(
 					context,
 					organizationId,
@@ -356,9 +382,10 @@ export const router = api.router({
 						return r.organizationSettings.integrations(a, organizationId);
 					},
 				),
-		),
-		createIntegration: api.organizationSettings.createIntegration.handler(
-			({ context, input: { organizationId, ...input } }) =>
+			),
+		createIntegration: api.organizationSettings.createIntegration
+			.use(requireFeature("data"))
+			.handler(({ context, input: { organizationId, ...input } }) =>
 				resourceOperation(
 					context,
 					organizationId,
@@ -374,9 +401,10 @@ export const router = api.router({
 						);
 					},
 				),
-		),
-		integrationCommand: api.organizationSettings.integrationCommand.handler(
-			({ context, input: { organizationId, ...input } }) =>
+			),
+		integrationCommand: api.organizationSettings.integrationCommand
+			.use(requireFeature("data"))
+			.handler(({ context, input: { organizationId, ...input } }) =>
 				resourceOperation(
 					context,
 					organizationId,
@@ -392,9 +420,10 @@ export const router = api.router({
 						);
 					},
 				),
-		),
-		auditGrants: api.organizationSettings.auditGrants.handler(
-			({ context, input: { organizationId } }) =>
+			),
+		auditGrants: api.organizationSettings.auditGrants
+			.use(requireFeature("data"))
+			.handler(({ context, input: { organizationId } }) =>
 				resourceOperation(
 					context,
 					organizationId,
@@ -406,9 +435,10 @@ export const router = api.router({
 						return r.organizationSettings.auditGrants(a, organizationId);
 					},
 				),
-		),
-		grantAudit: api.organizationSettings.grantAudit.handler(
-			({ context, input: { organizationId, ...input } }) =>
+			),
+		grantAudit: api.organizationSettings.grantAudit
+			.use(requireFeature("data"))
+			.handler(({ context, input: { organizationId, ...input } }) =>
 				resourceOperation(
 					context,
 					organizationId,
@@ -420,9 +450,10 @@ export const router = api.router({
 						return r.organizationSettings.grantAudit(a, organizationId, input);
 					},
 				),
-		),
-		audit: api.organizationSettings.audit.handler(
-			({ context, input: { organizationId, ...input } }) =>
+			),
+		audit: api.organizationSettings.audit
+			.use(requireFeature("data"))
+			.handler(({ context, input: { organizationId, ...input } }) =>
 				resourceOperation(
 					context,
 					organizationId,
@@ -434,9 +465,10 @@ export const router = api.router({
 						return r.organizationSettings.audit(a, organizationId, input);
 					},
 				),
-		),
-		flags: api.organizationSettings.flags.handler(
-			({ context, input: { organizationId } }) =>
+			),
+		flags: api.organizationSettings.flags
+			.use(requireFeature("data"))
+			.handler(({ context, input: { organizationId } }) =>
 				resourceOperation(
 					context,
 					organizationId,
@@ -448,7 +480,7 @@ export const router = api.router({
 						return r.flags(a, organizationId);
 					},
 				),
-		),
+			),
 	},
 	files: {
 		list: api.files.list.handler(
@@ -511,8 +543,9 @@ export const router = api.router({
 		),
 	},
 	platform: {
-		accounts: api.platform.accounts.handler(
-			({ context, input: { organizationId, ...input } }) =>
+		accounts: api.platform.accounts
+			.use(requireFeature("keys"))
+			.handler(({ context, input: { organizationId, ...input } }) =>
 				resourceOperation(
 					context,
 					organizationId,
@@ -522,9 +555,10 @@ export const router = api.router({
 						return runtime.platform.accounts(actor, organizationId, input);
 					},
 				),
-		),
-		keys: api.platform.keys.handler(
-			({ context, input: { organizationId, ...input } }) =>
+			),
+		keys: api.platform.keys
+			.use(requireFeature("keys"))
+			.handler(({ context, input: { organizationId, ...input } }) =>
 				resourceOperation(
 					context,
 					organizationId,
@@ -534,9 +568,10 @@ export const router = api.router({
 						return runtime.platform.keys(actor, organizationId, input);
 					},
 				),
-		),
-		search: api.platform.search.handler(
-			({ context, input: { organizationId, ...input } }) =>
+			),
+		search: api.platform.search
+			.use(requireFeature("search"))
+			.handler(({ context, input: { organizationId, ...input } }) =>
 				resourceOperation(
 					context,
 					organizationId,
@@ -546,7 +581,7 @@ export const router = api.router({
 						return runtime.platform.search(actor, organizationId, input);
 					},
 				),
-		),
+			),
 		activity: api.platform.activity.handler(
 			({ context, input: { organizationId, ...input } }) =>
 				resourceOperation(
@@ -561,27 +596,33 @@ export const router = api.router({
 		),
 	},
 	billing: {
-		get: api.billing.get.handler(({ context, input }) =>
-			resourceOperation(
-				context,
-				input.organizationId,
-				{ mutate: false, serviceAccounts: false },
-				(runtime, actor) => {
-					if ("kind" in actor) throw new Error("Authorization denied");
-					return runtime.billing.get(actor, input.organizationId);
-				},
+		get: api.billing.get
+			.use(requireFeature("billing"))
+			.handler(({ context, input }) =>
+				resourceOperation(
+					context,
+					input.organizationId,
+					{ mutate: false, serviceAccounts: false },
+					(runtime, actor) => {
+						if ("kind" in actor) throw new Error("Authorization denied");
+						return runtime.billing.get(actor, input.organizationId);
+					},
+				),
 			),
-		),
-		preview: api.billing.preview.handler(({ context, input }) =>
-			humanOperation(context, input.organizationId, (runtime, actor) =>
-				runtime.billing.preview(actor, input.organizationId, input.selection),
+		preview: api.billing.preview
+			.use(requireFeature("billing"))
+			.handler(({ context, input }) =>
+				humanOperation(context, input.organizationId, (runtime, actor) =>
+					runtime.billing.preview(actor, input.organizationId, input.selection),
+				),
 			),
-		),
-		command: api.billing.command.handler(({ context, input }) =>
-			humanOperation(context, input.organizationId, (runtime, actor) =>
-				runtime.billing.command(actor, input.organizationId, input.command),
+		command: api.billing.command
+			.use(requireFeature("billing"))
+			.handler(({ context, input }) =>
+				humanOperation(context, input.organizationId, (runtime, actor) =>
+					runtime.billing.command(actor, input.organizationId, input.command),
+				),
 			),
-		),
 	},
 	organizations: {
 		summary: api.organizations.summary.handler(({ context, input }) =>
@@ -680,44 +721,75 @@ export const router = api.router({
 		),
 	},
 	serviceAccounts: {
-		create: api.serviceAccounts.create.handler(({ context, input }) =>
-			humanOperation(context, input.organizationId, (runtime, actor) =>
-				runtime.keys.createAccount(actor, input.organizationId, input),
+		create: api.serviceAccounts.create
+			.use(requireFeature("keys"))
+			.handler(({ context, input }) =>
+				humanOperation(context, input.organizationId, (runtime, actor) =>
+					runtime.keys.createAccount(actor, input.organizationId, input),
+				),
 			),
-		),
-		setStatus: api.serviceAccounts.setStatus.handler(({ context, input }) =>
-			humanOperation(context, input.organizationId, (runtime, actor) =>
-				runtime.keys.setAccountStatus(actor, input.organizationId, input),
+		setStatus: api.serviceAccounts.setStatus
+			.use(requireFeature("keys"))
+			.handler(({ context, input }) =>
+				humanOperation(context, input.organizationId, (runtime, actor) =>
+					runtime.keys.setAccountStatus(actor, input.organizationId, input),
+				),
 			),
-		),
-		issue: api.serviceAccounts.issue.handler(({ context, input }) =>
-			humanOperation(context, input.organizationId, async (runtime, actor) => {
-				const issued = await runtime.keys.issue(actor, input.organizationId, {
-					...input,
-					expiresAt: new Date(input.expiresAt),
-				});
-				return { ...issued, expiresAt: issued.expiresAt };
-			}),
-		),
-		rotate: api.serviceAccounts.rotate.handler(({ context, input }) =>
-			humanOperation(context, input.organizationId, async (runtime, actor) => {
-				const issued = await runtime.keys.rotate(actor, input.organizationId, {
-					...input,
-					expiresAt: new Date(input.expiresAt),
-				});
-				return { ...issued, expiresAt: issued.expiresAt };
-			}),
-		),
-		revoke: api.serviceAccounts.revoke.handler(({ context, input }) =>
-			humanOperation(context, input.organizationId, async (runtime, actor) => {
-				await runtime.keys.revoke(actor, input.organizationId, input.keyId);
-				return { ok: true as const };
-			}),
-		),
+		issue: api.serviceAccounts.issue
+			.use(requireFeature("keys"))
+			.handler(({ context, input }) =>
+				humanOperation(
+					context,
+					input.organizationId,
+					async (runtime, actor) => {
+						const issued = await runtime.keys.issue(
+							actor,
+							input.organizationId,
+							{
+								...input,
+								expiresAt: new Date(input.expiresAt),
+							},
+						);
+						return { ...issued, expiresAt: issued.expiresAt };
+					},
+				),
+			),
+		rotate: api.serviceAccounts.rotate
+			.use(requireFeature("keys"))
+			.handler(({ context, input }) =>
+				humanOperation(
+					context,
+					input.organizationId,
+					async (runtime, actor) => {
+						const issued = await runtime.keys.rotate(
+							actor,
+							input.organizationId,
+							{
+								...input,
+								expiresAt: new Date(input.expiresAt),
+							},
+						);
+						return { ...issued, expiresAt: issued.expiresAt };
+					},
+				),
+			),
+		revoke: api.serviceAccounts.revoke
+			.use(requireFeature("keys"))
+			.handler(({ context, input }) =>
+				humanOperation(
+					context,
+					input.organizationId,
+					async (runtime, actor) => {
+						await runtime.keys.revoke(actor, input.organizationId, input.keyId);
+						return { ok: true as const };
+					},
+				),
+			),
 	},
 	exampleCustomers: {
-		list: api.exampleCustomers.list.handler(
-			({ context, input: { organizationId, ...input } }) =>
+		list: api.exampleCustomers.list
+			.use(requireFeature("customers"))
+			.handler(({ context, input: { organizationId, ...input } }) =>
 				resourceOperation(
 					context,
 					organizationId,
@@ -725,9 +797,10 @@ export const router = api.router({
 					(runtime, actor) =>
 						exampleCustomerHandlers.list(runtime, actor, organizationId, input),
 				),
-		),
-		get: api.exampleCustomers.get.handler(
-			({ context, input: { organizationId, ...input } }) =>
+			),
+		get: api.exampleCustomers.get
+			.use(requireFeature("customers"))
+			.handler(({ context, input: { organizationId, ...input } }) =>
 				resourceOperation(
 					context,
 					organizationId,
@@ -735,9 +808,10 @@ export const router = api.router({
 					(runtime, actor) =>
 						exampleCustomerHandlers.get(runtime, actor, organizationId, input),
 				),
-		),
-		create: api.exampleCustomers.create.handler(
-			({ context, input: { organizationId, ...input } }) =>
+			),
+		create: api.exampleCustomers.create
+			.use(requireFeature("customers"))
+			.handler(({ context, input: { organizationId, ...input } }) =>
 				resourceOperation(
 					context,
 					organizationId,
@@ -750,9 +824,10 @@ export const router = api.router({
 							input,
 						),
 				),
-		),
-		update: api.exampleCustomers.update.handler(
-			({ context, input: { organizationId, ...input } }) =>
+			),
+		update: api.exampleCustomers.update
+			.use(requireFeature("customers"))
+			.handler(({ context, input: { organizationId, ...input } }) =>
 				resourceOperation(
 					context,
 					organizationId,
@@ -765,9 +840,10 @@ export const router = api.router({
 							input,
 						),
 				),
-		),
-		delete: api.exampleCustomers.delete.handler(
-			({ context, input: { organizationId, ...input } }) =>
+			),
+		delete: api.exampleCustomers.delete
+			.use(requireFeature("customers"))
+			.handler(({ context, input: { organizationId, ...input } }) =>
 				resourceOperation(
 					context,
 					organizationId,
@@ -780,7 +856,7 @@ export const router = api.router({
 							input,
 						),
 				),
-		),
+			),
 	},
 	diagnostics: {
 		echo: api.diagnostics.echo.handler(({ context, input }) =>

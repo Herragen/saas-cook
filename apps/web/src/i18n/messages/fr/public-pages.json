@@ -91,7 +91,7 @@
 			"title": "Confidentialité et notifications",
 			"intro": "La section Confidentialité et préférences regroupe l’export de vos données personnelles, les notifications facultatives et vos choix concernant l’analyse de l’utilisation.",
 			"steps": {
-				"open": "Ouvrez Compte et sélectionnez l’onglet Confidentialité. Les préférences personnelles s’appliquent à votre compte. Les choix d’analyse de l’organisation se gèrent séparément dans Intégrations et données.",
+				"open": "Ouvrez Compte et sélectionnez l’onglet Confidentialité. Les préférences personnelles s’appliquent à votre compte. Les choix d’analyse de l’organisation se gèrent séparément dans les paramètres de l’organisation → Confidentialité.",
 				"notifications": "Dans Notifications facultatives, choisissez si vous souhaitez recevoir un e-mail à la fin d’un traitement de données et voir les mises à jour dans l’application. Les changements sont enregistrés automatiquement. Lisez le message d’état avant de quitter la page.",
 				"analytics": "Dans Analyse de l’utilisation du produit, choisissez si vous autorisez l’analyse facultative. Si la collecte est désactivée pour cette installation, votre préférence est tout de même enregistrée sans activer la collecte.",
 				"personalExport": "Dans Vos données, sélectionnez Exporter les données de mon compte pour télécharger votre profil, vos préférences et vos adhésions. Pour les données de l’organisation, utilisez sa page Données."
@@ -102,7 +102,7 @@
 			"title": "Préparer la suppression d’un compte ou d’une organisation",
 			"intro": "La suppression comporte une étape de préparation et une étape de confirmation. Vérifiez le périmètre de la suppression et les conditions liées aux propriétaires avant de continuer.",
 			"steps": {
-				"export": "Téléchargez d’abord les données et les fichiers dont vous avez besoin. Pour votre compte, ouvrez Compte puis Confidentialité. Pour une organisation, ouvrez Intégrations et données, puis suivez Export et suppression de l’organisation.",
+				"export": "Téléchargez d’abord les données et les fichiers dont vous avez besoin. Pour votre compte, ouvrez Compte puis Confidentialité. Pour une organisation, ouvrez les paramètres de l’organisation, puis sélectionnez Confidentialité.",
 				"ownership": "Pour supprimer votre compte, choisissez Vérifier les responsabilités de propriétaire. Pour chaque élément Successeur ou suppression nécessaire, transférez la propriété à un successeur actif et vérifié, conservez un autre propriétaire actuel ou terminez d’abord la suppression de l’organisation. Une nomination en attente ne suffit pas.",
 				"identity": "Utilisez Confirmez votre identité avant de continuer pour vous authentifier à nouveau. Les étapes sensibles de suppression exigent une confirmation d’identité récente. Revenez ensuite à la page Confidentialité.",
 				"prepare": "Choisissez Préparer une demande de suppression. Cette étape ne lance pas la suppression. Vérifiez la demande ou choisissez Annuler la demande tant qu’elle est en attente de confirmation.",

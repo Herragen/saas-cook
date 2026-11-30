@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { publicConfig } from "./client";
 import {
+	readDashboardFeatures,
 	readMigrationEnv,
 	readServeEnv,
 	readWebEnv,
@@ -182,4 +183,21 @@ it("defaults to RBAC without OpenFGA and requires explicit OpenFGA configuration
 		readWebEnv({ ...valid, AUTHORIZATION_BACKEND: "openfga" })
 			.AUTHORIZATION_BACKEND,
 	).toBe("openfga");
+});
+
+it("defaults every dashboard feature on and validates switches at web startup", () => {
+	expect(readDashboardFeatures({})).toEqual({
+		search: true,
+		customers: true,
+		billing: true,
+		keys: true,
+		data: true,
+	});
+	expect(readDashboardFeatures({ DASHBOARD_SEARCH_ENABLED: "false" })).toEqual({
+		...readDashboardFeatures({}),
+		search: false,
+	});
+	expect(() =>
+		readWebEnv({ ...valid, DASHBOARD_SEARCH_ENABLED: "off" }),
+	).toThrow("Invalid runtime configuration");
 });

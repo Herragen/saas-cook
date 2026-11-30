@@ -1,6 +1,7 @@
 "use client";
 
 import { createApiClient } from "@saas-cook/api/client";
+import type { readDashboardFeatures } from "@saas-cook/config/server";
 import { Button, NativeSelect, NativeSelectOption } from "@saas-cook/ui";
 import { useLocale, useTranslations } from "next-intl";
 import {
@@ -22,15 +23,29 @@ import { identityClient } from "../lib/identity-client";
 import "./dashboard.css";
 import { UserAvatar } from "./user-avatar";
 
+type DashboardFeatures = ReturnType<typeof readDashboardFeatures>;
+const Features = createContext<Partial<DashboardFeatures>>({});
+
+/** Returns the dashboard feature switches supplied by the server layout. */
+export function useDashboardFeatures() {
+	return useContext(Features);
+}
+
 const AppName = createContext("SaaS Cook");
 export function DashboardBrand({
 	name,
+	features = {},
 	children,
 }: {
 	name: string;
+	features?: Partial<DashboardFeatures>;
 	children: ReactNode;
 }) {
-	return <AppName.Provider value={name}>{children}</AppName.Provider>;
+	return (
+		<AppName.Provider value={name}>
+			<Features.Provider value={features}>{children}</Features.Provider>
+		</AppName.Provider>
+	);
 }
 
 function NavigationIcon({
@@ -46,8 +61,7 @@ function NavigationIcon({
 		| "search"
 		| "keys"
 		| "data"
-		| "settings"
-		| "privacy";
+		| "settings";
 }) {
 	const icons = {
 		account: (
@@ -101,12 +115,6 @@ function NavigationIcon({
 				<circle cx="20" cy="16" r="3" />
 			</>
 		),
-		privacy: (
-			<>
-				<path d="m12 2 8 4v6c0 5-8 10-8 10S4 17 4 12V6l8-4Z" />
-				<path d="m8 12 3 3 5-6" />
-			</>
-		),
 	};
 	return (
 		<svg
@@ -139,8 +147,7 @@ export function DashboardShell({
 		| "search"
 		| "keys"
 		| "data"
-		| "settings"
-		| "privacy";
+		| "settings";
 	organizationId?: string;
 	children: ReactNode;
 	onLocaleChange?: (locale: Locale) => void;
@@ -218,8 +225,7 @@ export function DashboardFrame({
 		| "search"
 		| "keys"
 		| "data"
-		| "settings"
-		| "privacy";
+		| "settings";
 	organizationId?: string;
 	children: ReactNode;
 	organizations: Array<{ id: string; name: string }>;
@@ -238,26 +244,33 @@ export function DashboardFrame({
 	const copy = dashboardMessages[locale];
 	const phase6 = useTranslations("Navigation");
 	const sectionLabel =
-		section === "search" ||
-		section === "keys" ||
-		section === "data" ||
-		section === "privacy"
+		section === "search" || section === "keys" || section === "data"
 			? phase6(section)
 			: copy[section];
 	const name = useContext(AppName);
 	const [open, setOpen] = useState(false);
 	const current = organizations.find((item) => item.id === organizationId);
 	const organizationPath = `/${locale}/organizations/${organizationId}`;
-	const link = (kind: typeof section, label: string, href: string) => (
-		<a
-			className="dashboard-nav-link"
-			href={href}
-			aria-current={section === kind ? "page" : undefined}
-		>
-			<NavigationIcon kind={kind} />
-			<span>{label}</span>
-		</a>
-	);
+	const features = useDashboardFeatures();
+	const sectionVisibility = {
+		...features,
+		account: true,
+		organization: true,
+		projects: true,
+		settings: features.data,
+		usage: features.billing,
+	};
+	const link = (kind: typeof section, label: string, href: string) =>
+		sectionVisibility[kind] === false ? null : (
+			<a
+				className="dashboard-nav-link"
+				href={href}
+				aria-current={section === kind ? "page" : undefined}
+			>
+				<NavigationIcon kind={kind} />
+				<span>{label}</span>
+			</a>
+		);
 	return (
 		<div className="dashboard-shell" lang={locale}>
 			<a href="#dashboard-content" className="dashboard-skip">
@@ -328,7 +341,7 @@ export function DashboardFrame({
 						onChange={(event) => {
 							if (event.target.value)
 								window.location.assign(
-									`/${locale}/organizations/${event.target.value}${section === "projects" ? "/projects" : section === "customers" ? "/customers" : section === "billing" ? "/billing" : section === "usage" ? "/usage" : section === "search" ? "/search" : section === "keys" ? "/keys" : section === "data" ? "/data" : section === "settings" ? "/settings" : section === "privacy" ? "/privacy" : ""}`,
+									`/${locale}/organizations/${event.target.value}${section === "projects" ? "/projects" : section === "customers" ? "/customers" : section === "billing" ? "/billing" : section === "usage" ? "/usage" : section === "search" ? "/search" : section === "keys" ? "/keys" : section === "data" ? "/data" : section === "settings" ? "/settings" : ""}`,
 								);
 						}}
 					>
@@ -381,6 +394,7 @@ export function DashboardFrame({
 								phase6("settings"),
 								`${organizationPath}/settings`,
 							)}
+
 							{link("organization", copy.settings, organizationPath)}
 						</>
 					)}
@@ -458,7 +472,10 @@ export function DashboardFrame({
 					className="dashboard-content"
 				>
 					{children}
-					<NotificationCenter organizationId={organizationId} />
+					<NotificationCenter
+						organizationId={organizationId}
+						dataEnabled={features.data !== false}
+					/>
 				</main>
 			</div>
 		</div>

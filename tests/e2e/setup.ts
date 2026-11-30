@@ -4,6 +4,7 @@ import { mkdir, writeFile } from "node:fs/promises";
 import { createServer } from "node:net";
 import { setTimeout as delay } from "node:timers/promises";
 import type { FullConfig } from "@playwright/test";
+import { readDashboardFeatures } from "@saas-cook/config/server";
 import { createTestFileStorage } from "../../packages/testing/src/file-storage";
 import { createTestInstallation } from "../../packages/testing/src/installation";
 
@@ -128,6 +129,7 @@ export default async function setup(config: FullConfig) {
 					APP_ORIGIN: baseURL,
 					APP_NAME: "SaaS Cook",
 					DEFAULT_LOCALE: "en",
+					DASHBOARD_DATA_ENABLED: String(readDashboardFeatures().data),
 					DATABASE_URL: installation.env.DATABASE_URL,
 					IDENTITY_DATABASE_URL: installation.env.IDENTITY_DATABASE_URL,
 					CONTROL_DATABASE_URL: installation.env.CONTROL_DATABASE_URL,

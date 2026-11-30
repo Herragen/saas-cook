@@ -12,8 +12,10 @@ import "./notification-center.css";
  */
 export function NotificationCenter({
 	organizationId,
+	dataEnabled = true,
 }: {
 	organizationId?: string;
+	dataEnabled?: boolean;
 }) {
 	const locale = useLocale();
 	const t = useTranslations("Notifications.Center");
@@ -60,12 +62,16 @@ export function NotificationCenter({
 					<ul className="feature-list">
 						{notices.map((n) => (
 							<li key={n.id}>
-								<a
-									className="notification-center-link"
-									href={`/${locale}/organizations/${organizationId}/data`}
-								>
-									{t("jobFinished")}
-								</a>
+								{dataEnabled ? (
+									<a
+										className="notification-center-link"
+										href={`/${locale}/organizations/${organizationId}/data`}
+									>
+										{t("jobFinished")}
+									</a>
+								) : (
+									t("jobFinished")
+								)}
 								{!n.read && (
 									<Button
 										variant="ghost"

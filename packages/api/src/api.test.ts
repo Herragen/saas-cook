@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import { createORPCClient } from "@orpc/client";
 import { RPCLink } from "@orpc/client/fetch";
 import type { DiagnosticDto } from "@saas-cook/api-contracts";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { type ApiClient, createApiClient } from "./client";
 import { handleApi, specification } from "./handlers";
 
@@ -171,3 +171,59 @@ function projectTypeAssertions(api: ApiClient) {
 	return api.projects.list({ organizationId, limit: 20 });
 }
 void projectTypeAssertions;
+
+describe("dashboard feature switches", () => {
+	const organizationId = randomUUID();
+	const organizationPath = `/organizations/${organizationId}`;
+
+	async function read(path: string) {
+		return handleApi(new Request(`http://localhost/api/v1${path}`), "rest");
+	}
+
+	it.each([
+		[
+			"SEARCH",
+			`${organizationPath}/search?query=example`,
+			() => client().platform.search({ organizationId, query: "example" }),
+		],
+		[
+			"CUSTOMERS",
+			`${organizationPath}/example-customers`,
+			() => client().exampleCustomers.list({ organizationId }),
+		],
+		[
+			"API_KEYS",
+			`${organizationPath}/service-accounts`,
+			() => client().platform.accounts({ organizationId }),
+		],
+		[
+			"BILLING",
+			`${organizationPath}/billing`,
+			() => client().billing.get({ organizationId }),
+		],
+		[
+			"DATA",
+			`/platform/bulkList?organizationId=${organizationId}`,
+			() => client().dataJobs.list({ organizationId }),
+		],
+		[
+			"DATA",
+			`/platform/integrations?organizationId=${organizationId}`,
+			() => client().organizationSettings.integrations({ organizationId }),
+		],
+	] as const)(
+		"uses %s to gate %s on both transports",
+		async (feature, path, rpc) => {
+			const key = `DASHBOARD_${feature}_ENABLED`;
+			vi.stubEnv(key, undefined);
+			try {
+				expect((await read(path)).status).toBe(401);
+				vi.stubEnv(key, "false");
+				expect((await read(path)).status).toBe(404);
+				await expect(rpc()).rejects.toMatchObject({ code: "NOT_FOUND" });
+			} finally {
+				vi.unstubAllEnvs();
+			}
+		},
+	);
+});

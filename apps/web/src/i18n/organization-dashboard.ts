@@ -61,6 +61,8 @@ export const organizationDashboardCopy = {
 		working: "Saving…",
 		loadFailed:
 			"We couldn’t load this organization. Check your access or try again.",
+		snapshotFailed:
+			"We couldn’t load the organization’s management details. Try again.",
 		unavailable:
 			"Organization services are temporarily unavailable. Your changes have been kept; try again.",
 		refreshFailed:
@@ -156,6 +158,8 @@ export const organizationDashboardCopy = {
 		working: "Guardando…",
 		loadFailed:
 			"No se pudo cargar esta organización. Comprueba tu acceso o inténtalo de nuevo.",
+		snapshotFailed:
+			"No se pudieron cargar los detalles de gestión de la organización. Inténtalo de nuevo.",
 		unavailable:
 			"Los servicios de organización no están disponibles temporalmente. Se han conservado tus cambios; inténtalo de nuevo.",
 		refreshFailed:
@@ -252,6 +256,8 @@ export const organizationDashboardCopy = {
 		working: "Enregistrement…",
 		loadFailed:
 			"Impossible de charger cette organisation. Vérifiez vos accès ou réessayez.",
+		snapshotFailed:
+			"Impossible de charger les informations de gestion de l’organisation. Réessayez.",
 		unavailable:
 			"Les services de l’organisation sont temporairement indisponibles. Vos modifications ont été conservées. Réessayez.",
 		refreshFailed:
@@ -350,6 +356,8 @@ export const organizationDashboardCopy = {
 		working: "Wird gespeichert…",
 		loadFailed:
 			"Diese Organisation konnte nicht geladen werden. Prüfen Sie Ihren Zugriff oder versuchen Sie es erneut.",
+		snapshotFailed:
+			"Die Verwaltungsdetails der Organisation konnten nicht geladen werden. Versuchen Sie es erneut.",
 		unavailable:
 			"Die Organisationsdienste sind vorübergehend nicht verfügbar. Ihre Änderungen wurden beibehalten. Versuchen Sie es erneut.",
 		refreshFailed:
