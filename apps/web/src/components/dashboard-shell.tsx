@@ -252,11 +252,16 @@ export function DashboardFrame({
 	const current = organizations.find((item) => item.id === organizationId);
 	const organizationPath = `/${locale}/organizations/${organizationId}`;
 	const features = useDashboardFeatures();
+	const sectionVisibility = {
+		...features,
+		account: true,
+		organization: true,
+		projects: true,
+		settings: features.data,
+		usage: features.billing,
+	};
 	const link = (kind: typeof section, label: string, href: string) =>
-		kind !== "account" &&
-		kind !== "organization" &&
-		kind !== "projects" &&
-		features[kind === "settings" ? "data" : kind] === false ? null : (
+		sectionVisibility[kind] === false ? null : (
 			<a
 				className="dashboard-nav-link"
 				href={href}

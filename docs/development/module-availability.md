@@ -39,8 +39,7 @@ and returns 404 for direct page requests.
 | --- | --- |
 | Search | `DASHBOARD_SEARCH_ENABLED` |
 | Customers | `DASHBOARD_CUSTOMERS_ENABLED` |
-| Billing | `DASHBOARD_BILLING_ENABLED` |
-| Usage | `DASHBOARD_USAGE_ENABLED` |
+| Billing / Usage | `DASHBOARD_BILLING_ENABLED` |
 | API Keys | `DASHBOARD_API_KEYS_ENABLED` |
 | Data / Integrations and data | `DASHBOARD_DATA_ENABLED` |
 
@@ -48,9 +47,8 @@ Projects is always visible in organization navigation. RPC and REST apply the
 other dashboard switches. Search includes Projects and skips Customers when
 Customers is disabled. Disabling API Keys also rejects bearer authentication.
 
-Billing and Usage share the authorized billing snapshot endpoint, which
-remains available while either page is enabled. Billing commands and previews
-require Billing, and the Usage switch also controls the usage panel on Billing.
+Billing and Usage share one switch for both pages, the authorized billing
+snapshot, and billing commands and previews.
 These switches control web access. Background processing, data retention,
 and the existing `BILLING_ENABLED`, `FILES_ENABLED`, and `PLATFORM_ENABLED`
 prerequisites continue to apply.

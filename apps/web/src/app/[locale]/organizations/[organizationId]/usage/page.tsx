@@ -9,7 +9,7 @@ export default async function Page({
 	params: Promise<{ organizationId: string }>;
 }) {
 	const { organizationId } = await params;
-	if (!readDashboardFeatures().usage) notFound();
+	if (!readDashboardFeatures().billing) notFound();
 	if (!publicId.safeParse(organizationId).success) notFound();
 	return (
 		<BillingPage

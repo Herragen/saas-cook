@@ -197,6 +197,11 @@ describe("dashboard feature switches", () => {
 			() => client().platform.accounts({ organizationId }),
 		],
 		[
+			"BILLING",
+			`${organizationPath}/billing`,
+			() => client().billing.get({ organizationId }),
+		],
+		[
 			"DATA",
 			`/platform/bulkList?organizationId=${organizationId}`,
 			() => client().dataJobs.list({ organizationId }),
@@ -221,19 +226,4 @@ describe("dashboard feature switches", () => {
 			}
 		},
 	);
-
-	it("keeps the shared billing read available when either page is enabled", async () => {
-		const path = `${organizationPath}/billing`;
-		try {
-			vi.stubEnv("DASHBOARD_BILLING_ENABLED", "false");
-			vi.stubEnv("DASHBOARD_USAGE_ENABLED", "true");
-			expect((await read(path)).status).toBe(401);
-			vi.stubEnv("DASHBOARD_USAGE_ENABLED", "false");
-			expect((await read(path)).status).toBe(404);
-			vi.stubEnv("DASHBOARD_BILLING_ENABLED", "true");
-			expect((await read(path)).status).toBe(401);
-		} finally {
-			vi.unstubAllEnvs();
-		}
-	});
 });

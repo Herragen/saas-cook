@@ -197,7 +197,6 @@ const dashboard = {
 	DASHBOARD_SEARCH_ENABLED: dashboardToggle,
 	DASHBOARD_CUSTOMERS_ENABLED: dashboardToggle,
 	DASHBOARD_BILLING_ENABLED: dashboardToggle,
-	DASHBOARD_USAGE_ENABLED: dashboardToggle,
 	DASHBOARD_API_KEYS_ENABLED: dashboardToggle,
 	DASHBOARD_DATA_ENABLED: dashboardToggle,
 };
@@ -209,7 +208,6 @@ export function readDashboardFeatures(runtimeEnv: Environment = process.env) {
 		search: env.DASHBOARD_SEARCH_ENABLED,
 		customers: env.DASHBOARD_CUSTOMERS_ENABLED,
 		billing: env.DASHBOARD_BILLING_ENABLED,
-		usage: env.DASHBOARD_USAGE_ENABLED,
 		keys: env.DASHBOARD_API_KEYS_ENABLED,
 		data: env.DASHBOARD_DATA_ENABLED,
 	};

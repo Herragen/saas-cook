@@ -190,7 +190,6 @@ it("defaults every dashboard feature on and validates switches at web startup", 
 		search: true,
 		customers: true,
 		billing: true,
-		usage: true,
 		keys: true,
 		data: true,
 	});

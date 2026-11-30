@@ -19,11 +19,10 @@ import {
 const api = implement(contract).$context<RequestContext>();
 function requireFeature(
 	feature: keyof ReturnType<typeof readDashboardFeatures>,
-	alternative?: keyof ReturnType<typeof readDashboardFeatures>,
 ) {
 	return api.middleware(({ context, next }) => {
 		const features = readDashboardFeatures();
-		if (!features[feature] && !(alternative && features[alternative]))
+		if (!features[feature])
 			throw new ORPCError("NOT_FOUND", {
 				data: { requestId: context.requestId },
 			});
@@ -598,7 +597,7 @@ export const router = api.router({
 	},
 	billing: {
 		get: api.billing.get
-			.use(requireFeature("billing", "usage"))
+			.use(requireFeature("billing"))
 			.handler(({ context, input }) =>
 				resourceOperation(
 					context,

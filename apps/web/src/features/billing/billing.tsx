@@ -23,10 +23,7 @@ import { useLocale } from "next-intl";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import type { z } from "zod";
-import {
-	DashboardShell,
-	useDashboardFeatures,
-} from "../../components/dashboard-shell";
+import { DashboardShell } from "../../components/dashboard-shell";
 import { type Locale, resolveLocale } from "../../i18n/locales";
 import { billingMessages } from "./messages";
 import { formatBillingAmount } from "./money";
@@ -309,7 +306,6 @@ export function BillingOverview({
 	locale: Locale;
 	usageOnly?: boolean;
 }) {
-	const features = useDashboardFeatures();
 	const t = billingMessages[locale],
 		state = (value: string) =>
 			t.states[value as keyof typeof t.states] ?? value,
@@ -405,34 +401,31 @@ export function BillingOverview({
 					</section>
 				</div>
 			)}
-			{features.usage !== false && (
-				<section className="billing-panel">
-					<h2>{t.usageTitle}</h2>
-					<div className="billing-usage">
-						<div>
-							<strong className="billing-value">
-								{data.usage.consumed} / {allowance}
-							</strong>
-							<p>
-								{t.consumed} / {t.allowance} · {t.reserved}:{" "}
-								{data.usage.reserved}
-							</p>
-						</div>
+			<section className="billing-panel">
+				<h2>{t.usageTitle}</h2>
+				<div className="billing-usage">
+					<div>
+						<strong className="billing-value">
+							{data.usage.consumed} / {allowance}
+						</strong>
 						<p>
-							{t.reset}: {date(data.usage.periodEnd)} UTC
+							{t.consumed} / {t.allowance} · {t.reserved}: {data.usage.reserved}
 						</p>
 					</div>
-					{data.usage.policy.kind === "limited" &&
-						data.usage.policy.limit > 0 && (
-							<progress
-								aria-label={t.consumed}
-								value={Math.min(data.usage.consumed, data.usage.policy.limit)}
-								max={data.usage.policy.limit}
-							/>
-						)}
-					<p>{t.usageHint}</p>
-				</section>
-			)}
+					<p>
+						{t.reset}: {date(data.usage.periodEnd)} UTC
+					</p>
+				</div>
+				{data.usage.policy.kind === "limited" &&
+					data.usage.policy.limit > 0 && (
+						<progress
+							aria-label={t.consumed}
+							value={Math.min(data.usage.consumed, data.usage.policy.limit)}
+							max={data.usage.policy.limit}
+						/>
+					)}
+				<p>{t.usageHint}</p>
+			</section>
 			{!usageOnly && (
 				<section className="billing-panel">
 					<h2>{t.invoices}</h2>
