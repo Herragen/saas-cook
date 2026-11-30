@@ -42,10 +42,12 @@
 			"title": "Organisationen und Projekte",
 			"intro": "Über die Organisationsauswahl legen Sie fest, in welcher Organisation Sie arbeiten. Der Zugriff wird bei jeder Aktion geprüft. Daher können zwei Mitglieder unterschiedliche Projekte sehen.",
 			"steps": {
-				"context": "Wählen Sie in der Seitenleiste die gewünschte Organisation aus, bevor Sie Daten erstellen, bearbeiten, importieren oder exportieren. Über „Konto“ gelangen Sie zurück zu Ihren persönlichen Einstellungen oder zur Verwaltung Ihrer Mitgliedschaften.",
+				"context": "Wählen Sie in der Seitenleiste die gewünschte Organisation aus, bevor Sie Daten erstellen oder bearbeiten. Über „Konto“ gelangen Sie zurück zu Ihren persönlichen Einstellungen oder zur Verwaltung Ihrer Mitgliedschaften.",
 				"members": "Inhaber und Administratoren verwalten Einladungen, Mitglieder und Teams in den Organisationseinstellungen. Prüfen Sie E-Mail-Adresse und Rolle vor dem Einladen. Der Empfänger muss die Einladung annehmen. Teammitgliedschaften und Projektfreigaben beeinflussen den Zugriff unabhängig voneinander.",
 				"project": "Öffne Projekte und wähle Neues Projekt. Gib einen Namen und eine Hauptdomain ein und prüfe den vorgeschlagenen URL-Namen. Öffne das Projekt später über die Liste, um seine Einstellungen zu ändern.",
-				"find": "Suchen Sie über „Suche“ nach Projekt- und Kundennamen, auf die Sie Zugriff haben, oder suchen Sie direkt unter „Projekte“. Wenn „Weitere Projekte laden“ verfügbar ist, können Sie zur nächsten Seite wechseln, auch wenn die aktuelle Seite leer ist. Unter „Aktivitäten“ sehen Sie die Änderungen, für die Sie eine Leseberechtigung haben."
+				"find": "Suchen Sie direkt unter „Projekte“. Wenn „Weitere Projekte laden“ verfügbar ist, können Sie zur nächsten Seite wechseln, auch wenn die aktuelle Seite leer ist. Unter „Aktivitäten“ sehen Sie die Änderungen, für die Sie eine Leseberechtigung haben.",
+				"search": "Suchen Sie über „Suche“ nach Projekten, auf die Sie Zugriff haben.",
+				"searchCustomers": "Suchen Sie über „Suche“ nach Projekten und Kunden, auf die Sie Zugriff haben."
 			},
 			"note": "Wenn beim Speichern eine zwischenzeitliche Änderung gemeldet wird, kopieren Sie zunächst ungespeicherten Text. Aktualisieren Sie dann den Eintrag und prüfen Sie die aktuelle Version, bevor Sie es erneut versuchen. Die Mitgliedschaft allein gibt Ihnen keinen Zugriff auf alle privaten Projekte."
 		},
@@ -83,7 +85,7 @@
 				"open": "Öffnen Sie „Konto“ und wählen Sie „Datenschutz“. Persönliche Einstellungen gelten für Ihr Konto. Die Einstellungen zur Produktanalyse der Organisation verwalten Sie unter „Organisationseinstellungen“ → „Datenschutz“.",
 				"notifications": "Wählen Sie unter Optionale Benachrichtigungen, ob Sie E-Mails zum Abschluss von Datenaufträgen erhalten oder Meldungen über die Benachrichtigungs-API verfügbar halten möchten. Änderungen werden automatisch gespeichert. Lesen Sie die Statusmeldung, bevor Sie die Seite verlassen.",
 				"analytics": "Wählen Sie unter „Produktanalyse“, ob Sie optionale Produktanalyse zulassen möchten. Ihre Einstellung wird auch gespeichert, wenn die Datenerfassung in dieser Installation deaktiviert ist. Die Auswahl allein aktiviert die Erfassung nicht.",
-				"personalExport": "Wählen Sie unter „Ihre Daten“ die Option „Meine Kontodaten exportieren“, um Ihr Profil, Ihre Einstellungen und Ihre Mitgliedschaften herunterzuladen. Organisationsdaten exportieren Sie über die Seite „Daten“ der Organisation."
+				"personalExport": "Wählen Sie unter „Ihre Daten“ die Option „Meine Kontodaten exportieren“, um Ihr Profil, Ihre Einstellungen und Ihre Mitgliedschaften herunterzuladen."
 			},
 			"note": "Verpflichtende Sicherheits- und Abrechnungsmitteilungen werden unabhängig von diesen Einstellungen verschickt. Nach einer Abmeldung, unzustellbaren E-Mail oder Beschwerde können optionale E-Mails gesperrt bleiben."
 		},
@@ -128,7 +130,7 @@
 			"steps": {
 				"review": "Wählen Sie die Organisation und öffnen Sie „Abrechnung“, um den aktuellen Tarif, den Abonnementstatus und die verfügbaren Tarife zu prüfen. Einige Installationen verwenden lokale Grenzen ohne angebundenen Zahlungsanbieter.",
 				"change": "Prüfen Sie bei einer verfügbaren kostenpflichtigen Änderung den Tarif und die Anzahl der Plätze, bevor Sie die Bezahlseite oder das Abrechnungsportal des Anbieters öffnen. Kehren Sie zur Anwendung zurück und warten Sie auf die Bestätigung des Abonnementstatus.",
-				"usage": "Öffnen Sie „Nutzung“, um den aktuellen Zeitraum, den Verbrauch und die Grenzen zu prüfen. Wenn ein Projekt oder Import an einer Kapazitätsgrenze scheitert, bitten Sie einen Organisationsadministrator, die Grenze zu prüfen, bevor Sie es erneut versuchen.",
+				"usage": "Öffnen Sie „Nutzung“, um den aktuellen Zeitraum, den Verbrauch und die Grenzen zu prüfen. Wenn ein Projekt an einer Kapazitätsgrenze scheitert, bitten Sie einen Organisationsadministrator, die Grenze zu prüfen, bevor Sie es erneut versuchen.",
 				"invoices": "Verfügbare Rechnungen finden Sie unter „Abrechnung“. Wenn ein Abrechnungsportal angeboten wird, können Sie dort die vom Anbieter unterstützten Vorgänge ausführen. Wenn eine Zahlung oder ein Abonnementstatus aussteht, wenden Sie sich an die für die Abrechnung Ihrer Organisation zuständige Person."
 			},
 			"note": "Kostenpflichtiger Zugriff wird erst nach Bestätigung des Anbieters gewährt. Änderungen am Abonnement werden ebenfalls erst dann wirksam. Bei der Löschung einer Organisation kann die Kündigung bis zum Ende der Vertragslaufzeit ausstehen. Die Vorbereitung eines Löschantrags löst keine sofortige Kündigung aus."
@@ -142,7 +144,7 @@
 			},
 			"access": {
 				"question": "Der Zugriff auf eine Seite oder Aktion wird verweigert.",
-				"answer": "Prüfen Sie zuerst die ausgewählte Organisation. Bitten Sie einen Inhaber oder Administrator, Ihre aktive Mitgliedschaft, Projekt- oder Teamfreigaben und die verfügbare Kapazität zu prüfen. Für sensible Aktionen müssen Sie sich gegebenenfalls erneut anmelden oder Ihre Identität bestätigen. Die Audit-Berechtigung muss separat erteilt werden. Aktualisieren Sie die Seite nach einer Zugriffsänderung. Auch bei zuvor sichtbaren Einträgen kann der Zugriff inzwischen entzogen worden sein."
+				"answer": "Prüfen Sie zuerst die ausgewählte Organisation. Bitten Sie einen Inhaber oder Administrator, Ihre aktive Mitgliedschaft, Projekt- oder Teamfreigaben und die verfügbare Kapazität zu prüfen. Für sensible Aktionen müssen Sie sich gegebenenfalls erneut anmelden oder Ihre Identität bestätigen. Aktualisieren Sie die Seite nach einer Zugriffsänderung. Auch bei zuvor sichtbaren Einträgen kann der Zugriff inzwischen entzogen worden sein."
 			},
 			"job": {
 				"question": "Ein Import ist fehlgeschlagen oder kommt nicht voran.",

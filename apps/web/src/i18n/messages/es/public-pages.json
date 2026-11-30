@@ -42,10 +42,12 @@
 			"title": "Organizaciones y proyectos",
 			"intro": "El selector de organización determina dónde trabajas. El acceso se comprueba en cada acción, por lo que dos miembros pueden ver proyectos distintos.",
 			"steps": {
-				"context": "Elige la organización correcta en la barra lateral antes de crear, editar, importar o exportar datos. Usa Cuenta para volver a tus ajustes personales o gestionar tus membresías.",
+				"context": "Elige la organización correcta en la barra lateral antes de crear o editar datos. Usa Cuenta para volver a tus ajustes personales o gestionar tus membresías.",
 				"members": "Los propietarios y administradores gestionan invitaciones, miembros y equipos en Configuración de la organización. Invita al correo correcto con el rol adecuado; el destinatario debe aceptar. La pertenencia a equipos y los permisos de proyecto afectan al acceso por separado.",
 				"project": "Abre Proyectos y selecciona Nuevo proyecto. Introduce un nombre y un dominio principal, y revisa el slug sugerido. Para editar un proyecto más tarde, ábrelo y usa Configuración.",
-				"find": "Usa Buscar para encontrar nombres de proyectos y clientes accesibles, o busca dentro de Proyectos. Continúa con Cargar más proyectos cuando esté disponible, aunque la página actual esté vacía. Abre Actividad donde se ofrezca para consultar los cambios permitidos."
+				"find": "Busca dentro de Proyectos. Continúa con Cargar más proyectos cuando esté disponible, aunque la página actual esté vacía. Abre Actividad donde se ofrezca para consultar los cambios permitidos.",
+				"search": "Usa Buscar para encontrar los proyectos a los que tienes acceso.",
+				"searchCustomers": "Usa Buscar para encontrar los proyectos y clientes a los que tienes acceso."
 			},
 			"note": "Si al guardar se indica que el elemento ha cambiado, actualízalo y revisa su última versión antes de reintentar. Copia antes el texto que no hayas guardado. Ser miembro no da acceso por sí solo a todos los proyectos privados."
 		},
@@ -83,7 +85,7 @@
 				"open": "Abre Cuenta y selecciona la pestaña Privacidad. Las preferencias personales se aplican a tu cuenta; las de analítica de la organización se gestionan por separado en Configuración de la organización → Privacidad.",
 				"notifications": "En Notificaciones opcionales, elige si quieres recibir correos al finalizar los trabajos o conservar los avisos en la API de notificaciones. Los cambios se guardan automáticamente. Lee el mensaje de estado antes de salir de la página.",
 				"analytics": "En Analítica del producto, elige si permites la analítica opcional. Si la recopilación está desactivada en esta instalación, tu preferencia se guarda igualmente; seleccionarla no activa la recopilación por sí sola.",
-				"personalExport": "En Tus datos, selecciona Exportar mis datos para descargar tu perfil, preferencias y membresías. Usa la página Datos de la organización si necesitas sus registros."
+				"personalExport": "En Tus datos, selecciona Exportar mis datos para descargar tu perfil, preferencias y membresías."
 			},
 			"note": "Las preferencias opcionales no desactivan los avisos obligatorios de seguridad o facturación. Una baja, rebote o queja puede mantener desactivado el correo opcional."
 		},
@@ -128,7 +130,7 @@
 			"steps": {
 				"review": "Elige la organización y abre Facturación para revisar el plan actual, el estado de la suscripción y los planes disponibles. Algunas instalaciones usan límites locales sin un proveedor de pagos conectado.",
 				"change": "Para un cambio de pago disponible, revisa el plan y la cantidad antes de abrir el pago o el portal del proveedor. Vuelve a la aplicación y espera al estado de suscripción confirmado.",
-				"usage": "Abre Uso para revisar el periodo actual, el consumo y los límites. Si un proyecto o una importación está bloqueado por capacidad, pide a un administrador de la organización que revise el límite antes de reintentar.",
+				"usage": "Abre Uso para revisar el periodo actual, el consumo y los límites. Si un proyecto está bloqueado por capacidad, pide a un administrador de la organización que revise el límite antes de reintentar.",
 				"invoices": "Revisa las facturas disponibles en Facturación. Usa el portal cuando se ofrezca para las acciones admitidas por el proveedor. Si el pago o la suscripción siguen pendientes, consulta a la persona responsable de la facturación de tu organización."
 			},
 			"note": "Volver del pago no concede acceso de pago por sí solo. Los cambios de suscripción se aplican tras la confirmación del proveedor. Eliminar una organización puede dejar la cancelación pendiente hasta el final del periodo contratado; preparar la eliminación no cancela la facturación de inmediato."
@@ -142,7 +144,7 @@
 			},
 			"access": {
 				"question": "Una página o acción indica que no tengo acceso.",
-				"answer": "Comprueba primero la organización seleccionada. Pide a un propietario o administrador que confirme tu membresía activa, los permisos de proyecto o equipo y la capacidad disponible. Las acciones sensibles pueden requerir iniciar sesión de nuevo o confirmar tu identidad. La auditoría necesita un permiso independiente. Actualiza tras los cambios de acceso; haber visto antes un elemento no garantiza que sigas teniendo permiso."
+				"answer": "Comprueba primero la organización seleccionada. Pide a un propietario o administrador que confirme tu membresía activa, los permisos de proyecto o equipo y la capacidad disponible. Las acciones sensibles pueden requerir iniciar sesión de nuevo o confirmar tu identidad. Actualiza tras los cambios de acceso; haber visto antes un elemento no garantiza que sigas teniendo permiso."
 			},
 			"job": {
 				"question": "Una importación ha fallado o no avanza.",

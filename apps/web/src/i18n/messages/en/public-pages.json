@@ -42,10 +42,12 @@
 			"title": "Organizations and projects",
 			"intro": "The organization selector determines where you are working. Access is checked for each action, so two members may see different projects.",
 			"steps": {
-				"context": "Choose the intended organization in the sidebar before creating, editing, importing, or exporting data. Use Account to return to personal settings or manage your organization memberships.",
+				"context": "Choose the intended organization in the sidebar before creating or editing data. Use Account to return to personal settings or manage your organization memberships.",
 				"members": "Owners and administrators manage invitations, members, and teams in Organization settings. Invite the correct email address and role; the recipient must accept. Team membership and project sharing affect access separately.",
 				"project": "Open Projects and choose New project. Enter a name and primary domain, and review the suggested slug. To edit a project later, open it and use Settings.",
-				"find": "Use Search to find accessible project and customer names, or search within Projects. Continue with Load more projects when available, even if the current page is empty. Open Activity where available to review permitted changes."
+				"find": "Search within Projects. Continue with Load more projects when available, even if the current page is empty. Open Activity where available to review permitted changes.",
+				"search": "Use Search to find projects you can access.",
+				"searchCustomers": "Use Search to find projects and customers you can access."
 			},
 			"note": "If a save reports that an item changed, refresh it and review the latest version before retrying. Copy any unsaved text first. Ordinary membership alone does not reveal every private project."
 		},
@@ -83,7 +85,7 @@
 				"open": "Open Account and select the Privacy tab. Personal preferences apply to your account; organization analytics choices are managed separately in Organization Settings → Privacy.",
 				"notifications": "Under Optional notifications, choose whether to receive completion emails or keep job notices available through the notifications API. Changes save automatically. Read the status message before leaving the page.",
 				"analytics": "Under Product analytics, choose whether to allow optional product analytics. If collection is disabled for this installation, your preference is still saved; selecting it does not enable collection by itself.",
-				"personalExport": "Under Your data, select Export my account data to download your profile, preferences, and memberships. Use the organization Data page instead when you need organization records."
+				"personalExport": "Under Your data, select Export my account data to download your profile, preferences, and memberships."
 			},
 			"note": "Optional notification choices do not turn off mandatory security or billing messages. Unsubscribe, bounce, or complaint suppression can keep optional email disabled."
 		},
@@ -128,7 +130,7 @@
 			"steps": {
 				"review": "Choose the organization and open Billing to review the current plan, subscription state, and available plans. Some installations use local limits without a connected payment provider.",
 				"change": "For an available paid change, review the plan and quantity before opening the provider’s checkout or billing portal. Return to the application and wait for the confirmed subscription state.",
-				"usage": "Open Usage to review the current period, consumption, and limits. If a project or import is blocked by capacity, ask an organization administrator to review the limit before retrying.",
+				"usage": "Open Usage to review the current period, consumption, and limits. If a project is blocked by capacity, ask an organization administrator to review the limit before retrying.",
 				"invoices": "Review available invoices in Billing. Use the billing portal when offered for supported provider actions. If payment or subscription status remains pending, ask the person responsible for your organization’s billing."
 			},
 			"note": "Returning from checkout does not grant paid access on its own. Subscription changes take effect after provider confirmation. Deleting an organization can leave cancellation pending through the contracted period; preparing deletion is not an immediate billing cancellation."
@@ -142,7 +144,7 @@
 			},
 			"access": {
 				"question": "A page or action says access is denied.",
-				"answer": "First check the selected organization. Ask an owner or administrator to confirm your active membership, project or team grants, and available capacity. Sensitive actions may require signing in again or confirming your identity. An audit permission must be granted separately. Refresh after access changes; a previously visible item does not guarantee that access is still valid."
+				"answer": "First check the selected organization. Ask an owner or administrator to confirm your active membership, project or team grants, and available capacity. Sensitive actions may require signing in again or confirming your identity. Refresh after access changes; a previously visible item does not guarantee that access is still valid."
 			},
 			"job": {
 				"question": "An import failed or stopped making progress.",
