@@ -32,6 +32,7 @@ it("upgrades a populated 0007 predecessor without changing identity, Project, hi
 		const journal = JSON.parse(
 			await readFile("packages/db/migrations/meta/_journal.json", "utf8"),
 		);
+		const migrationCount = journal.entries.length;
 		journal.entries = journal.entries.slice(0, 8);
 		await writeFile(
 			join(folder, "meta/_journal.json"),
@@ -97,7 +98,7 @@ it("upgrades a populated 0007 predecessor without changing identity, Project, hi
 					"SELECT count(*) FROM drizzle.__drizzle_migrations",
 				)
 			).rows[0].count,
-		).toBe("32");
+		).toBe(String(migrationCount));
 		expect(
 			(
 				await migrator.query(

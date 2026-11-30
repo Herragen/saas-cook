@@ -23,6 +23,14 @@ export default defineConfig({
 				test: {
 					name: "integration",
 					include: ["{apps,packages}/**/*.integration.test.{ts,tsx}"],
+					// Exercise the default dashboard surface regardless of local app settings.
+					env: {
+						DASHBOARD_SEARCH_ENABLED: "true",
+						DASHBOARD_CUSTOMERS_ENABLED: "true",
+						DASHBOARD_BILLING_ENABLED: "true",
+						DASHBOARD_API_KEYS_ENABLED: "true",
+						DASHBOARD_DATA_ENABLED: "true",
+					},
 					testTimeout: 30_000,
 					hookTimeout: 60_000,
 					fileParallelism: false,
