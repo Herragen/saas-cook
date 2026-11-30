@@ -28,3 +28,32 @@ Use this implementation inventory with the [roadmap acceptance register](../06-d
 For a feature requiring an unavailable capability, either implement the prerequisite as authorized work with its own contracts/tests or report the feature incomplete. Disabled modules remain disabled in the product brief and runtime. Do not set a flag merely because a route/template was added. Commercial and Enterprise presets cannot be declared accepted from Foundation checks.
 
 Environment changes belong in `packages/config/src/server.ts` / `client.ts`, `.env.example` and affected runtime composition. Preserve the public allowlist, startup validation, role separation and credential-free builds. Do not use `NEXT_PUBLIC_*` for environment-specific image settings. Logs use shared LogTape/correlation boundaries. Loading a skill confers no authority to publish, provision live systems, send external notifications or change billing.
+
+## Dashboard switches
+
+Set these variables on the web runtime and restart it to apply changes. Each
+defaults to `true`. Setting a switch to `false` hides the navigation entry
+and returns 404 for direct page requests.
+
+| Organization page | Runtime variable |
+| --- | --- |
+| Search | `DASHBOARD_SEARCH_ENABLED` |
+| Customers | `DASHBOARD_CUSTOMERS_ENABLED` |
+| Billing | `DASHBOARD_BILLING_ENABLED` |
+| Usage | `DASHBOARD_USAGE_ENABLED` |
+| API Keys | `DASHBOARD_API_KEYS_ENABLED` |
+| Projects | `DASHBOARD_PROJECTS_ENABLED` |
+| Data | `DASHBOARD_DATA_ENABLED` |
+| Integrations and data | `DASHBOARD_INTEGRATIONS_AND_DATA_ENABLED` |
+
+RPC and REST apply the same switches. Search skips disabled resource types.
+Disabling API Keys also rejects bearer authentication. Disabling Projects
+blocks project file endpoints and new Project import and export requests.
+Existing bulk jobs remain accessible through Data when it is enabled.
+
+Billing and Usage share the authorized billing snapshot endpoint, which
+remains available while either page is enabled. Billing commands and previews
+require Billing, and the Usage switch also controls the usage panel on Billing.
+These switches control web access. Background processing, data retention,
+and the existing `BILLING_ENABLED`, `FILES_ENABLED`, and `PLATFORM_ENABLED`
+prerequisites continue to apply.

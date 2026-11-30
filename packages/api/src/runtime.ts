@@ -5,7 +5,7 @@ import {
 	getPublication,
 } from "@saas-cook/authz";
 import { publicConfig } from "@saas-cook/config/client";
-import { readWebEnv } from "@saas-cook/config/server";
+import { readDashboardFeatures, readWebEnv } from "@saas-cook/config/server";
 import { createBillingService } from "@saas-cook/db/billing";
 import { createStripeProvider } from "@saas-cook/db/billing-stripe";
 import { acceptStripeWebhook } from "@saas-cook/db/billing-worker";
@@ -22,6 +22,7 @@ import { createPlatformRuntime } from "./platform-runtime";
 
 function createRuntime() {
 	const env = readWebEnv();
+	const features = readDashboardFeatures();
 	const pool = (connectionString: string) =>
 		new Pool({
 			connectionString,
@@ -133,7 +134,13 @@ function createRuntime() {
 				authorize: authorization.authorizeResource,
 				check: authorization.checkResource,
 			},
-			{ cursorSecret: env.AUTH_SECRET },
+			{
+				cursorSecret: env.AUTH_SECRET,
+				enabledTypes: [
+					...(features.projects ? ["project" as const] : []),
+					...(features.customers ? ["customer" as const] : []),
+				],
+			},
 		),
 		billing,
 		async webhook(raw: Buffer, signature: string) {

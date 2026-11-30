@@ -102,7 +102,7 @@
 			"title": "Prepare account or organization deletion",
 			"intro": "Deletion has separate preparation and confirmation steps. Review the scope and ownership requirements before continuing.",
 			"steps": {
-				"export": "Download the data and files you need first. For your account, open Account and select Privacy. For an organization, open Integrations and data and follow Organization export and deletion.",
+				"export": "Download the data and files you need first. For your account, open Account and select Privacy. For an organization, open Organization settings and select Privacy.",
 				"ownership": "For account deletion, select Check ownership. Resolve every Needs successor or deletion item: complete a transfer to an active verified successor, retain another current owner, or complete the organization’s separate deletion first. A pending transfer nomination is not enough.",
 				"identity": "Use Confirm your identity before continuing to open account reauthentication. Sensitive deletion steps require a recent identity confirmation. Return to the privacy page after completing it.",
 				"prepare": "Choose Prepare deletion request. Preparing does not start deletion. Review the request, or choose Cancel request while it is still awaiting confirmation.",

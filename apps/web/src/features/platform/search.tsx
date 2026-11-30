@@ -10,7 +10,10 @@ import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
-import { DashboardShell } from "../../components/dashboard-shell";
+import {
+	DashboardShell,
+	useDashboardFeatures,
+} from "../../components/dashboard-shell";
 import { ResourceActivity } from "./activity";
 
 const formSchema = z.object({
@@ -22,6 +25,7 @@ type Page = Awaited<
 	ReturnType<ReturnType<typeof createApiClient>["platform"]["search"]>
 >;
 export function PlatformSearch({ organizationId }: { organizationId: string }) {
+	const features = useDashboardFeatures();
 	const t = useTranslations("Discovery");
 	const [query, setQuery] = useState<Fields>(),
 		[cursor, setCursor] = useState<string>(),
@@ -90,12 +94,16 @@ export function PlatformSearch({ organizationId }: { organizationId: string }) {
 				</label>
 				<NativeSelect id="platform-type" {...register("type")}>
 					<NativeSelectOption value="all">{t("all")}</NativeSelectOption>
-					<NativeSelectOption value="project">
-						{t("project")}
-					</NativeSelectOption>
-					<NativeSelectOption value="customer">
-						{t("customer")}
-					</NativeSelectOption>
+					{features.projects !== false && (
+						<NativeSelectOption value="project">
+							{t("project")}
+						</NativeSelectOption>
+					)}
+					{features.customers !== false && (
+						<NativeSelectOption value="customer">
+							{t("customer")}
+						</NativeSelectOption>
+					)}
 				</NativeSelect>
 				<Button type="submit">{t("search")}</Button>
 			</form>

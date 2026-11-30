@@ -1,4 +1,5 @@
 import { publicId } from "@saas-cook/api-contracts/inputs/common";
+import { readDashboardFeatures } from "@saas-cook/config/server";
 import { notFound } from "next/navigation";
 import { DataJobsPage } from "../../../../../features/data-jobs/page";
 export const dynamic = "force-dynamic";
@@ -13,6 +14,7 @@ export default async function Page({
 	params: Promise<{ organizationId: string }>;
 }) {
 	const { organizationId } = await params;
+	if (!readDashboardFeatures().data) notFound();
 	if (!publicId.safeParse(organizationId).success) notFound();
 	return <DataJobsPage key={organizationId} organizationId={organizationId} />;
 }

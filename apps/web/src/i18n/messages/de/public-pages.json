@@ -102,7 +102,7 @@
 			"title": "Löschung eines Kontos oder einer Organisation vorbereiten",
 			"intro": "Die Löschung wird zunächst vorbereitet und dann separat bestätigt. Prüfen Sie den Umfang und die Anforderungen an die Inhaberschaft, bevor Sie fortfahren.",
 			"steps": {
-				"export": "Laden Sie zuerst die benötigten Daten und Dateien herunter. Für Ihr Konto öffnen Sie „Konto“ und wählen „Datenschutz“. Für eine Organisation öffnen Sie „Integrationen und Daten“ und wählen „Organisationsdaten exportieren und Organisation löschen“.",
+				"export": "Laden Sie zuerst die benötigten Daten und Dateien herunter. Für Ihr Konto öffnen Sie „Konto“ und wählen „Datenschutz“. Für eine Organisation öffnen Sie die Organisationseinstellungen und wählen „Datenschutz“.",
 				"ownership": "Wählen Sie zur Kontolöschung „Inhaberschaft prüfen“. Klären Sie jeden Eintrag mit dem Status „Nachfolge oder Löschung erforderlich“. Übertragen Sie die Inhaberschaft vollständig an einen aktiven, verifizierten Nachfolger, stellen Sie sicher, dass ein anderer Inhaber verbleibt, oder schließen Sie zuerst die separate Löschung der Organisation ab. Ein Vorschlag zur Übertragung reicht nicht aus.",
 				"identity": "Wählen Sie „Bestätigen Sie Ihre Identität, um fortzufahren“, um sich erneut zu authentifizieren. Für sensible Löschschritte ist eine aktuelle Bestätigung Ihrer Identität erforderlich. Kehren Sie anschließend zum Datenschutz zurück.",
 				"prepare": "Wählen Sie „Löschantrag vorbereiten“. Die Löschung beginnt erst nach Ihrer Bestätigung. Prüfen Sie den Antrag oder wählen Sie „Antrag abbrechen“, solange er auf Bestätigung wartet.",

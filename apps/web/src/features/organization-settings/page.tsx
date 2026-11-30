@@ -489,7 +489,7 @@ export function OrganizationSettingsPage({
 					</>
 				)}
 			</section>
-			<a href={`../${organizationId}/privacy`}>{t("privacy")}</a>
+			<a href={`../${organizationId}#privacy`}>{t("privacy")}</a>
 		</DashboardShell>
 	);
 }

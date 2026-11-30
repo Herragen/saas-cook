@@ -1,18 +1,19 @@
 import { publicId } from "@saas-cook/api-contracts/inputs/common";
-import { notFound } from "next/navigation";
-import { PrivacyPage } from "../../../../../features/privacy/page";
+import { notFound, redirect } from "next/navigation";
+import { isLocale } from "../../../../../i18n/locales";
 export const dynamic = "force-dynamic";
 /**
- * Renders the feature selected by this framework route.
+ * Redirects legacy organization privacy bookmarks to the settings tab.
  * @param props - params resolves the locale and/or organization ID from the route.
- * @returns The domain feature page; its services own access checks and error feedback.
+ * @returns A redirect for valid locale and organization route parameters.
  */
 export default async function Page({
 	params,
 }: {
-	params: Promise<{ organizationId: string }>;
+	params: Promise<{ locale: string; organizationId: string }>;
 }) {
-	const { organizationId } = await params;
-	if (!publicId.safeParse(organizationId).success) notFound();
-	return <PrivacyPage key={organizationId} organizationId={organizationId} />;
+	const { locale, organizationId } = await params;
+	if (!isLocale(locale) || !publicId.safeParse(organizationId).success)
+		notFound();
+	redirect(`/${locale}/organizations/${organizationId}#privacy`);
 }

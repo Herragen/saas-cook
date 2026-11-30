@@ -2,7 +2,7 @@
 import { Button, Checkbox } from "@saas-cook/ui";
 import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
-import { DashboardShell } from "../../components/dashboard-shell";
+import { useDashboardFeatures } from "../../components/dashboard-shell";
 import { Status, useOperation } from "../../components/feature-ui";
 import { api } from "../../lib/api-client";
 import { download } from "../../lib/download";
@@ -11,19 +11,7 @@ import "./privacy.css";
 
 type Client = ReturnType<typeof api>["privacy"];
 /**
- * Displays an organization's export/deletion workflow in its dashboard.
- * @param props - organizationId selects the organization; services verify current access.
- * @returns A dashboard with privacy controls and operation status feedback.
- */
-export function PrivacyPage({ organizationId }: { organizationId: string }) {
-	return (
-		<DashboardShell section="privacy" organizationId={organizationId}>
-			<PrivacySettings organizationId={organizationId} />
-		</DashboardShell>
-	);
-}
-/**
- * Displays privacy controls inside the account tab or organization dashboard.
+ * Displays privacy controls inside the account tab or organization settings.
  * @param props - Optional organizationId selects organization scope; omission selects the current account.
  * @returns Privacy controls with explicit deletion preparation/confirmation and status feedback.
  * Services recheck fresh authentication, ownership and permissions before any destructive effect.
@@ -38,6 +26,7 @@ export function PrivacySettings({
 		"data" | "analytics" | "deletion"
 	>("deletion");
 	const { locale } = op;
+	const features = useDashboardFeatures();
 	const t = useTranslations("Privacy");
 	const [obligations, setObligations] =
 			useState<Awaited<ReturnType<Client["previewDeletion"]>>>(),
@@ -109,43 +98,45 @@ export function PrivacySettings({
 				}
 			>
 				<div>
-					{organizationId ? <h1>{t("title")}</h1> : <h2>{t("title")}</h2>}
+					<h2>{t("title")}</h2>
 					<p>{organizationId ? t("organizationIntro") : t("accountIntro")}</p>
 				</div>
 			</header>
-			<section className="privacy-panel" aria-labelledby="privacy-data-title">
-				<div className="privacy-setting-row">
-					<div>
-						<h2 id="privacy-data-title">{t("dataTitle")}</h2>
-						<p>
-							{organizationId
-								? t("organizationExportDescription")
-								: t("personalExportDescription")}
-						</p>
+			{(!organizationId || features.data !== false) && (
+				<section className="privacy-panel" aria-labelledby="privacy-data-title">
+					<div className="privacy-setting-row">
+						<div>
+							<h2 id="privacy-data-title">{t("dataTitle")}</h2>
+							<p>
+								{organizationId
+									? t("organizationExportDescription")
+									: t("personalExportDescription")}
+							</p>
+						</div>
+						{organizationId ? (
+							<a
+								className="privacy-link"
+								href={`/${locale}/organizations/${organizationId}/data`}
+							>
+								{t("export")} <span aria-hidden="true">↗</span>
+							</a>
+						) : (
+							<Button
+								variant="secondary"
+								disabled={op.busy}
+								onClick={() =>
+									void run("data", async () =>
+										download(await api().privacy.exportAccount({})),
+									)
+								}
+							>
+								{t("personalExport")}
+							</Button>
+						)}
 					</div>
-					{organizationId ? (
-						<a
-							className="privacy-link"
-							href={`/${locale}/organizations/${organizationId}/data`}
-						>
-							{t("export")} <span aria-hidden="true">↗</span>
-						</a>
-					) : (
-						<Button
-							variant="secondary"
-							disabled={op.busy}
-							onClick={() =>
-								void run("data", async () =>
-									download(await api().privacy.exportAccount({})),
-								)
-							}
-						>
-							{t("personalExport")}
-						</Button>
-					)}
-				</div>
-				{operationStatus("data")}
-			</section>
+					{operationStatus("data")}
+				</section>
+			)}
 			{!organizationId && (
 				<>
 					<div className="privacy-panel">

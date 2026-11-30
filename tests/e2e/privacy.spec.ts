@@ -115,7 +115,13 @@ test("privacy settings recover from loading failures, persist preferences and gu
 			path: info.outputPath("privacy-account-desktop.png"),
 			fullPage: true,
 		});
-		await page.goto(`/en/organizations/${org.id}/privacy`);
+		await page.goto(`/en/organizations/${org.id}`);
+		await page.getByRole("tab", { name: "Ownership", exact: true }).focus();
+		await page.keyboard.press("ArrowRight");
+		await expect(
+			page.getByRole("tab", { name: "Privacy", selected: true }),
+		).toBeFocused();
+		await expect(page).toHaveURL(`/en/organizations/${org.id}#privacy`);
 		await page
 			.getByRole("button", { name: "Prepare deletion request" })
 			.click();
@@ -137,6 +143,10 @@ test("privacy settings recover from loading failures, persist preferences and gu
 		await page.setViewportSize({ width: 390, height: 844 });
 		await page.emulateMedia({ colorScheme: "dark" });
 		await page.goto(`/es/organizations/${org.id}/privacy`);
+		await expect(page).toHaveURL(`/es/organizations/${org.id}#privacy`);
+		await expect(
+			page.getByRole("tab", { name: "Privacidad", selected: true }),
+		).toBeVisible();
 		await expect(
 			page.getByRole("link", { name: "Exportar datos" }),
 		).toHaveAttribute("href", `/es/organizations/${org.id}/data`);

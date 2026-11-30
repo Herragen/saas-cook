@@ -102,7 +102,7 @@
 			"title": "Preparar la eliminación de una cuenta u organización",
 			"intro": "La eliminación separa la preparación de la confirmación. Revisa el alcance y los requisitos de propiedad antes de continuar.",
 			"steps": {
-				"export": "Descarga primero los datos y archivos que necesites. Para tu cuenta, abre Cuenta y selecciona Privacidad. Para una organización, abre Integraciones y datos y sigue el enlace Exportación y eliminación de la organización.",
+				"export": "Descarga primero los datos y archivos que necesites. Para tu cuenta, abre Cuenta y selecciona Privacidad. Para una organización, abre Configuración de la organización y selecciona Privacidad.",
 				"ownership": "Para eliminar tu cuenta, selecciona Comprobar propiedad. Resuelve cada elemento que necesite sucesor o eliminación: completa la transferencia a un sucesor activo y verificado, conserva otro propietario actual o termina antes la eliminación de esa organización. No basta con una propuesta de transferencia pendiente.",
 				"identity": "Usa Confirma tu identidad antes de continuar para abrir la reautenticación de la cuenta. Los pasos sensibles de eliminación requieren una confirmación reciente de identidad. Vuelve a la página de privacidad al terminar.",
 				"prepare": "Elige Preparar solicitud de eliminación. Prepararla no inicia la eliminación. Revisa la solicitud o elige Cancelar solicitud mientras siga pendiente de confirmación.",
