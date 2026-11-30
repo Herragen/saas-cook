@@ -1400,8 +1400,8 @@ SELECT gen_random_uuid()::text,'Synthetic unattributed user','untrusted-'||index
 			const delivered = await deliverIdentityEmails(worker, {
 				secret,
 				transport: createSmtpTransport({
-					host: "127.0.0.1",
-					port: 1026,
+					host: process.env.SMTP_HOST ?? "127.0.0.1",
+					port: Number(process.env.SMTP_PORT ?? 1026),
 					from: "noreply@example.test",
 				}),
 			});

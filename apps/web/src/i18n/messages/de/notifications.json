@@ -7,18 +7,10 @@
 		"mandatoryNotice": "Für verpflichtende Sicherheits- und Abrechnungsmitteilungen gelten eigene Regeln.",
 		"description": "Wählen Sie, wo Sie Benachrichtigungen zu Ihren Datenaufträgen erhalten möchten. Änderungen werden automatisch gespeichert.",
 		"emailDescription": "Sie erhalten eine E-Mail, sobald ein Import oder Export abgeschlossen ist.",
-		"inAppDescription": "Aktuelle Meldungen finden Sie im Dashboard unter „Hilfe und Benachrichtigungen“.",
+		"inAppDescription": "Halten Sie Abschlussmeldungen zu Datenaufträgen sieben Tage lang über die Benachrichtigungs-API verfügbar.",
 		"loading": "Benachrichtigungseinstellungen werden geladen…",
 		"unavailable": "Ihre Benachrichtigungseinstellungen konnten nicht geladen werden. Versuchen Sie es erneut.",
 		"retry": "Erneut versuchen"
-	},
-	"Center": {
-		"title": "Hilfe und Benachrichtigungen",
-		"help": "Hilfezentrum",
-		"contact": "Wenn Sie Hilfe zu dieser Organisation benötigen, wenden Sie sich an die Administration Ihrer Installation. Geben Sie nur die Kennung der fehlgeschlagenen Anfrage weiter.",
-		"noNotifications": "Sie haben keine Benachrichtigungen.",
-		"jobFinished": "Ein Datenauftrag wurde abgeschlossen.",
-		"markRead": "Als gelesen markieren"
 	},
 	"Unsubscribe": {
 		"title": "Optionale E-Mails abbestellen",

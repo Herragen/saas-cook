@@ -2,10 +2,11 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { createApiClient } from "@saas-cook/api/client";
 import { organizationFields } from "@saas-cook/api-contracts/inputs/tenancy";
-import { Button, Input } from "@saas-cook/ui";
+import { Button, Input, useSlugSuggestion } from "@saas-cook/ui";
 import { useLocale, useTranslations } from "next-intl";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
+import type { z } from "zod";
 import { PrivacySettings } from "../features/privacy/page";
 import { accountDashboardMessages } from "../i18n/account-dashboard";
 import { resolveLocale } from "../i18n/locales";
@@ -125,9 +126,20 @@ export function Account() {
 		totpURI?: string;
 		backupCodes: string[];
 	} | null>(null);
-	const organizationForm = useForm<{ name: string; slug: string }>({
+	const organizationForm = useForm<z.infer<typeof organizationFields>>({
 		resolver: zodResolver(organizationFields),
 		defaultValues: { name: "", slug: "" },
+	});
+	const { isSubmitted } = organizationForm.formState;
+	const {
+		onNameChange,
+		onSlugChange,
+		reset: resetSlugSuggestion,
+	} = useSlugSuggestion("organization", (slug) => {
+		organizationForm.setValue("slug", slug, {
+			shouldDirty: true,
+			shouldValidate: isSubmitted,
+		});
 	});
 	const resetOrganization = organizationForm.reset;
 	useEffect(() => {
@@ -195,7 +207,8 @@ export function Account() {
 		setSessionReauthRequired(false);
 		organizationAttempt.current = null;
 		resetOrganization();
-	}, [accountId, resetOrganization]);
+		resetSlugSuggestion();
+	}, [accountId, resetOrganization, resetSlugSuggestion]);
 
 	async function perform(
 		scope: string,
@@ -504,7 +517,9 @@ export function Account() {
 												? "account-name-error"
 												: undefined
 										}
-										{...organizationForm.register("name")}
+										{...organizationForm.register("name", {
+											onChange: onNameChange,
+										})}
 									/>
 									{organizationForm.formState.errors.name && (
 										<span
@@ -527,7 +542,9 @@ export function Account() {
 											organizationForm.formState.errors.slug,
 										)}
 										aria-describedby={`account-slug-hint${organizationForm.formState.errors.slug ? " account-slug-error" : ""}`}
-										{...organizationForm.register("slug")}
+										{...organizationForm.register("slug", {
+											onChange: onSlugChange,
+										})}
 									/>
 									<span
 										id="account-slug-hint"

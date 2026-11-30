@@ -150,7 +150,7 @@ export const projects = tenancy
 			check("projects_slug", sql`slug ~ '^[a-z0-9][a-z0-9-]{1,62}$'`),
 			check(
 				"projects_status",
-				sql`status IN ('active','completed','archived')`,
+				sql`status IN ('active','inactive','completed','archived')`,
 			),
 			check("projects_version", sql`version > 0`),
 			...policies(),

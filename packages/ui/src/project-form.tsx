@@ -15,6 +15,7 @@ import { Button } from "./button";
 import { Input } from "./input";
 import { NativeSelect, NativeSelectOption } from "./native-select";
 import { Textarea } from "./textarea";
+import { useSlugSuggestion } from "./use-slug-suggestion";
 
 export function ProjectForm({
 	initial,
@@ -31,8 +32,9 @@ export function ProjectForm({
 	const id = useId();
 	const {
 		register,
+		setValue,
 		handleSubmit,
-		formState: { errors, isSubmitting },
+		formState: { errors, isSubmitted, isSubmitting },
 	} = useForm<ProjectFormValues>({
 		resolver: zodResolver(schema),
 		defaultValues: initial ?? {
@@ -41,6 +43,9 @@ export function ProjectForm({
 			description: "",
 			status: "active",
 		},
+	});
+	const slugSuggestion = useSlugSuggestion("project", (slug) => {
+		setValue("slug", slug, { shouldDirty: true, shouldValidate: isSubmitted });
 	});
 	const pending = busy || isSubmitting;
 	return (
@@ -60,7 +65,9 @@ export function ProjectForm({
 					disabled={pending}
 					aria-invalid={Boolean(errors.name)}
 					aria-describedby={errors.name ? `${id}-name-error` : undefined}
-					{...register("name")}
+					{...register("name", {
+						onChange: initial ? undefined : slugSuggestion.onNameChange,
+					})}
 				/>
 				{errors.name && (
 					<p id={`${id}-name-error`} role="alert" className="text-destructive">
@@ -77,7 +84,9 @@ export function ProjectForm({
 						autoComplete="off"
 						aria-invalid={Boolean(errors.slug)}
 						aria-describedby={`${id}-slug-hint${errors.slug ? ` ${id}-slug-error` : ""}`}
-						{...register("slug")}
+						{...register("slug", {
+							onChange: slugSuggestion.onSlugChange,
+						})}
 					/>
 					<p id={`${id}-slug-hint`} className="text-sm text-muted-foreground">
 						{t("slugHint")}
@@ -126,6 +135,9 @@ export function ProjectForm({
 					>
 						<NativeSelectOption value="active">
 							{t("active")}
+						</NativeSelectOption>
+						<NativeSelectOption value="inactive">
+							{t("inactive")}
 						</NativeSelectOption>
 						<NativeSelectOption value="completed">
 							{t("completed")}

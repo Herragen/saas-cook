@@ -9,15 +9,20 @@ import {
 	DialogContent,
 	DialogDescription,
 	DialogTitle,
-	Input,
+	DropdownMenu,
+	DropdownMenuContent,
+	DropdownMenuItem,
+	DropdownMenuTrigger,
 	ProjectForm,
 	type ProjectFormValues,
 } from "@saas-cook/ui";
+import { Archive, Power, PowerOff, Trash2 } from "lucide-react";
+import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ResourceActivity } from "../features/platform/activity";
-import { ProjectFiles } from "../features/platform/files";
 import { DashboardShell } from "./dashboard-shell";
+import { ProjectListSearch } from "./project-list-search";
+import "./project-list-appearance.css";
 import "./projects-dashboard.css";
 
 type Feedback = { message: string; failed?: boolean; signIn?: boolean };
@@ -30,14 +35,14 @@ export function Projects({ organizationId }: { organizationId: string }) {
 	const [nextCursor, setNextCursor] = useState<string | null>(null);
 	const [search, setSearch] = useState("");
 	const [searchDraft, setSearchDraft] = useState("");
-	const [includeDeleted, setIncludeDeleted] = useState(false);
+	const [includeArchived, setIncludeArchived] = useState(false);
 	const [loading, setLoading] = useState(true);
 	const [busy, setBusy] = useState(false);
 	const [focusProjectAction, setFocusProjectAction] = useState(false);
 	const [feedback, setFeedback] = useState<
 		Record<string, Feedback | undefined>
 	>({});
-	const [editor, setEditor] = useState<ProjectDto | "create" | null>(null);
+	const [editor, setEditor] = useState(false);
 	const [confirmation, setConfirmation] = useState<Confirmation | null>(null);
 	const requestSequence = useRef(0);
 	const lifetime = useRef(0);
@@ -45,7 +50,7 @@ export function Projects({ organizationId }: { organizationId: string }) {
 	const operationKeys = useRef(new Map<string, string>());
 	const editorHeading = useRef<HTMLHeadingElement>(null);
 	const newProjectButton = useRef<HTMLButtonElement>(null);
-	const queryKey = `${organizationId}:${search}:${includeDeleted}`;
+	const queryKey = `${organizationId}:${search}:${includeArchived}`;
 	const currentQuery = useRef(queryKey);
 	currentQuery.current = queryKey;
 	const api = useCallback(
@@ -111,7 +116,7 @@ export function Projects({ organizationId }: { organizationId: string }) {
 				const page = await api().projects.list({
 					organizationId,
 					search,
-					includeDeleted,
+					includeArchived,
 					limit: 20,
 					cursor,
 				});
@@ -142,8 +147,14 @@ export function Projects({ organizationId }: { organizationId: string }) {
 					setLoading(false);
 			}
 		},
-		[api, organizationId, search, includeDeleted, errorFeedback, queryKey],
+		[api, organizationId, search, includeArchived, errorFeedback, queryKey],
 	);
+	useEffect(() => {
+		const query = searchDraft.trim();
+		if (busy || query === search) return;
+		const timer = setTimeout(() => setSearch(query), 300);
+		return () => clearTimeout(timer);
+	}, [busy, search, searchDraft]);
 	useEffect(() => {
 		void load();
 		return () => {
@@ -174,7 +185,7 @@ export function Projects({ organizationId }: { organizationId: string }) {
 	}
 	async function mutate(
 		target: string,
-		work: () => Promise<unknown>,
+		work: () => Promise<ProjectDto>,
 		options: {
 			signature?: string;
 			closeEditor?: boolean;
@@ -184,22 +195,40 @@ export function Projects({ organizationId }: { organizationId: string }) {
 		const currentLifetime = lifetime.current;
 		busyRef.current = true;
 		setBusy(true);
-		setFeedback((previous) => ({ ...previous, [target]: undefined }));
+		setFeedback((previous) => ({
+			...previous,
+			[target]: undefined,
+			listAction: undefined,
+		}));
 		try {
-			await work();
+			const updated = await work();
 			if (currentLifetime !== lifetime.current) return false;
 			if (options.signature) operationKeys.current.delete(options.signature);
 			setFeedback((previous) => ({
 				...previous,
-				[target === "editor" ? "listAction" : target]: { message: t("saved") },
+				listAction: { message: t("saved") },
 			}));
 			if (options.closeEditor) {
-				setEditor(null);
+				setEditor(false);
 				setFocusProjectAction(true);
 			}
 			if (target === "confirmation") setFocusProjectAction(true);
 			setConfirmation(null);
-			await load();
+			if (target === updated.id) {
+				// Keep focus on the action trigger when a status change leaves its row visible.
+				if (updated.status === "archived" && !includeArchived) {
+					setProjects((current) =>
+						current.filter((row) => row.id !== updated.id),
+					);
+					setFocusProjectAction(true);
+				} else {
+					setProjects((current) =>
+						current.map((row) => (row.id === updated.id ? updated : row)),
+					);
+				}
+			} else {
+				await load();
+			}
 			return true;
 		} catch (error) {
 			if (currentLifetime === lifetime.current)
@@ -220,27 +249,18 @@ export function Projects({ organizationId }: { organizationId: string }) {
 		await mutate(
 			"editor",
 			() =>
-				editor && editor !== "create"
-					? api().projects.update({
-							organizationId,
-							id: editor.id,
-							version: editor.version,
-							name: value.name,
-							description: value.description,
-							status: value.status,
-						})
-					: api().projects.create({
-							organizationId,
-							name: value.name,
-							slug: value.slug,
-							description: value.description,
-							operationKey: operationKey(signature),
-						}),
+				api().projects.create({
+					organizationId,
+					name: value.name,
+					slug: value.slug,
+					description: value.description,
+					operationKey: operationKey(signature),
+				}),
 			{ signature, closeEditor: true },
 		);
 	}
-	function openEditor(value: ProjectDto | "create") {
-		if (value === "create" && editor !== "create") {
+	function openEditor() {
+		if (!editor) {
 			for (const signature of operationKeys.current.keys()) {
 				if (signature.startsWith("create:"))
 					operationKeys.current.delete(signature);
@@ -251,11 +271,24 @@ export function Projects({ organizationId }: { organizationId: string }) {
 			editor: undefined,
 			listAction: undefined,
 		}));
-		setEditor(value);
+		setEditor(true);
 	}
 	function closeEditor() {
-		setEditor(null);
-		newProjectButton.current?.focus();
+		setEditor(false);
+		setFocusProjectAction(true);
+	}
+	function changeStatus(
+		project: ProjectDto,
+		status: "active" | "inactive" | "archived",
+	) {
+		void mutate(project.id, () =>
+			api().projects.update({
+				organizationId,
+				id: project.id,
+				version: project.version,
+				status,
+			}),
+		);
 	}
 	function confirmAction() {
 		if (!confirmation) return;
@@ -280,6 +313,25 @@ export function Projects({ organizationId }: { organizationId: string }) {
 			year: "numeric",
 		}).format(new Date(value));
 
+	if (editor) {
+		return (
+			<DashboardShell section="projects" organizationId={organizationId}>
+				<section className="projects-editor" aria-label={t("newProject")}>
+					<div className="projects-editor-heading">
+						<div>
+							<h1 ref={editorHeading} tabIndex={-1}>
+								{t("newProject")}
+							</h1>
+							<p>{t("createHint")}</p>
+						</div>
+					</div>
+					{notice("editor")}
+					<ProjectForm busy={busy} onSave={save} onCancel={closeEditor} />
+				</section>
+			</DashboardShell>
+		);
+	}
+
 	return (
 		<DashboardShell section="projects" organizationId={organizationId}>
 			<header className="dashboard-page-header">
@@ -288,113 +340,35 @@ export function Projects({ organizationId }: { organizationId: string }) {
 					<h1>{t("title")}</h1>
 					<p className="dashboard-description">{t("subtitle")}</p>
 				</div>
-				<Button
-					ref={newProjectButton}
-					disabled={busy}
-					onClick={() => openEditor("create")}
-				>
+				<Button ref={newProjectButton} disabled={busy} onClick={openEditor}>
 					<span aria-hidden="true">＋</span> {t("newProject")}
 				</Button>
 			</header>
-			{editor && (
-				<section
-					className="projects-editor"
-					aria-label={editor === "create" ? t("newProject") : t("editProject")}
-				>
-					<div className="projects-editor-heading">
-						<div>
-							<h2 ref={editorHeading} tabIndex={-1}>
-								{editor === "create" ? t("newProject") : t("editProject")}
-							</h2>
-							<p>{editor === "create" ? t("createHint") : t("editHint")}</p>
-						</div>
-					</div>
-					{notice("editor")}
-					{editor !== "create" && (
-						<ResourceActivity
-							key={editor.id}
-							organizationId={organizationId}
-							resourceType="project"
-							resourceId={editor.id}
-						/>
-					)}
-					{editor !== "create" && (
-						<ProjectFiles
-							key={editor.id}
-							organizationId={organizationId}
-							projectId={editor.id}
-						/>
-					)}
-					<ProjectForm
-						key={editor === "create" ? "new" : `${editor.id}:${editor.version}`}
-						initial={
-							editor === "create"
-								? undefined
-								: {
-										name: editor.name,
-										slug: editor.slug,
-										description: editor.description,
-										status: editor.status,
-									}
-						}
-						busy={busy}
-						onSave={save}
-						onCancel={closeEditor}
-					/>
-				</section>
-			)}
 			<section className="projects-section" aria-label={t("title")}>
-				<div className="projects-toolbar">
-					<form
-						className="projects-search"
-						onSubmit={(event) => {
-							event.preventDefault();
-							if (searchDraft.trim() === search) void load();
-							else setSearch(searchDraft.trim());
-						}}
-					>
-						<label className="sr-only" htmlFor="project-search">
-							{t("search")}
-						</label>
-						<Input
-							id="project-search"
-							name="search"
-							maxLength={120}
-							type="search"
-							value={searchDraft}
-							placeholder={t("search")}
-							onChange={(event) => setSearchDraft(event.target.value)}
-						/>
-						<Button
-							className="dashboard-secondary"
-							type="submit"
-							disabled={busy}
-						>
-							{t("searchSubmit")}
-						</Button>
-					</form>
-					<div className="projects-toolbar-options">
+				<div className="project-list-toolbar pb-[22px]">
+					<ProjectListSearch
+						id="project-search"
+						maxLength={120}
+						aria-label={t("search")}
+						value={searchDraft}
+						placeholder={t("search")}
+						onChange={(event) => setSearchDraft(event.target.value)}
+					/>
+					<div className="project-list-toolbar-options">
 						<label
-							className="projects-checkbox"
-							htmlFor="projects-include-deleted"
+							className="project-list-checkbox"
+							htmlFor="projects-include-archived"
 						>
 							<Checkbox
-								id="projects-include-deleted"
-								checked={includeDeleted}
+								id="projects-include-archived"
+								checked={includeArchived}
 								disabled={busy}
 								onCheckedChange={(checked) =>
-									setIncludeDeleted(checked === true)
+									setIncludeArchived(checked === true)
 								}
 							/>
-							{t("showDeleted")}
+							{t("showArchived")}
 						</label>
-						<Button
-							className="dashboard-secondary"
-							disabled={busy || loading}
-							onClick={() => void load()}
-						>
-							{t("refresh")}
-						</Button>
 					</div>
 				</div>
 				{notice("list")}
@@ -405,7 +379,7 @@ export function Projects({ organizationId }: { organizationId: string }) {
 					</p>
 				)}
 				{!loading && !feedback.list && projects.length === 0 && (
-					<div className="dashboard-empty projects-empty">
+					<div className="dashboard-empty dashboard-empty-card">
 						<h2>{search ? t("noResults") : t("emptyTitle")}</h2>
 						<p>{search ? t("empty") : t("emptyHint")}</p>
 						{nextCursor && <p>{t("continuationHint")}</p>}
@@ -423,7 +397,10 @@ export function Projects({ organizationId }: { organizationId: string }) {
 					</div>
 				)}
 				{projects.length > 0 && (
-					<div className="projects-list-heading" aria-hidden="true">
+					<div
+						className="project-list-heading projects-list-heading"
+						aria-hidden="true"
+					>
 						<span>{t("project")}</span>
 						<span>{t("status")}</span>
 						<span>{t("updated")}</span>
@@ -432,14 +409,20 @@ export function Projects({ organizationId }: { organizationId: string }) {
 				)}
 				<ul className="projects-list" aria-busy={loading}>
 					{projects.map((project) => (
-						<li key={project.id} className="projects-item">
+						<li key={project.id} className="project-list-row projects-item">
 							<div className="projects-item-main">
-								<div className="projects-item-identity">
-									<span className="projects-item-mark" aria-hidden="true">
+								<div className="project-list-identity projects-item-identity">
+									<span className="project-list-mark" aria-hidden="true">
 										{project.name.charAt(0).toUpperCase()}
 									</span>
 									<div>
-										<h2>{project.name}</h2>
+										<h2 className="project-list-title">
+											<Link
+												href={`/${locale}/organizations/${organizationId}/projects/${project.id}`}
+											>
+												{project.name}
+											</Link>
+										</h2>
 										<p
 											className={`projects-item-description${project.description.length > 160 ? " projects-description-preview" : ""}`}
 										>
@@ -454,69 +437,98 @@ export function Projects({ organizationId }: { organizationId: string }) {
 									</div>
 								</div>
 								<span
-									className={`dashboard-badge projects-status projects-status-${project.deletedAt ? "deleted" : project.status}`}
+									className={`dashboard-badge projects-status projects-status-${project.status}`}
 								>
 									<span aria-hidden="true" />
-									{project.deletedAt ? t("deleted") : t(project.status)}
+									{t(project.status)}
 								</span>
-								<time className="projects-updated" dateTime={project.updatedAt}>
+								<time
+									className="project-list-updated projects-updated"
+									dateTime={project.updatedAt}
+								>
 									{updatedDate(project.updatedAt)}
 								</time>
 								<div className="projects-item-actions">
-									{project.deletedAt ? (
-										<Button
-											className="dashboard-secondary"
-											disabled={busy}
-											onClick={() => {
-												const signature = `restore:${project.id}:${project.version}`;
-												void mutate(
-													project.id,
-													() =>
-														api().projects.restore({
-															organizationId,
-															id: project.id,
-															version: project.version,
-															operationKey: operationKey(signature),
-														}),
-													{ signature },
-												);
-											}}
-										>
-											{t("restore")}
-										</Button>
-									) : (
-										<Button
-											className="dashboard-secondary"
-											disabled={busy}
-											onClick={() => openEditor(project)}
-										>
-											{t("edit")}
-										</Button>
-									)}
+									<DropdownMenu>
+										<DropdownMenuTrigger asChild>
+											<Button
+												variant="ghost"
+												size="icon"
+												disabled={loading}
+												className="[&_svg]:size-5"
+												aria-label={t("projectActions", { name: project.name })}
+											>
+												<svg
+													aria-hidden="true"
+													viewBox="0 0 24 24"
+													fill="currentColor"
+												>
+													<circle cx="5" cy="12" r="1.5" />
+													<circle cx="12" cy="12" r="1.5" />
+													<circle cx="19" cy="12" r="1.5" />
+												</svg>
+											</Button>
+										</DropdownMenuTrigger>
+										<DropdownMenuContent align="end">
+											<DropdownMenuItem
+												className="gap-2"
+												disabled={busy || project.status === "archived"}
+												onSelect={() =>
+													changeStatus(
+														project,
+														project.status === "inactive"
+															? "active"
+															: "inactive",
+													)
+												}
+											>
+												{project.status === "inactive" ? (
+													<Power
+														aria-hidden="true"
+														className="size-4 shrink-0"
+													/>
+												) : (
+													<PowerOff
+														aria-hidden="true"
+														className="size-4 shrink-0"
+													/>
+												)}
+												{t(
+													project.status === "inactive" ? "enable" : "disable",
+												)}
+											</DropdownMenuItem>
+											<DropdownMenuItem
+												className="gap-2"
+												disabled={busy || project.status === "archived"}
+												onSelect={() => changeStatus(project, "archived")}
+											>
+												<Archive
+													aria-hidden="true"
+													className="size-4 shrink-0"
+												/>
+												{t("archive")}
+											</DropdownMenuItem>
+											<DropdownMenuItem
+												className="gap-2 text-destructive focus:text-destructive"
+												disabled={busy}
+												onSelect={() => {
+													setFeedback((previous) => ({
+														...previous,
+														confirmation: undefined,
+													}));
+													setConfirmation({ project });
+												}}
+											>
+												<Trash2
+													aria-hidden="true"
+													className="size-4 shrink-0"
+												/>
+												{t("delete")}
+											</DropdownMenuItem>
+										</DropdownMenuContent>
+									</DropdownMenu>
 								</div>
 							</div>
-							{!project.deletedAt && (
-								<details className="projects-context">
-									<summary>
-										{t("projectActions", { name: project.name })}
-									</summary>
-									<div className="projects-context-content">
-										<Button
-											className="dashboard-danger"
-											disabled={busy}
-											onClick={() => {
-												setFeedback((previous) => ({
-													...previous,
-													confirmation: undefined,
-												}));
-												setConfirmation({ project });
-											}}
-										>
-											{t("delete")}
-										</Button>
-									</div>
-								</details>
-							)}
 							{notice(project.id)}
 						</li>
 					))}

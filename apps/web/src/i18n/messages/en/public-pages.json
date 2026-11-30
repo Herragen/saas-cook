@@ -42,30 +42,21 @@
 			"title": "Organizations and projects",
 			"intro": "The organization selector determines where you are working. Access is checked for each action, so two members may see different projects.",
 			"steps": {
-				"context": "Choose the intended organization in the sidebar before creating, editing, importing, or exporting data. Use Account to return to personal settings or manage your organization memberships.",
+				"context": "Choose the intended organization in the sidebar before creating or editing data. Use Account to return to personal settings or manage your organization memberships.",
 				"members": "Owners and administrators manage invitations, members, and teams in Organization settings. Invite the correct email address and role; the recipient must accept. Team membership and project sharing affect access separately.",
-				"project": "Open Projects and choose Create project. Enter a name and a unique lowercase slug, with an optional description. To make changes later, choose Edit on the project and save your changes.",
-				"find": "Use Search to find accessible project and customer names, or search within Projects. Continue with Load more projects when available, even if the current page is empty. Open Activity where available to review permitted changes."
+				"project": "Open Projects and choose New project. Enter a name and review the suggested slug. To edit a project later, open it and use Settings.",
+				"find": "Search within Projects. Continue with Load more projects when available, even if the current page is empty. Open Activity where available to review permitted changes.",
+				"search": "Use Search to find projects you can access.",
+				"searchCustomers": "Use Search to find projects and customers you can access."
 			},
 			"note": "If a save reports that an item changed, refresh it and review the latest version before retrying. Copy any unsaved text first. Ordinary membership alone does not reveal every private project."
-		},
-		"files": {
-			"title": "Upload and verify files",
-			"intro": "Project files support private UTF-8 text and CSV. Files must be verified before they can be used for imports or downloaded.",
-			"steps": {
-				"open": "Choose your organization, open Projects, and select Edit on the project that should hold the file. Find the Files section.",
-				"choose": "Use Choose file to select a .txt or .csv file between 1 byte and 1 MiB. Save spreadsheets as UTF-8 CSV first; spreadsheet workbooks, PDFs, archives, and binary files are not supported.",
-				"verify": "Choose Upload and verify and wait for the file to show Ready. If it remains Awaiting verification and Finish verification is offered, select it to finish the existing upload.",
-				"download": "Choose Download beside a ready file. If the list appears stale after an upload, use Reload. To use a file for an import, select its project and verified file on the Data page."
-			},
-			"note": "Ready files expire after 30 days; unfinished or rejected attempts are eligible for cleanup after 20 minutes. Keep your own copy. Uploads require project edit access, and downloads require current read access."
 		},
 		"imports": {
 			"title": "Import projects from CSV",
 			"intro": "Imports create projects from a verified CSV file. Use a dry run to inspect validation errors before starting work.",
 			"steps": {
 				"prepare": "Prepare a UTF-8 CSV with a header row and at most 1,000 data rows, 20 columns, and 1 MiB total. Each field may contain at most 4,000 characters. Include a project name and unique lowercase slug for each row.",
-				"upload": "Upload and verify the CSV in an existing project’s Files section. This project holds the source file; imported projects belong directly to the selected organization.",
+				"upload": "Upload and verify the CSV through the Project Files API. Choose an existing project to hold the source file.",
 				"select": "Open Data in the organization sidebar. Under Import projects, choose the Source project and Verified CSV file. Only files that completed verification appear.",
 				"map": "Enter the exact CSV header names for Name column and Slug column. Add a Description column only if needed. Choose Reject to treat duplicate slugs as errors, or Skip to omit duplicates.",
 				"validate": "Choose Dry run and read the row errors. Correct invalid names, slugs, or mappings in your source file, upload and verify the corrected CSV, select it, and validate again.",
@@ -92,11 +83,11 @@
 			"intro": "Privacy and preferences keeps your personal export, optional notifications, and analytics choices in one place.",
 			"steps": {
 				"open": "Open Account and select the Privacy tab. Personal preferences apply to your account; organization analytics choices are managed separately in Organization Settings → Privacy.",
-				"notifications": "Under Optional notifications, choose whether to receive an email when a data job finishes and whether to see in-app updates. Changes save automatically. Read the status message before leaving the page.",
+				"notifications": "Under Optional notifications, choose whether to receive completion emails or keep job notices available through the notifications API. Changes save automatically. Read the status message before leaving the page.",
 				"analytics": "Under Product analytics, choose whether to allow optional product analytics. If collection is disabled for this installation, your preference is still saved; selecting it does not enable collection by itself.",
-				"personalExport": "Under Your data, select Export my account data to download your profile, preferences, and memberships. Use the organization Data page instead when you need organization records."
+				"personalExport": "Under Your data, select Export my account data to download your profile, preferences, and memberships."
 			},
-			"note": "Optional notification choices do not turn off mandatory security or billing messages. Unsubscribe, bounce, or complaint suppression can keep optional email disabled. In-app job notices appear under Help and notifications and are retained for seven days."
+			"note": "Optional notification choices do not turn off mandatory security or billing messages. Unsubscribe, bounce, or complaint suppression can keep optional email disabled."
 		},
 		"deletion": {
 			"title": "Prepare account or organization deletion",
@@ -139,7 +130,7 @@
 			"steps": {
 				"review": "Choose the organization and open Billing to review the current plan, subscription state, and available plans. Some installations use local limits without a connected payment provider.",
 				"change": "For an available paid change, review the plan and quantity before opening the provider’s checkout or billing portal. Return to the application and wait for the confirmed subscription state.",
-				"usage": "Open Usage to review the current period, consumption, and limits. If a project or import is blocked by capacity, ask an organization administrator to review the limit before retrying.",
+				"usage": "Open Usage to review the current period, consumption, and limits. If a project is blocked by capacity, ask an organization administrator to review the limit before retrying.",
 				"invoices": "Review available invoices in Billing. Use the billing portal when offered for supported provider actions. If payment or subscription status remains pending, ask the person responsible for your organization’s billing."
 			},
 			"note": "Returning from checkout does not grant paid access on its own. Subscription changes take effect after provider confirmation. Deleting an organization can leave cancellation pending through the contracted period; preparing deletion is not an immediate billing cancellation."
@@ -153,11 +144,7 @@
 			},
 			"access": {
 				"question": "A page or action says access is denied.",
-				"answer": "First check the selected organization. Ask an owner or administrator to confirm your active membership, project or team grants, and available capacity. Sensitive actions may require signing in again or confirming your identity. An audit permission must be granted separately. Refresh after access changes; a previously visible item does not guarantee that access is still valid."
-			},
-			"file": {
-				"question": "My file upload is rejected or never becomes ready.",
-				"answer": "Check the extension, UTF-8 encoding, and 1 MiB size limit. Convert a spreadsheet to CSV instead of uploading the workbook. Finish verification if that action is available, then reload the list. If uploads are unavailable for everyone, ask the installation administrator to check file storage configuration and service health."
+				"answer": "First check the selected organization. Ask an owner or administrator to confirm your active membership, project or team grants, and available capacity. Sensitive actions may require signing in again or confirming your identity. Refresh after access changes; a previously visible item does not guarantee that access is still valid."
 			},
 			"job": {
 				"question": "An import failed or stopped making progress.",

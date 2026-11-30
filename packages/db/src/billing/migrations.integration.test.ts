@@ -32,6 +32,7 @@ it("upgrades the populated 0009 predecessor for Phase 5 without changing identit
 		const journal = JSON.parse(
 			await readFile("packages/db/migrations/meta/_journal.json", "utf8"),
 		);
+		const migrationCount = journal.entries.length;
 		journal.entries = journal.entries.slice(0, 10);
 		await writeFile(
 			join(folder, "meta/_journal.json"),
@@ -137,7 +138,7 @@ it("upgrades the populated 0009 predecessor for Phase 5 without changing identit
 					"SELECT count(*) FROM drizzle.__drizzle_migrations",
 				)
 			).rows[0].count,
-		).toBe("32");
+		).toBe(String(migrationCount));
 		expect(
 			(
 				await migrator.query(

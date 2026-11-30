@@ -28,7 +28,7 @@ The receipt URL stores a scoped status token in its fragment. The public status 
 
 ## Notifications, webhooks, integrations and flags
 
-Optional `bulk.completed` notifications are deduplicated from committed audit events, available in the dashboard help widget, and retained seven days. In-app preference defaults on; optional email defaults off. Authoritative user preferences, locale, current membership/lifecycle and readiness are checked at delivery. Typed React Email messages use the existing SMTP transport, stable message IDs, eight bounded retries and mandatory identity/billing policies remain independent. Unsubscribe requires explicit confirmation; bounce/complaint suppression is sticky and idempotent.
+Optional `bulk.completed` notifications are deduplicated from committed audit events, available through the notifications API, and retained seven days. In-app preference defaults on; optional email defaults off. Authoritative user preferences, locale, current membership/lifecycle and readiness are checked at delivery. Typed React Email messages use the existing SMTP transport, stable message IDs, eight bounded retries and mandatory identity/billing policies remain independent. Unsubscribe requires explicit confirmation; bounce/complaint suppression is sticky and idempotent.
 
 An installation's mail-provider bridge sends bounded JSON `{id, reason}` to `/api/webhooks/optional-email`, where reason is `bounce` or `complaint`. It signs `timestamp + '.' + rawBody` with HMAC-SHA256 using `OPTIONAL_EMAIL_FEEDBACK_SECRET`; the `x-email-timestamp` and `x-email-signature` headers carry Unix seconds and the hexadecimal signature. Timestamps must be within five minutes. The `id` is a notification UUID and determines the recipient server-side. Do not forward full provider payloads or recipient addresses.
 
@@ -36,7 +36,7 @@ Organization settings support outgoing webhook creation, signed challenge verifi
 
 The initial `https-api` integration stores an encrypted token and declared scopes for a verified public HTTPS endpoint. It supports a bounded health POST, rotation and local revocation. It does not provision third-party accounts or execute arbitrary integration actions. Organization deletion revokes local access and deletes the token; provider account deletion is not implied.
 
-`flags:set --file FILE` uses the separate platform-operator role. Versioned `help.contact` configuration includes owner, environment, expiry within 90 days, included/excluded organization IDs and deterministic rollout percentage. Missing, disabled, expired or wrong-environment flags are false. The flag exposes contact guidance in the help widget; it never grants authorization or paid access.
+`flags:set --file FILE` uses the separate platform-operator role. Versioned `help.contact` configuration includes owner, environment, expiry within 90 days, included/excluded organization IDs and deterministic rollout percentage. Missing, disabled, expired or wrong-environment flags are false. The platform exposes the flag through the help flag API.
 
 ## Audit and UI
 
@@ -44,7 +44,7 @@ Audit query/export requires current organization manage permission **and** an ex
 
 ## Translation authoring
 
-All Phase 6 screens, including the predecessor search/activity/files/API-key components, use next-intl namespaces named for each feature. Edit the per-feature JSON files under `apps/web/src/i18n/messages/{en,es,fr,de}/`. Server pages use `getTranslations`, client components use `useTranslations`, and `i18n/catalogs.ts` supplies the same selected catalog to the request, layout and Storybook. Counts and row summaries use complete ICU messages so translators control word order and plural forms.
+All Phase 6 screens, including the predecessor search/activity/API-key components, use next-intl namespaces named for each feature. Edit the per-feature JSON files under `apps/web/src/i18n/messages/{en,es,fr,de}/`. Server pages use `getTranslations`, client components use `useTranslations`, and `i18n/catalogs.ts` supplies the same selected catalog to the request, layout and Storybook. Counts and row summaries use complete ICU messages so translators control word order and plural forms.
 
 Register new locales in the shared `localeSchema` in `packages/api-contracts/src/inputs/common.ts`. Add the feature catalogs to `i18n/catalogs.ts` and extend the web app’s shared and account copy, Backoffice catalogs, and email templates. Extend the billing and notification database constraints in a reviewed migration. The catalog unit suite checks keys, placeholders and runtime formatting for all registered locales.
 
@@ -55,7 +55,7 @@ Register new locales in the shared `localeSchema` in `packages/api-contracts/src
 | Data jobs | `apps/web/src/features/data-jobs` | `dataJobs.list/dryRun/start/cancel/resume/download` |
 | Privacy and deletion | `apps/web/src/features/privacy` | `privacy.exportAccount/previewDeletion/requestDeletion/confirmDeletion/cancelDeletion/deletionStatus` |
 | Organization settings | `apps/web/src/features/organization-settings` | `organizationSettings` (webhooks, integrations, audit and flags) |
-| Notifications | `apps/web/src/features/notifications` | `notifications.preferences/savePreferences/list/markRead/unsubscribe` |
+| Notifications | `apps/web/src/features/privacy` for account preferences | `notifications.preferences/savePreferences/list/markRead/unsubscribe` |
 | Public pages | `apps/web/src/features/public-pages` | Static About/Help pages and a shared public page shell |
 | Analytics | Existing analytics services | `analytics.preferences/setPreference/completeOnboarding` |
 

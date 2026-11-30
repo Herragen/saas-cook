@@ -6,7 +6,9 @@ import {
 	randomUUID,
 } from "node:crypto";
 import { publicId, resourceSlug } from "@saas-cook/api-contracts/inputs/common";
+import { projectStatus } from "@saas-cook/api-contracts/inputs/resources";
 import type { Pool, PoolClient } from "pg";
+import type { output as ZodOutput, ZodType } from "zod";
 import { assertLimit, commercialFeatures } from "./billing/policy";
 import { reserveProjectUsage, settleProjectUsage } from "./billing/usage";
 import {
@@ -83,7 +85,7 @@ export class ResourceError extends Error {
 		this.name = "ResourceError";
 	}
 }
-export type ProjectStatus = "active" | "completed" | "archived";
+export type ProjectStatus = ZodOutput<typeof projectStatus>;
 interface ProjectRow {
 	id: string;
 	organization_id: string;
@@ -110,6 +112,21 @@ const projectDto = (r: ProjectRow) => ({
 	updatedAt: r.updated_at.toISOString(),
 	deletedAt: r.deleted_at?.toISOString() ?? null,
 });
+/**
+ * Validate a service input using its shared schema and apply its normalization.
+ * @param schema - The browser-safe boundary schema.
+ * @param value - Untrusted service input.
+ * @returns The schema's parsed output.
+ * @throws ResourceError when parsing fails.
+ */
+function parseResourceInput<S extends ZodType>(
+	schema: S,
+	value: unknown,
+): ZodOutput<S> {
+	const parsed = schema.safeParse(value);
+	if (!parsed.success) throw new ResourceError("INVALID");
+	return parsed.data;
+}
 const actorId = (a: ResourceActor) =>
 	"userId" in a ? `user:${a.userId}` : `service:${a.serviceAccountId}`;
 const hash = (v: string) => createHash("sha256").update(v).digest("hex");
@@ -553,6 +570,7 @@ export function createResourceService(
 			search?: string;
 			status?: ProjectStatus;
 			includeDeleted?: boolean;
+			includeArchived?: boolean;
 		},
 	) {
 		validFields(input, [
@@ -561,14 +579,17 @@ export function createResourceService(
 			"search",
 			"status",
 			"includeDeleted",
+			"includeArchived",
 		]);
 		const limit = input.limit ?? 20;
 		if (!Number.isSafeInteger(limit) || limit < 1 || limit > 50)
 			throw new ResourceError("INVALID");
 		if (input.search !== undefined) validText(input.search, 0, 120);
+		if (input.status !== undefined)
+			parseResourceInput(projectStatus, input.status);
 		if (
-			input.status &&
-			!["active", "completed", "archived"].includes(input.status)
+			input.includeArchived !== undefined &&
+			typeof input.includeArchived !== "boolean"
 		)
 			throw new ResourceError("INVALID");
 		const binding = hash(
@@ -579,6 +600,7 @@ export function createResourceService(
 				search: input.search ?? "",
 				status: input.status ?? null,
 				deleted: input.includeDeleted ?? false,
+				archived: input.includeArchived,
 			}),
 		);
 		let position = input.cursor ? decodeCursor(input.cursor, binding) : null;
@@ -604,6 +626,7 @@ export function createResourceService(
 					"($2::timestamptz IS NULL OR (created_at,id)<($2::timestamptz,$3::uuid))",
 				];
 				if (!input.includeDeleted) clauses.push("deleted_at IS NULL");
+				if (input.includeArchived === false) clauses.push("status<>'archived'");
 				if (input.search) {
 					params.push(`%${input.search.replace(/[\\%_]/g, "\\$&")}%`);
 					clauses.push(
@@ -690,6 +713,7 @@ export function createResourceService(
 				search?: string;
 				status?: ProjectStatus;
 				includeDeleted?: boolean;
+				includeArchived?: boolean;
 			} = {},
 		) {
 			return (await list(a, o, input)) as {
@@ -840,11 +864,8 @@ export function createResourceService(
 			if (input.name !== undefined) validText(input.name, 1, 120);
 			if (input.description !== undefined)
 				validText(input.description, 0, 4000);
-			if (
-				input.status !== undefined &&
-				!["active", "completed", "archived"].includes(input.status)
-			)
-				throw new ResourceError("INVALID");
+			if (input.status !== undefined)
+				parseResourceInput(projectStatus, input.status);
 			if (
 				input.name === undefined &&
 				input.description === undefined &&

@@ -11,7 +11,6 @@ import {
 	useEffect,
 	useState,
 } from "react";
-import { NotificationCenter } from "../features/notifications/notification-center";
 import { dashboardMessages } from "../i18n/dashboard";
 import {
 	type Locale,
@@ -472,10 +471,6 @@ export function DashboardFrame({
 					className="dashboard-content"
 				>
 					{children}
-					<NotificationCenter
-						organizationId={organizationId}
-						dataEnabled={features.data !== false}
-					/>
 				</main>
 			</div>
 		</div>

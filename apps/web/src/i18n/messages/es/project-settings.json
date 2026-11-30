@@ -1,0 +1,19 @@
+{
+	"settings": "Configuración",
+	"activity": "Actividad",
+	"navigate": "Pestañas del proyecto",
+	"loading": "Cargando…",
+	"signedOut": "Vuelve a iniciar sesión para continuar.",
+	"denied": "Tus permisos no permiten esta acción.",
+	"conflict": "Alguien guardó una versión más reciente. Recarga el proyecto antes de volver a intentarlo.",
+	"invalid": "Comprueba los datos del proyecto e inténtalo de nuevo.",
+	"missing": "Este proyecto no está disponible.",
+	"disabled": "Los cambios del proyecto están deshabilitados.",
+	"failed": "La operación del proyecto falló. Inténtalo de nuevo.",
+	"invalidDetails": "Usa entre 2 y 80 caracteres para el nombre y hasta 4000 para la descripción.",
+	"name": "Nombre del proyecto",
+	"description": "Descripción del proyecto",
+	"saving": "Guardando…",
+	"saveSettings": "Guardar cambios",
+	"savedSettings": "Configuración guardada."
+}

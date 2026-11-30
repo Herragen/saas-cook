@@ -25,12 +25,32 @@ test("project submissions survive a lost committed response and ignore an older 
 	await expect(
 		page.getByText("Loading projects…", { exact: true }),
 	).toHaveCount(0);
-	await page.getByRole("button", { name: "New project", exact: true }).click();
+	const newProject = page.getByRole("button", {
+		name: "New project",
+		exact: true,
+	});
 	const editor = page.getByRole("region", { name: "New project", exact: true });
-	await editor
-		.getByLabel("Name", { exact: true })
-		.fill("Previous query project");
-	await editor.getByLabel("Slug", { exact: true }).fill(`previous-${suffix}`);
+	const list = page.getByRole("region", { name: "Projects", exact: true });
+	await expect(list).toBeVisible();
+	await newProject.press("Enter");
+	await expect(editor.getByRole("heading", { level: 1 })).toBeFocused();
+	await expect(list).toHaveCount(0);
+	await editor.getByRole("button", { name: "Cancel", exact: true }).click();
+	await expect(editor).toHaveCount(0);
+	await expect(list).toBeVisible();
+	await expect(newProject).toBeFocused();
+	await newProject.click();
+	const projectName = editor.getByLabel("Name", { exact: true });
+	const slug = editor.getByLabel("Slug", { exact: true });
+	await projectName.pressSequentially("Café & Studio");
+	await expect(slug).toHaveValue("cafe-studio");
+	await projectName.fill("X");
+	await expect(slug).toHaveValue("x-project");
+	await projectName.fill("A".repeat(65));
+	await expect(slug).toHaveValue("a".repeat(63));
+	await slug.fill(`previous-${suffix}`);
+	await projectName.fill("Previous query project");
+	await expect(slug).toHaveValue(`previous-${suffix}`);
 	await editor
 		.getByLabel("Description", { exact: true })
 		.fill("Keep this draft when the response is lost.");
@@ -75,6 +95,8 @@ test("project submissions survive a lost committed response and ignore an older 
 	await expect(
 		page.getByRole("heading", { name: "Previous query project", exact: true }),
 	).toBeVisible();
+	await expect(editor).toHaveCount(0);
+	await expect(newProject).toBeFocused();
 	expect(submissions).toHaveLength(2);
 	expect(submissions[1]).toEqual(submissions[0]);
 	const pageResult = await page.request.get(endpoint);
@@ -106,11 +128,16 @@ test("project submissions survive a lost committed response and ignore an older 
 		await route.fulfill({ response });
 		if (index === 1) delivered();
 	});
-	await page.getByLabel("Search projects", { exact: true }).fill("Previous");
-	await page.getByRole("button", { name: "Search", exact: true }).click();
+	const search = page.getByRole("searchbox", {
+		name: "Search projects",
+		exact: true,
+	});
+	await expect(
+		page.getByRole("button", { name: "Search", exact: true }),
+	).toHaveCount(0);
+	await search.pressSequentially("Previous");
 	await expect.poll(() => queries).toBe(1);
-	await page.getByLabel("Search projects", { exact: true }).fill("Current");
-	await page.getByRole("button", { name: "Search", exact: true }).click();
+	await search.fill("Current");
 	await expect(
 		page.getByRole("heading", { name: "Current query project", exact: true }),
 	).toBeVisible();
@@ -235,8 +262,13 @@ test("Projects belong directly to their Organization and obsolete requests are r
 	await page.getByRole("button", { name: "New project", exact: true }).click();
 	const editor = page.getByRole("region", { name: "New project", exact: true });
 	await expect(editor.getByLabel("Workspace", { exact: true })).toHaveCount(0);
+	await expect(
+		editor.getByLabel("Primary domain", { exact: true }),
+	).toHaveCount(0);
 	await editor.getByLabel("Name", { exact: true }).fill("Organization project");
-	await editor.getByLabel("Slug", { exact: true }).fill(`project-${suffix}`);
+	await expect(editor.getByLabel("Slug", { exact: true })).toHaveValue(
+		"organization-project",
+	);
 	await editor
 		.getByLabel("Description", { exact: true })
 		.fill("A project in this organization.");
@@ -252,6 +284,7 @@ test("Projects belong directly to their Organization and obsolete requests are r
 	expect(rows[0]).toMatchObject({
 		organizationId,
 		name: "Organization project",
+		slug: "organization-project",
 		description: "A project in this organization.",
 	});
 	expect(rows[0]).not.toHaveProperty("workspaceId");
@@ -263,6 +296,28 @@ test("Projects belong directly to their Organization and obsolete requests are r
 			})
 		).status(),
 	).toBe(404);
+	expect(rows[0]).not.toHaveProperty("primaryDomain");
+	expect(
+		(
+			await page.request.get(`${endpoint}/projects/${rows[0].id}/domains`)
+		).status(),
+	).toBe(404);
+	await page
+		.getByRole("link", { name: "Organization project", exact: true })
+		.click();
+	await expect(page.getByLabel("Project name", { exact: true })).toHaveValue(
+		"Organization project",
+	);
+	await expect(page.getByLabel("Primary domain", { exact: true })).toHaveCount(
+		0,
+	);
+	await page
+		.getByLabel("Project name", { exact: true })
+		.fill("Renamed project");
+	await page.getByRole("button", { name: "Save changes", exact: true }).click();
+	await expect(
+		page.getByRole("heading", { name: "Renamed project", exact: true }),
+	).toBeVisible();
 	await page.goto(`/es/organizations/${organizationId}/projects`);
 	await expect(
 		page.getByRole("heading", { name: "Proyectos", exact: true }),

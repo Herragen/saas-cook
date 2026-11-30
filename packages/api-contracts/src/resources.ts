@@ -13,6 +13,11 @@ const slug = resourceSlug;
 const version = z.number().int().min(1).max(Number.MAX_SAFE_INTEGER);
 const cursor = z.string().min(1).max(2048).optional();
 const limit = z.coerce.number<number>().int().min(1).max(50).optional();
+const queryFlag = z
+	.union([z.boolean(), z.enum(["true", "false"])])
+	.transform((value) => value === true || value === "true")
+	.pipe(z.boolean())
+	.optional();
 const status = projectStatus;
 const errorData = z.object({ requestId: publicId });
 const protectedOperation = oc.errors({
@@ -70,11 +75,8 @@ export const resourcesContract = {
 					cursor,
 					search: z.string().trim().max(120).optional(),
 					status: status.optional(),
-					includeDeleted: z
-						.union([z.boolean(), z.enum(["true", "false"])])
-						.transform((value) => value === true || value === "true")
-						.pipe(z.boolean())
-						.optional(),
+					includeDeleted: queryFlag,
+					includeArchived: queryFlag,
 				}),
 			)
 			.output(

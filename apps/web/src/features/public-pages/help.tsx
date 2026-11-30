@@ -1,4 +1,5 @@
 import { publicConfig } from "@saas-cook/config/client";
+import { readWebEnv } from "@saas-cook/config/server";
 import { getTranslations } from "next-intl/server";
 import { localeNames, locales } from "../../i18n/locales";
 import { PublicPageShell } from "./shell";
@@ -13,56 +14,57 @@ const guides = [
 	{
 		id: "organizations",
 		key: "organizations",
-		steps: ["context", "members", "project", "find"],
-	},
-	{
-		id: "files",
-		key: "files",
-		steps: ["open", "choose", "verify", "download"],
+		steps: [
+			"context",
+			"members",
+			"project",
+			"find",
+			"search",
+			"searchCustomers",
+		],
 	},
 	{
 		id: "imports",
 		key: "imports",
+		feature: "dataJobs",
 		steps: ["prepare", "upload", "select", "map", "validate", "start"],
 	},
 	{
 		id: "exports",
 		key: "exports",
+		feature: "dataJobs",
 		steps: ["choose", "wait", "download", "refresh"],
 	},
 	{
 		id: "privacy",
 		key: "privacy",
+		feature: "platform",
 		steps: ["open", "notifications", "analytics", "personalExport"],
 	},
 	{
 		id: "deletion",
 		key: "deletion",
+		feature: "platform",
 		steps: ["export", "ownership", "identity", "prepare", "receipt", "confirm"],
 	},
 	{
 		id: "api-keys",
 		key: "keys",
+		feature: "keys",
 		steps: ["open", "account", "issue", "rotate"],
 	},
 	{
 		id: "integrations",
 		key: "integrations",
+		feature: "integrations",
 		steps: ["prepare", "webhook", "integration", "audit"],
 	},
 	{
 		id: "billing",
 		key: "billing",
+		feature: "billing",
 		steps: ["review", "change", "usage", "invoices"],
 	},
-] as const;
-const questions = [
-	"signIn",
-	"access",
-	"file",
-	"job",
-	"export",
-	"preference",
 ] as const;
 
 /**
@@ -74,6 +76,31 @@ const questions = [
 export async function HelpPage({ locale }: { locale: string }) {
 	const t = await getTranslations({ locale, namespace: "PublicPages.Help" });
 	const { appName } = publicConfig(process.env);
+	const env = readWebEnv();
+	const platform = env.PLATFORM_ENABLED === "true";
+	const available = {
+		dataJobs:
+			env.DASHBOARD_DATA_ENABLED && platform && env.FILES_ENABLED === "true",
+		platform,
+		keys: env.DASHBOARD_API_KEYS_ENABLED,
+		integrations: env.DASHBOARD_DATA_ENABLED && platform,
+		billing: env.DASHBOARD_BILLING_ENABLED,
+	};
+	const paymentProvider = env.BILLING_ENABLED === "true";
+	const visibleGuides = guides.filter(
+		(guide) => !("feature" in guide) || available[guide.feature],
+	);
+	const shortcuts = [
+		{ id: "getting-started", key: "gettingStarted" },
+		...(available.dataJobs ? [{ id: "imports", key: "imports" }] : []),
+		{ id: "troubleshooting", key: "troubleshooting" },
+	];
+	const questions = [
+		"signIn",
+		"access",
+		...(available.dataJobs ? ["job", "export"] : []),
+		...(platform ? ["preference"] : []),
+	];
 	return (
 		<PublicPageShell className="help-page">
 			<a className="help-skip" href="#help-guides">
@@ -109,17 +136,12 @@ export async function HelpPage({ locale }: { locale: string }) {
 				<h1>{t("title")}</h1>
 				<p>{t("intro")}</p>
 				<div className="help-shortcuts">
-					{["gettingStarted", "imports", "troubleshooting"].map(
-						(key, index) => (
-							<a
-								key={key}
-								href={`#${["getting-started", "imports", "troubleshooting"][index]}`}
-							>
-								<span>{t(`shortcuts.${key}`)}</span>
-								<span aria-hidden="true">↗</span>
-							</a>
-						),
-					)}
+					{shortcuts.map(({ id, key }) => (
+						<a key={key} href={`#${id}`}>
+							<span>{t(`shortcuts.${key}`)}</span>
+							<span aria-hidden="true">↗</span>
+						</a>
+					))}
 				</div>
 			</div>
 			<div className="help-layout">
@@ -131,7 +153,7 @@ export async function HelpPage({ locale }: { locale: string }) {
 				>
 					<h2>{t("index")}</h2>
 					<ol>
-						{guides.map(({ id, key }) => (
+						{visibleGuides.map(({ id, key }) => (
 							<li key={id}>
 								<a href={`#${id}`}>{t(`${key}.title`)}</a>
 							</li>
@@ -148,7 +170,7 @@ export async function HelpPage({ locale }: { locale: string }) {
 					<div className="help-availability">
 						<p>{t("availability")}</p>
 					</div>
-					{guides.map(({ id, key, steps }, index) => (
+					{visibleGuides.map(({ id, key, steps }, index) => (
 						<section className="help-article" key={id} aria-labelledby={id}>
 							<div className="help-article-heading">
 								<span aria-hidden="true">
@@ -160,9 +182,29 @@ export async function HelpPage({ locale }: { locale: string }) {
 							</div>
 							<p className="help-article-intro">{t(`${key}.intro`)}</p>
 							<ol className="help-steps">
-								{steps.map((step) => (
-									<li key={step}>{t(`${key}.steps.${step}`)}</li>
-								))}
+								{steps
+									.filter((step) => {
+										switch (step) {
+											case "search":
+												return (
+													env.DASHBOARD_SEARCH_ENABLED &&
+													!env.DASHBOARD_CUSTOMERS_ENABLED
+												);
+											case "searchCustomers":
+												return (
+													env.DASHBOARD_SEARCH_ENABLED &&
+													env.DASHBOARD_CUSTOMERS_ENABLED
+												);
+											case "change":
+											case "invoices":
+												return paymentProvider;
+											default:
+												return true;
+										}
+									})
+									.map((step) => (
+										<li key={step}>{t(`${key}.steps.${step}`)}</li>
+									))}
 							</ol>
 							{id === "imports" && (
 								<figure className="help-example">
@@ -173,7 +215,9 @@ export async function HelpPage({ locale }: { locale: string }) {
 									<p>{t("imports.exampleHint")}</p>
 								</figure>
 							)}
-							<p className="help-note">{t(`${key}.note`)}</p>
+							{(id !== "billing" || paymentProvider) && (
+								<p className="help-note">{t(`${key}.note`)}</p>
+							)}
 							{id === "getting-started" && (
 								<a className="help-text-link" href={`/${locale}/account`}>
 									{t("gettingStarted.action")} <span aria-hidden="true">→</span>

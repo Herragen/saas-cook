@@ -1,0 +1,45 @@
+.project-list-toolbar,
+.project-list-toolbar-options {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+}
+.project-list-toolbar {
+	justify-content: space-between;
+	flex-wrap: wrap;
+}
+.project-list-search {
+	position: relative;
+	flex: 1;
+	max-width: 440px;
+	min-width: min(230px, 100%);
+}
+.project-list-search input {
+	height: var(--control-height);
+	background: var(--card);
+}
+.project-list-toolbar-options {
+	flex-wrap: wrap;
+}
+.project-list-checkbox {
+	display: flex;
+	align-items: center;
+	gap: 9px;
+	min-height: var(--control-height);
+	color: var(--muted-foreground);
+	font-size: 12px;
+}
+.project-list-checkbox [data-slot="checkbox"] {
+	accent-color: var(--primary);
+	width: 15px;
+	height: 15px;
+}
+@media (max-width: 800px) {
+	.project-list-toolbar-options {
+		width: 100%;
+		justify-content: space-between;
+	}
+	.project-list-search {
+		max-width: none;
+	}
+}

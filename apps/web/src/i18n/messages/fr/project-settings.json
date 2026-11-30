@@ -1,0 +1,19 @@
+{
+	"settings": "Paramètres",
+	"activity": "Activité",
+	"navigate": "Onglets du projet",
+	"loading": "Chargement…",
+	"signedOut": "Reconnectez-vous pour continuer.",
+	"denied": "Vos droits sur le projet ne permettent pas cette action.",
+	"conflict": "Une version plus récente a été enregistrée. Rechargez le projet avant de réessayer.",
+	"invalid": "Vérifiez les informations du projet, puis réessayez.",
+	"missing": "Ce projet est indisponible.",
+	"disabled": "Les modifications du projet sont désactivées.",
+	"failed": "L’opération sur le projet a échoué. Réessayez.",
+	"invalidDetails": "Utilisez 2 à 80 caractères pour le nom et jusqu’à 4 000 pour la description.",
+	"name": "Nom du projet",
+	"description": "Description du projet",
+	"saving": "Enregistrement…",
+	"saveSettings": "Enregistrer les modifications",
+	"savedSettings": "Paramètres enregistrés."
+}

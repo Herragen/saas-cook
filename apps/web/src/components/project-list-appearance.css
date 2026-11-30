@@ -1,0 +1,65 @@
+.project-list-heading {
+	border-block: 1px solid var(--border);
+	background: var(--muted);
+	color: var(--muted-foreground);
+	font-size: 11px;
+	font-weight: 600;
+}
+.project-list-row {
+	border-bottom: 1px solid var(--border);
+}
+.project-list-identity {
+	display: flex;
+	gap: 13px;
+	min-width: 0;
+}
+
+.project-list-mark {
+	display: grid;
+	place-items: center;
+	width: 34px;
+	height: 34px;
+	flex-shrink: 0;
+	border: 1px solid var(--border);
+	border-radius: var(--control-radius);
+	color: var(--primary);
+	background: var(--accent);
+	font-size: 13px;
+	font-weight: 600;
+}
+
+.project-list-identity .project-list-title {
+	font-size: 14px;
+	font-weight: 600;
+	overflow-wrap: anywhere;
+}
+
+.project-list-updated {
+	color: var(--muted-foreground);
+	font-size: 12px;
+}
+
+.projects-status {
+	width: fit-content;
+	gap: 6px;
+	white-space: nowrap;
+}
+.projects-status > span {
+	width: 6px;
+	height: 6px;
+	border-radius: 50%;
+	background: currentColor;
+}
+.projects-status-active {
+	color: var(--success);
+}
+.projects-status-completed > span {
+	background: transparent;
+	border: 1px solid currentColor;
+}
+.projects-status-inactive {
+	color: var(--destructive);
+}
+.projects-status-archived {
+	color: var(--muted-foreground);
+}

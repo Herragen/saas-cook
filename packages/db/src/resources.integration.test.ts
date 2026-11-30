@@ -68,6 +68,52 @@ describe.each(["rbac", "openfga"] as const)(
 				f.resources.getProject(f.member, f.org, { id: p.id }),
 			).rejects.toThrow();
 		});
+		it("edits Project details at the expected version and preserves status and restore behavior", async () => {
+			const f = await fixture();
+			const project = await f.create();
+			const settings = {
+				id: project.id,
+				version: project.version,
+				name: "Renamed project",
+			};
+			const updated = await f.resources.updateProject(f.owner, f.org, settings);
+			expect(updated).toMatchObject({ name: settings.name });
+			await expect(
+				f.resources.updateProject(f.owner, f.org, settings),
+			).rejects.toMatchObject({ code: "CONFLICT" });
+			await expect(
+				f.resources.updateProject(f.member, f.org, {
+					...settings,
+					version: updated.version,
+				}),
+			).rejects.toThrow();
+			const inactive = await f.resources.updateProject(f.owner, f.org, {
+				id: project.id,
+				version: updated.version,
+				status: "inactive",
+			});
+			expect(inactive.status).toBe("inactive");
+			const archived = await f.resources.updateProject(f.owner, f.org, {
+				id: project.id,
+				version: inactive.version,
+				status: "archived",
+			});
+			await expect(
+				f.resources.listProjects(f.owner, f.org, { includeArchived: false }),
+			).resolves.toMatchObject({ items: [] });
+			const deleted = await f.resources.deleteProject(f.owner, f.org, {
+				id: project.id,
+				version: archived.version,
+				operationKey: randomUUID(),
+			});
+			await expect(
+				f.resources.restoreProject(f.owner, f.org, {
+					id: project.id,
+					version: deleted.version,
+					operationKey: randomUUID(),
+				}),
+			).resolves.toMatchObject({ id: project.id, deletedAt: null });
+		});
 		it("reserves, releases and expires generic capacity exactly once using the same database boundary", async () => {
 			const f = await fixture();
 			const bucket = randomUUID();

@@ -42,30 +42,21 @@
 			"title": "Organisations et projets",
 			"intro": "Le sélecteur d’organisation détermine votre espace de travail. Les accès sont vérifiés à chaque action, de sorte que deux membres peuvent voir des projets différents.",
 			"steps": {
-				"context": "Choisissez l’organisation voulue dans la barre latérale avant de créer, modifier, importer ou exporter des données. Ouvrez Compte pour revenir aux paramètres personnels ou gérer vos adhésions.",
+				"context": "Choisissez l’organisation voulue dans la barre latérale avant de créer ou modifier des données. Ouvrez Compte pour revenir aux paramètres personnels ou gérer vos adhésions.",
 				"members": "Les propriétaires et les administrateurs gèrent les invitations, les membres et les équipes dans Paramètres de l’organisation. Vérifiez l’adresse e-mail et le rôle avant d’inviter quelqu’un. Le destinataire doit accepter l’invitation. L’appartenance à une équipe et le partage d’un projet accordent des accès distincts.",
-				"project": "Ouvrez Projets et choisissez Créer un projet. Saisissez un nom et un identifiant URL unique en minuscules, puis ajoutez une description si nécessaire. Pour modifier un projet, choisissez Modifier, puis enregistrez vos changements.",
-				"find": "Utilisez Rechercher pour retrouver les projets et les clients auxquels vous avez accès, ou lancez une recherche dans Projets. Choisissez Charger plus de projets si l’option est disponible, même si la page actuelle est vide. Ouvrez Activité pour consulter les changements auxquels vous avez accès."
+				"project": "Ouvrez Projets et choisissez Nouveau projet. Saisissez un nom et vérifiez l’identifiant suggéré. Pour modifier un projet plus tard, ouvrez-le et utilisez Paramètres.",
+				"find": "Lancez une recherche dans Projets. Choisissez Charger plus de projets si l’option est disponible, même si la page actuelle est vide. Ouvrez Activité pour consulter les changements auxquels vous avez accès.",
+				"search": "Utilisez Rechercher pour retrouver les projets auxquels vous avez accès.",
+				"searchCustomers": "Utilisez Rechercher pour retrouver les projets et les clients auxquels vous avez accès."
 			},
 			"note": "Si un enregistrement signale qu’un élément a changé, copiez votre texte non enregistré, puis actualisez la page et consultez la dernière version avant de réessayer. L’appartenance à une organisation ne donne pas accès à tous ses projets privés."
-		},
-		"files": {
-			"title": "Téléverser et vérifier des fichiers",
-			"intro": "Les projets acceptent des fichiers privés au format texte ou CSV en UTF-8. Les fichiers doivent être vérifiés avant de pouvoir être importés ou téléchargés.",
-			"steps": {
-				"open": "Choisissez votre organisation, ouvrez Projets et sélectionnez Modifier sur le projet destiné à recevoir le fichier. Repérez la section Fichiers.",
-				"choose": "Utilisez Choisir un fichier pour sélectionner un fichier .txt ou .csv compris entre 1 octet et 1 Mio. Enregistrez d’abord vos feuilles de calcul en CSV UTF-8. Les classeurs, PDF, archives et fichiers binaires ne sont pas pris en charge.",
-				"verify": "Choisissez Téléverser et vérifier, puis attendez que le fichier indique Prêt. S’il reste En attente de vérification et que Terminer la vérification est proposé, sélectionnez cette action pour terminer le téléversement en cours.",
-				"download": "Choisissez Télécharger à côté d’un fichier prêt. Si la liste ne semble pas à jour après un téléversement, choisissez Recharger. Pour importer un fichier, sélectionnez son projet et le fichier vérifié sur la page Données."
-			},
-			"note": "Les fichiers prêts expirent après 30 jours. Les tentatives inachevées ou rejetées peuvent être supprimées après 20 minutes. Conservez votre propre copie. Vous devez disposer d’un droit de modification pour téléverser un fichier et d’un droit de lecture valide pour le télécharger."
 		},
 		"imports": {
 			"title": "Importer des projets depuis un fichier CSV",
 			"intro": "Les imports créent des projets à partir d’un fichier CSV vérifié. Simulez l’import pour examiner les erreurs de validation avant de lancer le traitement.",
 			"steps": {
 				"prepare": "Préparez un fichier CSV en UTF-8 avec une ligne d’en-tête, au maximum 1 000 lignes de données et 20 colonnes, pour une taille totale de 1 Mio. Chaque champ peut contenir jusqu’à 4 000 caractères. Indiquez un nom de projet et un identifiant URL unique en minuscules sur chaque ligne.",
-				"upload": "Téléversez et vérifiez le CSV dans la section Fichiers d’un projet existant. Ce projet héberge le fichier source. Les projets importés appartiennent directement à l’organisation sélectionnée.",
+				"upload": "Téléversez et vérifiez le CSV via l’API des fichiers de projet. Choisissez un projet existant pour stocker le fichier source.",
 				"select": "Ouvrez Données dans la barre latérale de l’organisation. Sous Importer des projets, choisissez le Projet source et le Fichier CSV vérifié. Seuls les fichiers vérifiés apparaissent.",
 				"map": "Saisissez les en-têtes exacts du CSV dans Colonne du nom et Colonne de l’identifiant URL. Renseignez la Colonne de la description uniquement si nécessaire. Choisissez Rejeter pour signaler les identifiants en double comme erreurs, ou Ignorer pour les omettre.",
 				"validate": "Choisissez Simuler l’import et consultez les erreurs par ligne. Corrigez les noms, les identifiants URL ou la correspondance des colonnes, puis téléversez, vérifiez et sélectionnez le fichier corrigé avant de relancer la validation.",
@@ -92,11 +83,11 @@
 			"intro": "La section Confidentialité et préférences regroupe l’export de vos données personnelles, les notifications facultatives et vos choix concernant l’analyse de l’utilisation.",
 			"steps": {
 				"open": "Ouvrez Compte et sélectionnez l’onglet Confidentialité. Les préférences personnelles s’appliquent à votre compte. Les choix d’analyse de l’organisation se gèrent séparément dans les paramètres de l’organisation → Confidentialité.",
-				"notifications": "Dans Notifications facultatives, choisissez si vous souhaitez recevoir un e-mail à la fin d’un traitement de données et voir les mises à jour dans l’application. Les changements sont enregistrés automatiquement. Lisez le message d’état avant de quitter la page.",
+				"notifications": "Dans Notifications facultatives, choisissez de recevoir des e-mails en fin de traitement ou de conserver les avis dans l’API de notifications. Les modifications sont enregistrées automatiquement. Lisez le message d’état avant de quitter la page.",
 				"analytics": "Dans Analyse de l’utilisation du produit, choisissez si vous autorisez l’analyse facultative. Si la collecte est désactivée pour cette installation, votre préférence est tout de même enregistrée sans activer la collecte.",
-				"personalExport": "Dans Vos données, sélectionnez Exporter les données de mon compte pour télécharger votre profil, vos préférences et vos adhésions. Pour les données de l’organisation, utilisez sa page Données."
+				"personalExport": "Dans Vos données, sélectionnez Exporter les données de mon compte pour télécharger votre profil, vos préférences et vos adhésions."
 			},
-			"note": "Vos choix de notifications facultatives ne désactivent pas les messages obligatoires de sécurité ou de facturation. Un désabonnement, un échec de livraison ou un signalement peut maintenir les e-mails facultatifs bloqués. Les avis de traitement apparaissent dans Aide et notifications et sont conservés sept jours."
+			"note": "Vos choix de notifications facultatives ne désactivent pas les messages obligatoires de sécurité ou de facturation. Un désabonnement, un échec de livraison ou un signalement peut maintenir les e-mails facultatifs bloqués."
 		},
 		"deletion": {
 			"title": "Préparer la suppression d’un compte ou d’une organisation",
@@ -139,7 +130,7 @@
 			"steps": {
 				"review": "Choisissez l’organisation et ouvrez Facturation pour consulter l’offre actuelle, l’état de l’abonnement et les offres disponibles. Certaines installations appliquent des limites locales sans fournisseur de paiement connecté.",
 				"change": "Pour un changement payant disponible, vérifiez l’offre et la quantité avant d’ouvrir la page de paiement ou le portail de facturation du fournisseur. Revenez dans l’application et attendez que l’état de l’abonnement soit confirmé.",
-				"usage": "Ouvrez Utilisation pour consulter la période en cours, la consommation et les limites. Si la capacité bloque un projet ou un import, demandez à un administrateur de vérifier la limite avant de réessayer.",
+				"usage": "Ouvrez Utilisation pour consulter la période en cours, la consommation et les limites. Si la capacité bloque un projet, demandez à un administrateur de vérifier la limite avant de réessayer.",
 				"invoices": "Consultez les factures disponibles dans Facturation. Utilisez le portail de facturation lorsqu’il est proposé pour effectuer les opérations prises en charge. Si le paiement ou l’abonnement reste en attente, contactez la personne chargée de la facturation de votre organisation."
 			},
 			"note": "L’accès payant est accordé après confirmation par le fournisseur. Les modifications d’abonnement prennent effet après cette confirmation. La suppression d’une organisation peut laisser la résiliation en attente jusqu’à la fin de la période contractuelle. La préparation de la suppression ne résilie pas immédiatement l’abonnement."
@@ -153,11 +144,7 @@
 			},
 			"access": {
 				"question": "Une page ou une action indique que l’accès est refusé.",
-				"answer": "Vérifiez d’abord l’organisation sélectionnée. Demandez à un propriétaire ou un administrateur de confirmer que votre adhésion est active, que vous disposez des droits nécessaires sur les projets ou les équipes et que la capacité est suffisante. Les actions sensibles peuvent exiger une nouvelle connexion ou une confirmation d’identité. L’accès au journal d’audit nécessite une autorisation distincte. Actualisez la page après un changement d’accès. La présence antérieure d’un élément ne garantit pas que vous y avez toujours accès."
-			},
-			"file": {
-				"question": "Mon fichier a été rejeté ou reste en attente de vérification.",
-				"answer": "Vérifiez l’extension, l’encodage UTF-8 et la limite de 1 Mio. Convertissez la feuille de calcul en CSV avant de la téléverser. Terminez la vérification si l’action est disponible, puis rechargez la liste. Si les téléversements sont indisponibles pour tout le monde, demandez à l’administrateur de vérifier la configuration du stockage et l’état du service."
+				"answer": "Vérifiez d’abord l’organisation sélectionnée. Demandez à un propriétaire ou un administrateur de confirmer que votre adhésion est active, que vous disposez des droits nécessaires sur les projets ou les équipes et que la capacité est suffisante. Les actions sensibles peuvent exiger une nouvelle connexion ou une confirmation d’identité. Actualisez la page après un changement d’accès. La présence antérieure d’un élément ne garantit pas que vous y avez toujours accès."
 			},
 			"job": {
 				"question": "Un import a échoué ou n’avance plus.",

@@ -65,9 +65,12 @@ export const CreateUnderOrganization: Story = {
 			canvas.getByLabelText("Name", { exact: true }),
 			"Website refresh",
 		);
-		await userEvent.type(
-			canvas.getByLabelText("Slug", { exact: true }),
+		await expect(canvas.getByLabelText("Slug", { exact: true })).toHaveValue(
 			"website-refresh",
+		);
+		await userEvent.type(
+			canvas.getByLabelText("Primary domain", { exact: true }),
+			"example.com",
 		);
 		await userEvent.click(
 			canvas.getByRole("button", { name: "Create project" }),

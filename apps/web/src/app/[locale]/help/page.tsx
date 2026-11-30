@@ -1,4 +1,7 @@
 import { HelpPage } from "../../../features/public-pages/help";
+
+export const dynamic = "force-dynamic";
+
 /**
  * Renders the feature selected by this framework route.
  * @param props - params resolves the locale and/or organization ID from the route.

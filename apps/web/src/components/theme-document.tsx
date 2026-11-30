@@ -16,7 +16,8 @@ export async function ThemeDocument({
 	const theme = { ...productTheme, mode: settings?.mode ?? productTheme.mode };
 	return (
 		<html lang={locale} {...themeAttributes(theme)}>
-			<body>
+			{/* Browser extensions can add attributes to body before hydration. */}
+			<body suppressHydrationWarning>
 				<PersonalSettingsProvider initial={settings}>
 					{children}
 				</PersonalSettingsProvider>

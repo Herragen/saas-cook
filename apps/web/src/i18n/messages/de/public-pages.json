@@ -42,30 +42,21 @@
 			"title": "Organisationen und Projekte",
 			"intro": "Über die Organisationsauswahl legen Sie fest, in welcher Organisation Sie arbeiten. Der Zugriff wird bei jeder Aktion geprüft. Daher können zwei Mitglieder unterschiedliche Projekte sehen.",
 			"steps": {
-				"context": "Wählen Sie in der Seitenleiste die gewünschte Organisation aus, bevor Sie Daten erstellen, bearbeiten, importieren oder exportieren. Über „Konto“ gelangen Sie zurück zu Ihren persönlichen Einstellungen oder zur Verwaltung Ihrer Mitgliedschaften.",
+				"context": "Wählen Sie in der Seitenleiste die gewünschte Organisation aus, bevor Sie Daten erstellen oder bearbeiten. Über „Konto“ gelangen Sie zurück zu Ihren persönlichen Einstellungen oder zur Verwaltung Ihrer Mitgliedschaften.",
 				"members": "Inhaber und Administratoren verwalten Einladungen, Mitglieder und Teams in den Organisationseinstellungen. Prüfen Sie E-Mail-Adresse und Rolle vor dem Einladen. Der Empfänger muss die Einladung annehmen. Teammitgliedschaften und Projektfreigaben beeinflussen den Zugriff unabhängig voneinander.",
-				"project": "Öffnen Sie „Projekte“ und wählen Sie „Projekt erstellen“. Geben Sie einen Namen und einen eindeutigen Slug in Kleinbuchstaben ein. Eine Beschreibung ist optional. Wenn Sie später etwas ändern möchten, wählen Sie beim Projekt „Bearbeiten“ und speichern Sie Ihre Änderungen.",
-				"find": "Suchen Sie über „Suche“ nach Projekt- und Kundennamen, auf die Sie Zugriff haben, oder suchen Sie direkt unter „Projekte“. Wenn „Weitere Projekte laden“ verfügbar ist, können Sie zur nächsten Seite wechseln, auch wenn die aktuelle Seite leer ist. Unter „Aktivitäten“ sehen Sie die Änderungen, für die Sie eine Leseberechtigung haben."
+				"project": "Öffnen Sie „Projekte“ und wählen Sie „Neues Projekt“. Geben Sie einen Namen ein und prüfen Sie den vorgeschlagenen URL-Namen. Öffnen Sie das Projekt später unter „Einstellungen“, um es zu bearbeiten.",
+				"find": "Suchen Sie direkt unter „Projekte“. Wenn „Weitere Projekte laden“ verfügbar ist, können Sie zur nächsten Seite wechseln, auch wenn die aktuelle Seite leer ist. Unter „Aktivitäten“ sehen Sie die Änderungen, für die Sie eine Leseberechtigung haben.",
+				"search": "Suchen Sie über „Suche“ nach Projekten, auf die Sie Zugriff haben.",
+				"searchCustomers": "Suchen Sie über „Suche“ nach Projekten und Kunden, auf die Sie Zugriff haben."
 			},
 			"note": "Wenn beim Speichern eine zwischenzeitliche Änderung gemeldet wird, kopieren Sie zunächst ungespeicherten Text. Aktualisieren Sie dann den Eintrag und prüfen Sie die aktuelle Version, bevor Sie es erneut versuchen. Die Mitgliedschaft allein gibt Ihnen keinen Zugriff auf alle privaten Projekte."
-		},
-		"files": {
-			"title": "Dateien hochladen und prüfen",
-			"intro": "In Projekten können private Text- und CSV-Dateien in UTF-8 gespeichert werden. Sie müssen eine Datei prüfen lassen, bevor Sie sie für einen Import verwenden oder herunterladen können.",
-			"steps": {
-				"open": "Wählen Sie Ihre Organisation, öffnen Sie „Projekte“ und wählen Sie „Bearbeiten“ für das Projekt, in dem die Datei abgelegt werden soll. Wechseln Sie zum Bereich „Dateien“.",
-				"choose": "Wählen Sie unter „Datei auswählen“ eine .txt- oder .csv-Datei mit einer Größe zwischen 1 Byte und 1 MiB. Speichern Sie Tabellen vorher als UTF-8-CSV. Arbeitsmappen, PDF-Dateien, Archive und Binärdateien werden nicht unterstützt.",
-				"verify": "Wählen Sie „Hochladen und prüfen“ und warten Sie auf den Status „Bereit“. Wenn die Datei weiterhin auf die Prüfung wartet und „Prüfung abschließen“ angeboten wird, schließen Sie damit den bestehenden Upload ab.",
-				"download": "Wählen Sie neben einer bereiten Datei „Herunterladen“. Wenn die Liste nach einem Upload veraltet wirkt, wählen Sie „Neu laden“. Für einen Import wählen Sie auf der Seite „Daten“ das Projekt und die geprüfte Datei aus."
-			},
-			"note": "Bereite Dateien laufen nach 30 Tagen ab. Unvollständige oder abgelehnte Uploads können nach 20 Minuten bereinigt werden. Behalten Sie eine eigene Kopie. Beim Hochladen benötigen Sie Bearbeitungszugriff auf das Projekt, beim Herunterladen aktuellen Lesezugriff."
 		},
 		"imports": {
 			"title": "Projekte aus einer CSV-Datei importieren",
 			"intro": "Beim Import werden Projekte aus einer geprüften CSV-Datei erstellt. Prüfen Sie die Datei vor dem Start mit einem Testlauf auf Fehler.",
 			"steps": {
 				"prepare": "Erstellen Sie eine UTF-8-CSV-Datei mit einer Kopfzeile, höchstens 1.000 Datenzeilen und 20 Spalten und einer Gesamtgröße von maximal 1 MiB. Ein Feld darf höchstens 4.000 Zeichen enthalten. Geben Sie pro Zeile einen Projektnamen und einen eindeutigen Slug in Kleinbuchstaben an.",
-				"upload": "Laden Sie die CSV-Datei im Bereich „Dateien“ eines bestehenden Projekts hoch und lassen Sie sie prüfen. Das Projekt enthält die Quelldatei. Die importierten Projekte gehören direkt zur ausgewählten Organisation.",
+				"upload": "Laden Sie die CSV-Datei über die API für Projektdateien hoch und lassen Sie sie prüfen. Wählen Sie ein bestehendes Projekt für die Quelldatei.",
 				"select": "Öffnen Sie in der Seitenleiste der Organisation „Daten“. Wählen Sie unter „Projekte importieren“ das Quellprojekt und die geprüfte CSV-Datei. Es werden nur Dateien angezeigt, deren Prüfung abgeschlossen ist.",
 				"map": "Geben Sie unter „Spalte für den Namen“ und „Spalte für den Slug“ die genauen Namen aus der CSV-Kopfzeile ein. Geben Sie bei Bedarf eine Beschreibungsspalte an. Wählen Sie „Ablehnen“, um doppelte Slugs als Fehler zu behandeln, oder „Überspringen“, um diese Zeilen auszulassen.",
 				"validate": "Wählen Sie „Testlauf“ und prüfen Sie die Fehler pro Zeile. Korrigieren Sie ungültige Namen, Slugs oder Spaltenzuordnungen, laden Sie die korrigierte CSV-Datei hoch und lassen Sie sie prüfen. Wählen Sie sie anschließend für einen neuen Testlauf aus.",
@@ -92,11 +83,11 @@
 			"intro": "Unter „Datenschutz und Einstellungen“ finden Sie den Export Ihrer Kontodaten, optionale Benachrichtigungen und Ihre Einstellungen zur Produktanalyse.",
 			"steps": {
 				"open": "Öffnen Sie „Konto“ und wählen Sie „Datenschutz“. Persönliche Einstellungen gelten für Ihr Konto. Die Einstellungen zur Produktanalyse der Organisation verwalten Sie unter „Organisationseinstellungen“ → „Datenschutz“.",
-				"notifications": "Wählen Sie unter „Optionale Benachrichtigungen“, ob Sie nach Abschluss eines Datenauftrags eine E-Mail und eine Meldung in der App erhalten möchten. Änderungen werden automatisch gespeichert. Lesen Sie die Statusmeldung, bevor Sie die Seite verlassen.",
+				"notifications": "Wählen Sie unter Optionale Benachrichtigungen, ob Sie E-Mails zum Abschluss von Datenaufträgen erhalten oder Meldungen über die Benachrichtigungs-API verfügbar halten möchten. Änderungen werden automatisch gespeichert. Lesen Sie die Statusmeldung, bevor Sie die Seite verlassen.",
 				"analytics": "Wählen Sie unter „Produktanalyse“, ob Sie optionale Produktanalyse zulassen möchten. Ihre Einstellung wird auch gespeichert, wenn die Datenerfassung in dieser Installation deaktiviert ist. Die Auswahl allein aktiviert die Erfassung nicht.",
-				"personalExport": "Wählen Sie unter „Ihre Daten“ die Option „Meine Kontodaten exportieren“, um Ihr Profil, Ihre Einstellungen und Ihre Mitgliedschaften herunterzuladen. Organisationsdaten exportieren Sie über die Seite „Daten“ der Organisation."
+				"personalExport": "Wählen Sie unter „Ihre Daten“ die Option „Meine Kontodaten exportieren“, um Ihr Profil, Ihre Einstellungen und Ihre Mitgliedschaften herunterzuladen."
 			},
-			"note": "Verpflichtende Sicherheits- und Abrechnungsmitteilungen werden unabhängig von diesen Einstellungen verschickt. Nach einer Abmeldung, unzustellbaren E-Mail oder Beschwerde können optionale E-Mails gesperrt bleiben. Meldungen zu Aufträgen erscheinen unter „Hilfe und Benachrichtigungen“ und werden sieben Tage aufbewahrt."
+			"note": "Verpflichtende Sicherheits- und Abrechnungsmitteilungen werden unabhängig von diesen Einstellungen verschickt. Nach einer Abmeldung, unzustellbaren E-Mail oder Beschwerde können optionale E-Mails gesperrt bleiben."
 		},
 		"deletion": {
 			"title": "Löschung eines Kontos oder einer Organisation vorbereiten",
@@ -139,7 +130,7 @@
 			"steps": {
 				"review": "Wählen Sie die Organisation und öffnen Sie „Abrechnung“, um den aktuellen Tarif, den Abonnementstatus und die verfügbaren Tarife zu prüfen. Einige Installationen verwenden lokale Grenzen ohne angebundenen Zahlungsanbieter.",
 				"change": "Prüfen Sie bei einer verfügbaren kostenpflichtigen Änderung den Tarif und die Anzahl der Plätze, bevor Sie die Bezahlseite oder das Abrechnungsportal des Anbieters öffnen. Kehren Sie zur Anwendung zurück und warten Sie auf die Bestätigung des Abonnementstatus.",
-				"usage": "Öffnen Sie „Nutzung“, um den aktuellen Zeitraum, den Verbrauch und die Grenzen zu prüfen. Wenn ein Projekt oder Import an einer Kapazitätsgrenze scheitert, bitten Sie einen Organisationsadministrator, die Grenze zu prüfen, bevor Sie es erneut versuchen.",
+				"usage": "Öffnen Sie „Nutzung“, um den aktuellen Zeitraum, den Verbrauch und die Grenzen zu prüfen. Wenn ein Projekt an einer Kapazitätsgrenze scheitert, bitten Sie einen Organisationsadministrator, die Grenze zu prüfen, bevor Sie es erneut versuchen.",
 				"invoices": "Verfügbare Rechnungen finden Sie unter „Abrechnung“. Wenn ein Abrechnungsportal angeboten wird, können Sie dort die vom Anbieter unterstützten Vorgänge ausführen. Wenn eine Zahlung oder ein Abonnementstatus aussteht, wenden Sie sich an die für die Abrechnung Ihrer Organisation zuständige Person."
 			},
 			"note": "Kostenpflichtiger Zugriff wird erst nach Bestätigung des Anbieters gewährt. Änderungen am Abonnement werden ebenfalls erst dann wirksam. Bei der Löschung einer Organisation kann die Kündigung bis zum Ende der Vertragslaufzeit ausstehen. Die Vorbereitung eines Löschantrags löst keine sofortige Kündigung aus."
@@ -153,11 +144,7 @@
 			},
 			"access": {
 				"question": "Der Zugriff auf eine Seite oder Aktion wird verweigert.",
-				"answer": "Prüfen Sie zuerst die ausgewählte Organisation. Bitten Sie einen Inhaber oder Administrator, Ihre aktive Mitgliedschaft, Projekt- oder Teamfreigaben und die verfügbare Kapazität zu prüfen. Für sensible Aktionen müssen Sie sich gegebenenfalls erneut anmelden oder Ihre Identität bestätigen. Die Audit-Berechtigung muss separat erteilt werden. Aktualisieren Sie die Seite nach einer Zugriffsänderung. Auch bei zuvor sichtbaren Einträgen kann der Zugriff inzwischen entzogen worden sein."
-			},
-			"file": {
-				"question": "Mein Upload wird abgelehnt oder die Datei wird nicht bereitgestellt.",
-				"answer": "Prüfen Sie Dateiendung, UTF-8-Kodierung und die Größenbeschränkung von 1 MiB. Speichern Sie eine Tabelle als CSV, bevor Sie sie hochladen. Schließen Sie die Prüfung ab, falls diese Option angeboten wird, und laden Sie die Liste neu. Wenn niemand Dateien hochladen kann, bitten Sie die Administration der Installation, den Dateispeicher und den Dienststatus zu prüfen."
+				"answer": "Prüfen Sie zuerst die ausgewählte Organisation. Bitten Sie einen Inhaber oder Administrator, Ihre aktive Mitgliedschaft, Projekt- oder Teamfreigaben und die verfügbare Kapazität zu prüfen. Für sensible Aktionen müssen Sie sich gegebenenfalls erneut anmelden oder Ihre Identität bestätigen. Aktualisieren Sie die Seite nach einer Zugriffsänderung. Auch bei zuvor sichtbaren Einträgen kann der Zugriff inzwischen entzogen worden sein."
 			},
 			"job": {
 				"question": "Ein Import ist fehlgeschlagen oder kommt nicht voran.",

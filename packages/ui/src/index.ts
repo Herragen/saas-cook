@@ -21,6 +21,12 @@ export {
 	DialogTitle,
 	DialogTrigger,
 } from "./dialog";
+export {
+	DropdownMenu,
+	DropdownMenuContent,
+	DropdownMenuItem,
+	DropdownMenuTrigger,
+} from "./dropdown-menu";
 export { Input } from "./input";
 export {
 	NativeSelect,
@@ -40,4 +46,6 @@ export {
 	TableHeader,
 	TableRow,
 } from "./table";
+export { Tabs, TabsContent, TabsList, TabsTrigger } from "./tabs";
 export { Textarea } from "./textarea";
+export { useSlugSuggestion } from "./use-slug-suggestion";
