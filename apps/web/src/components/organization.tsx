@@ -759,20 +759,22 @@ export function Organization({ organizationId }: { organizationId: string }) {
 		const request = ++generation.current;
 		setLoading(true);
 		setLoadFailed(false);
+		let own: Summary | null = null;
 		try {
 			const api = createApiClient(`${window.location.origin}/api/rpc`);
-			const own = await api.organizations.summary({ organizationId });
+			own = await api.organizations.summary({ organizationId });
+			if (!mounted.current || request !== generation.current) return false;
+			setSummary(own);
 			const current = ["owner", "admin"].includes(own.membership.role)
 				? await api.organizations.get({ organizationId })
 				: null;
 			if (mounted.current && request === generation.current) {
-				setSummary(own);
 				setSnapshot(current);
 			}
 			return true;
 		} catch {
 			if (mounted.current && request === generation.current) {
-				setSummary(null);
+				if (!own) setSummary(null);
 				setSnapshot(null);
 				setLoadFailed(true);
 			}
@@ -1056,7 +1058,9 @@ export function Organization({ organizationId }: { organizationId: string }) {
 					)}
 				{loadFailed && !acceptance && (
 					<div className="dashboard-notice">
-						<p role="status">{copy.loadFailed}</p>
+						<p role="status">
+							{summary ? copy.snapshotFailed : copy.loadFailed}
+						</p>
 						<div className="org-inline-actions">
 							<Button
 								className="dashboard-secondary"

@@ -129,7 +129,18 @@ test("privacy settings recover from loading failures, persist preferences and gu
 		await expect(organizationAnalytics).toBeChecked();
 		await organizationAnalytics.click();
 		await expect(organizationAnalytics).not.toBeChecked();
+		await page.route("**/api/rpc/organizations/get", (route) =>
+			route.fulfill({ status: 503, body: "Management snapshot unavailable" }),
+		);
 		await page.reload();
+		await expect(
+			page.getByText(
+				"We couldn’t load the organization’s management details. Try again.",
+			),
+		).toBeVisible();
+		await expect(
+			page.getByRole("tab", { name: "Privacy", selected: true }),
+		).toBeVisible();
 		await expect(organizationAnalytics).toBeVisible();
 		await expect(organizationAnalytics).not.toBeChecked();
 
