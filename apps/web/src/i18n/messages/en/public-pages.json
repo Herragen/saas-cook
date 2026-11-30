@@ -91,7 +91,7 @@
 			"title": "Privacy and notifications",
 			"intro": "Privacy and preferences keeps your personal export, optional notifications, and analytics choices in one place.",
 			"steps": {
-				"open": "Open Account and select the Privacy tab. Personal preferences apply to your account; organization analytics choices are managed separately in Integrations and data.",
+				"open": "Open Account and select the Privacy tab. Personal preferences apply to your account; organization analytics choices are managed separately in Organization Settings → Privacy.",
 				"notifications": "Under Optional notifications, choose whether to receive an email when a data job finishes and whether to see in-app updates. Changes save automatically. Read the status message before leaving the page.",
 				"analytics": "Under Product analytics, choose whether to allow optional product analytics. If collection is disabled for this installation, your preference is still saved; selecting it does not enable collection by itself.",
 				"personalExport": "Under Your data, select Export my account data to download your profile, preferences, and memberships. Use the organization Data page instead when you need organization records."

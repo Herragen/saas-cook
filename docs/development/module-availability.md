@@ -42,14 +42,11 @@ and returns 404 for direct page requests.
 | Billing | `DASHBOARD_BILLING_ENABLED` |
 | Usage | `DASHBOARD_USAGE_ENABLED` |
 | API Keys | `DASHBOARD_API_KEYS_ENABLED` |
-| Projects | `DASHBOARD_PROJECTS_ENABLED` |
-| Data | `DASHBOARD_DATA_ENABLED` |
-| Integrations and data | `DASHBOARD_INTEGRATIONS_AND_DATA_ENABLED` |
+| Data / Integrations and data | `DASHBOARD_DATA_ENABLED` |
 
-RPC and REST apply the same switches. Search skips disabled resource types.
-Disabling API Keys also rejects bearer authentication. Disabling Projects
-blocks project file endpoints and new Project import and export requests.
-Existing bulk jobs remain accessible through Data when it is enabled.
+Projects is always visible in organization navigation. RPC and REST apply the
+other dashboard switches. Search includes Projects and skips Customers when
+Customers is disabled. Disabling API Keys also rejects bearer authentication.
 
 Billing and Usage share the authorized billing snapshot endpoint, which
 remains available while either page is enabled. Billing commands and previews

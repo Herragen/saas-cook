@@ -27,6 +27,7 @@
 	"dataTitle": "Ihre Daten",
 	"personalExportDescription": "Laden Sie eine Kopie Ihrer Kontodaten für Ihre Unterlagen herunter.",
 	"organizationExportDescription": "Erstellen Sie vor dem Löschen dieser Organisation Exporte der Daten, die Sie behalten möchten, und laden Sie sie herunter.",
+	"organizationAnalytics": "Optionale Produktanalyse für diese Organisation zulassen",
 	"analyticsTitle": "Produktanalyse",
 	"analyticsDescription": "Entscheiden Sie, ob Sie optionale Nutzungsdaten zur Verbesserung des Produkts teilen möchten. Sie können dies jederzeit ändern.",
 	"analyticsNotConfigured": "Die Erfassung von Analysedaten ist für diese Installation derzeit deaktiviert. Ihre Einstellung wird trotzdem gespeichert.",

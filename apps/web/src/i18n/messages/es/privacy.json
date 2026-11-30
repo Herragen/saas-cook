@@ -27,6 +27,7 @@
 	"dataTitle": "Tus datos",
 	"personalExportDescription": "Descarga una copia de los datos de tu cuenta para conservarla.",
 	"organizationExportDescription": "Crea y descarga las exportaciones de los datos que quieras conservar antes de eliminar esta organización.",
+	"organizationAnalytics": "Permitir analítica opcional de esta organización",
 	"analyticsTitle": "Analítica del producto",
 	"analyticsDescription": "Elige si quieres compartir datos de uso opcionales para ayudar a mejorar el producto. Puedes cambiar tu elección en cualquier momento.",
 	"analyticsNotConfigured": "La recopilación de datos analíticos está desactivada en esta instalación. Tu preferencia se guardará igualmente.",

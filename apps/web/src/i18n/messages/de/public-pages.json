@@ -91,7 +91,7 @@
 			"title": "Datenschutz und Benachrichtigungen",
 			"intro": "Unter „Datenschutz und Einstellungen“ finden Sie den Export Ihrer Kontodaten, optionale Benachrichtigungen und Ihre Einstellungen zur Produktanalyse.",
 			"steps": {
-				"open": "Öffnen Sie „Konto“ und wählen Sie „Datenschutz“. Persönliche Einstellungen gelten für Ihr Konto. Die Einstellungen zur Produktanalyse der Organisation verwalten Sie unter „Integrationen und Daten“.",
+				"open": "Öffnen Sie „Konto“ und wählen Sie „Datenschutz“. Persönliche Einstellungen gelten für Ihr Konto. Die Einstellungen zur Produktanalyse der Organisation verwalten Sie unter „Organisationseinstellungen“ → „Datenschutz“.",
 				"notifications": "Wählen Sie unter „Optionale Benachrichtigungen“, ob Sie nach Abschluss eines Datenauftrags eine E-Mail und eine Meldung in der App erhalten möchten. Änderungen werden automatisch gespeichert. Lesen Sie die Statusmeldung, bevor Sie die Seite verlassen.",
 				"analytics": "Wählen Sie unter „Produktanalyse“, ob Sie optionale Produktanalyse zulassen möchten. Ihre Einstellung wird auch gespeichert, wenn die Datenerfassung in dieser Installation deaktiviert ist. Die Auswahl allein aktiviert die Erfassung nicht.",
 				"personalExport": "Wählen Sie unter „Ihre Daten“ die Option „Meine Kontodaten exportieren“, um Ihr Profil, Ihre Einstellungen und Ihre Mitgliedschaften herunterzuladen. Organisationsdaten exportieren Sie über die Seite „Daten“ der Organisation."

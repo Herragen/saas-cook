@@ -27,6 +27,7 @@
 	"dataTitle": "Your data",
 	"personalExportDescription": "Download a copy of your account data for your records.",
 	"organizationExportDescription": "Create and download exports of the data you want to keep before deleting this organization.",
+	"organizationAnalytics": "Allow optional analytics for this organization",
 	"analyticsTitle": "Product analytics",
 	"analyticsDescription": "Choose whether to share optional usage data to help improve the product. You can change this at any time.",
 	"analyticsNotConfigured": "Analytics collection is currently disabled for this installation. Your preference will still be saved.",

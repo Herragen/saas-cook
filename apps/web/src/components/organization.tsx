@@ -29,7 +29,7 @@ import { z } from "zod";
 import { PrivacySettings } from "../features/privacy/page";
 import { resolveLocale } from "../i18n/locales";
 import { organizationDashboardCopy } from "../i18n/organization-dashboard";
-import { DashboardShell, useDashboardFeatures } from "./dashboard-shell";
+import { DashboardShell } from "./dashboard-shell";
 import "./organization-dashboard.css";
 
 type CommandInput = OrganizationCommand extends infer Command
@@ -730,7 +730,6 @@ function SecurityPolicy({
 }
 
 export function Organization({ organizationId }: { organizationId: string }) {
-	const features = useDashboardFeatures();
 	const { locale, t, copy } = useCopy();
 	const projects = useTranslations("Projects");
 	const navigation = useTranslations("Navigation");
@@ -989,14 +988,12 @@ export function Organization({ organizationId }: { organizationId: string }) {
 								{loading ? t("loading") : t("fresh")}
 							</Button>
 						)}
-						{features.projects !== false && (
-							<a
-								className="org-project-link"
-								href={`/${locale}/organizations/${organizationId}/projects`}
-							>
-								{projects("openProjects")} <span aria-hidden="true">↗</span>
-							</a>
-						)}
+						<a
+							className="org-project-link"
+							href={`/${locale}/organizations/${organizationId}/projects`}
+						>
+							{projects("openProjects")} <span aria-hidden="true">↗</span>
+						</a>
 					</div>
 				</header>
 				{acceptance && (
@@ -1530,7 +1527,12 @@ export function Organization({ organizationId }: { organizationId: string }) {
 						aria-labelledby="org-tab-privacy"
 						hidden={activeSection !== "privacy"}
 					>
-						<PrivacySettings organizationId={organizationId} />
+						<PrivacySettings
+							organizationId={organizationId}
+							showOrganizationAnalytics={["owner", "admin"].includes(
+								summary.membership.role,
+							)}
+						/>
 					</section>
 				)}
 				<ConfirmDialog

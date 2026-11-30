@@ -91,7 +91,7 @@
 			"title": "Privacidad y notificaciones",
 			"intro": "Privacidad y preferencias reúne tu exportación personal, las notificaciones opcionales y tus preferencias de analítica.",
 			"steps": {
-				"open": "Abre Cuenta y selecciona la pestaña Privacidad. Las preferencias personales se aplican a tu cuenta; las de analítica de la organización se gestionan por separado en Integraciones y datos.",
+				"open": "Abre Cuenta y selecciona la pestaña Privacidad. Las preferencias personales se aplican a tu cuenta; las de analítica de la organización se gestionan por separado en Configuración de la organización → Privacidad.",
 				"notifications": "En Notificaciones opcionales, elige si quieres recibir un correo al terminar un trabajo de datos y si quieres ver avisos en la aplicación. Los cambios se guardan automáticamente. Lee el mensaje de estado antes de salir.",
 				"analytics": "En Analítica del producto, elige si permites la analítica opcional. Si la recopilación está desactivada en esta instalación, tu preferencia se guarda igualmente; seleccionarla no activa la recopilación por sí sola.",
 				"personalExport": "En Tus datos, selecciona Exportar mis datos para descargar tu perfil, preferencias y membresías. Usa la página Datos de la organización si necesitas sus registros."

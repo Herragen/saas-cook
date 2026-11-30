@@ -91,7 +91,7 @@
 			"title": "Confidentialité et notifications",
 			"intro": "La section Confidentialité et préférences regroupe l’export de vos données personnelles, les notifications facultatives et vos choix concernant l’analyse de l’utilisation.",
 			"steps": {
-				"open": "Ouvrez Compte et sélectionnez l’onglet Confidentialité. Les préférences personnelles s’appliquent à votre compte. Les choix d’analyse de l’organisation se gèrent séparément dans Intégrations et données.",
+				"open": "Ouvrez Compte et sélectionnez l’onglet Confidentialité. Les préférences personnelles s’appliquent à votre compte. Les choix d’analyse de l’organisation se gèrent séparément dans les paramètres de l’organisation → Confidentialité.",
 				"notifications": "Dans Notifications facultatives, choisissez si vous souhaitez recevoir un e-mail à la fin d’un traitement de données et voir les mises à jour dans l’application. Les changements sont enregistrés automatiquement. Lisez le message d’état avant de quitter la page.",
 				"analytics": "Dans Analyse de l’utilisation du produit, choisissez si vous autorisez l’analyse facultative. Si la collecte est désactivée pour cette installation, votre préférence est tout de même enregistrée sans activer la collecte.",
 				"personalExport": "Dans Vos données, sélectionnez Exporter les données de mon compte pour télécharger votre profil, vos préférences et vos adhésions. Pour les données de l’organisation, utilisez sa page Données."

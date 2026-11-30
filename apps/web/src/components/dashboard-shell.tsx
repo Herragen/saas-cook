@@ -255,7 +255,8 @@ export function DashboardFrame({
 	const link = (kind: typeof section, label: string, href: string) =>
 		kind !== "account" &&
 		kind !== "organization" &&
-		features[kind] === false ? null : (
+		kind !== "projects" &&
+		features[kind === "settings" ? "data" : kind] === false ? null : (
 			<a
 				className="dashboard-nav-link"
 				href={href}

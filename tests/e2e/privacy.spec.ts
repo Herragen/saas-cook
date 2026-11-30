@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { expect, test } from "@playwright/test";
+import { readDashboardFeatures } from "@saas-cook/config/server";
 import {
 	type CustomerFixtureEnv,
 	customerFixtureRuntime,
@@ -122,6 +123,16 @@ test("privacy settings recover from loading failures, persist preferences and gu
 			page.getByRole("tab", { name: "Privacy", selected: true }),
 		).toBeFocused();
 		await expect(page).toHaveURL(`/en/organizations/${org.id}#privacy`);
+		const organizationAnalytics = page.getByRole("checkbox", {
+			name: "Allow optional analytics for this organization",
+		});
+		await expect(organizationAnalytics).toBeChecked();
+		await organizationAnalytics.click();
+		await expect(organizationAnalytics).not.toBeChecked();
+		await page.reload();
+		await expect(organizationAnalytics).toBeVisible();
+		await expect(organizationAnalytics).not.toBeChecked();
+
 		await page
 			.getByRole("button", { name: "Prepare deletion request" })
 			.click();
@@ -147,9 +158,17 @@ test("privacy settings recover from loading failures, persist preferences and gu
 		await expect(
 			page.getByRole("tab", { name: "Privacidad", selected: true }),
 		).toBeVisible();
-		await expect(
-			page.getByRole("link", { name: "Exportar datos" }),
-		).toHaveAttribute("href", `/es/organizations/${org.id}/data`);
+		const organizationExport = page.getByRole("link", {
+			name: "Exportar datos",
+		});
+		if (!readDashboardFeatures().data) {
+			await expect(organizationExport).toHaveCount(0);
+		} else {
+			await expect(organizationExport).toHaveAttribute(
+				"href",
+				`/es/organizations/${org.id}/data`,
+			);
+		}
 		await page
 			.getByRole("button", { name: "Preparar solicitud de eliminación" })
 			.click();

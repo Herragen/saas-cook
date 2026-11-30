@@ -137,7 +137,7 @@ function createRuntime() {
 			{
 				cursorSecret: env.AUTH_SECRET,
 				enabledTypes: [
-					...(features.projects ? ["project" as const] : []),
+					"project",
 					...(features.customers ? ["customer" as const] : []),
 				],
 			},

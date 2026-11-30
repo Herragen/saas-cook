@@ -197,22 +197,17 @@ describe("dashboard feature switches", () => {
 			() => client().platform.accounts({ organizationId }),
 		],
 		[
-			"PROJECTS",
-			`${organizationPath}/projects`,
-			() => client().projects.list({ organizationId }),
-		],
-		[
 			"DATA",
 			`/platform/bulkList?organizationId=${organizationId}`,
 			() => client().dataJobs.list({ organizationId }),
 		],
 		[
-			"INTEGRATIONS_AND_DATA",
+			"DATA",
 			`/platform/integrations?organizationId=${organizationId}`,
 			() => client().organizationSettings.integrations({ organizationId }),
 		],
 	] as const)(
-		"keeps %s routes on by default and blocks both transports when disabled",
+		"uses %s to gate %s on both transports",
 		async (feature, path, rpc) => {
 			const key = `DASHBOARD_${feature}_ENABLED`;
 			vi.stubEnv(key, undefined);

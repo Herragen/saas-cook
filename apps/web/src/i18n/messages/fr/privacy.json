@@ -27,6 +27,7 @@
 	"dataTitle": "Vos données",
 	"personalExportDescription": "Téléchargez une copie des données de votre compte pour vos archives.",
 	"organizationExportDescription": "Créez et téléchargez des exports des données à conserver avant de supprimer cette organisation.",
+	"organizationAnalytics": "Autoriser l’analyse facultative de l’utilisation pour cette organisation",
 	"analyticsTitle": "Analyse de l’utilisation du produit",
 	"analyticsDescription": "Choisissez si vous souhaitez partager des données d’utilisation facultatives pour améliorer le produit. Vous pouvez modifier ce choix à tout moment.",
 	"analyticsNotConfigured": "La collecte de données d’utilisation est actuellement désactivée pour cette installation. Votre préférence sera tout de même enregistrée.",

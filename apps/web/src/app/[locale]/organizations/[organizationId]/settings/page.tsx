@@ -14,7 +14,7 @@ export default async function Page({
 	params: Promise<{ organizationId: string }>;
 }) {
 	const { organizationId } = await params;
-	if (!readDashboardFeatures().settings) notFound();
+	if (!readDashboardFeatures().data) notFound();
 	if (!publicId.safeParse(organizationId).success) notFound();
 	return (
 		<OrganizationSettingsPage

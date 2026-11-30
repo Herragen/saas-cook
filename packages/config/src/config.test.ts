@@ -192,9 +192,7 @@ it("defaults every dashboard feature on and validates switches at web startup", 
 		billing: true,
 		usage: true,
 		keys: true,
-		projects: true,
 		data: true,
-		settings: true,
 	});
 	expect(readDashboardFeatures({ DASHBOARD_SEARCH_ENABLED: "false" })).toEqual({
 		...readDashboardFeatures({}),

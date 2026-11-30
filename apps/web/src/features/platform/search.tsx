@@ -94,11 +94,9 @@ export function PlatformSearch({ organizationId }: { organizationId: string }) {
 				</label>
 				<NativeSelect id="platform-type" {...register("type")}>
 					<NativeSelectOption value="all">{t("all")}</NativeSelectOption>
-					{features.projects !== false && (
-						<NativeSelectOption value="project">
-							{t("project")}
-						</NativeSelectOption>
-					)}
+					<NativeSelectOption value="project">
+						{t("project")}
+					</NativeSelectOption>
 					{features.customers !== false && (
 						<NativeSelectOption value="customer">
 							{t("customer")}

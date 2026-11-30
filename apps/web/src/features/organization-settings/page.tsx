@@ -17,7 +17,7 @@ type Connections = Awaited<ReturnType<Client["integrations"]>>;
 type Grants = Awaited<ReturnType<Client["auditGrants"]>>;
 type Audit = Awaited<ReturnType<Client["audit"]>>;
 /**
- * Displays webhooks, integrations, restricted audit access and organization analytics preferences.
+ * Displays webhooks, integrations, and restricted audit access.
  * @param props - organizationId selects the organization; it never grants access.
  * @returns A localized dashboard page. Current session/permission failures are shown through operation status.
  */
@@ -35,23 +35,17 @@ export function OrganizationSettingsPage({
 		[secret, setSecret] = useState<string | null>(),
 		[audit, setAudit] = useState<Audit>(),
 		[deliveries, setDeliveries] =
-			useState<Awaited<ReturnType<Client["webhookDeliveries"]>>>(),
-		[preference, setPreference] =
-			useState<
-				Awaited<ReturnType<ReturnType<typeof api>["analytics"]["preferences"]>>
-			>();
+			useState<Awaited<ReturnType<Client["webhookDeliveries"]>>>();
 	const load = async () => {
 		const c = api().organizationSettings;
 		const results = await Promise.all([
 			c.webhooks({ organizationId }),
 			c.integrations({ organizationId }),
 			c.auditGrants({ organizationId }),
-			api().analytics.preferences({ organizationId }),
 		]);
 		setWebhooks(results[0]);
 		setIntegrations(results[1]);
 		setGrants(results[2]);
-		setPreference(results[3]);
 	};
 	useEffect(() => {
 		let active = true;
@@ -60,14 +54,12 @@ export function OrganizationSettingsPage({
 			c.webhooks({ organizationId }),
 			c.integrations({ organizationId }),
 			c.auditGrants({ organizationId }),
-			api().analytics.preferences({ organizationId }),
 		])
-			.then(([w, i, g, p]) => {
+			.then(([w, i, g]) => {
 				if (active) {
 					setWebhooks(w);
 					setIntegrations(i);
 					setGrants(g);
-					setPreference(p);
 				}
 			})
 			.catch(() => {});
@@ -94,39 +86,6 @@ export function OrganizationSettingsPage({
 					<Button onClick={() => setSecret(null)}>{t("dismiss")}</Button>
 				</section>
 			)}
-			<section className="feature-card">
-				<h2>{t("analyticsTitle")}</h2>
-				{preference ? (
-					<>
-						<p>
-							{preference.configured
-								? t("configured")
-								: t("collectionDisabled")}
-						</p>
-						<label className="feature-check">
-							<input
-								type="checkbox"
-								checked={preference.enabled}
-								disabled={op.busy}
-								onChange={(e) =>
-									void op.run(async () =>
-										setPreference(
-											await api().analytics.setPreference({
-												organizationId,
-												enabled: e.target.checked,
-												version: preference.version,
-											}),
-										),
-									)
-								}
-							/>
-							{t("analyticsConsent")}
-						</label>
-					</>
-				) : (
-					<p>{t("unavailable")}</p>
-				)}
-			</section>
 			<section className="feature-card">
 				<h2>{t("webhooksTitle")}</h2>
 				<p>{t("webhooksHint")}</p>

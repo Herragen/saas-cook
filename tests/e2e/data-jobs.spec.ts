@@ -101,6 +101,7 @@ test("data jobs, restricted audit, personal preferences and deletion preparation
 		await expect(
 			page.getByRole("table", { name: "Security events" }),
 		).toBeVisible();
+		await page.goto(`/en/organizations/${org.id}#privacy`);
 		await page
 			.getByLabel("Allow optional analytics for this organization")
 			.click();

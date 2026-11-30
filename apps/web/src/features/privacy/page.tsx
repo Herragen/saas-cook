@@ -12,14 +12,16 @@ import "./privacy.css";
 type Client = ReturnType<typeof api>["privacy"];
 /**
  * Displays privacy controls inside the account tab or organization settings.
- * @param props - Optional organizationId selects organization scope; omission selects the current account.
+ * @param props - Optional organizationId selects organization scope. Show organization analytics for managers; services enforce access.
  * @returns Privacy controls with explicit deletion preparation/confirmation and status feedback.
  * Services recheck fresh authentication, ownership and permissions before any destructive effect.
  */
 export function PrivacySettings({
 	organizationId,
+	showOrganizationAnalytics = false,
 }: {
 	organizationId?: string;
+	showOrganizationAnalytics?: boolean;
 }) {
 	const op = useOperation();
 	const [operationArea, setOperationArea] = useState<
@@ -28,6 +30,7 @@ export function PrivacySettings({
 	const { locale } = op;
 	const features = useDashboardFeatures();
 	const t = useTranslations("Privacy");
+	const showAnalytics = !organizationId || showOrganizationAnalytics;
 	const [obligations, setObligations] =
 			useState<Awaited<ReturnType<Client["previewDeletion"]>>>(),
 		[request, setRequest] =
@@ -53,10 +56,10 @@ export function PrivacySettings({
 	useEffect(() => {
 		void retry;
 		let active = true;
-		if (!organizationId) {
+		if (showAnalytics) {
 			setAnalyticsState("loading");
 			void api()
-				.analytics.preferences({ organizationId: null })
+				.analytics.preferences({ organizationId: organizationId ?? null })
 				.then((a) => {
 					if (active) {
 						setAnalytics(a);
@@ -70,7 +73,7 @@ export function PrivacySettings({
 		return () => {
 			active = false;
 		};
-	}, [organizationId, retry]);
+	}, [organizationId, retry, showAnalytics]);
 
 	function run(area: typeof operationArea, work: () => Promise<unknown>) {
 		if (op.busy) return;
@@ -138,59 +141,61 @@ export function PrivacySettings({
 				</section>
 			)}
 			{!organizationId && (
-				<>
-					<div className="privacy-panel">
-						<NotificationPreferences />
-					</div>
-					<section
-						className="privacy-panel"
-						aria-labelledby="privacy-analytics-title"
-					>
-						<h2 id="privacy-analytics-title">{t("analyticsTitle")}</h2>
-						<p>{t("analyticsDescription")}</p>
-						{analyticsState === "loading" && (
-							<p role="status">{t("loadingPreferences")}</p>
-						)}
-						{analyticsState === "error" && (
-							<div className="privacy-inline-feedback">
-								<p role="status">{t("preferencesUnavailable")}</p>
-								<Button
-									variant="secondary"
-									onClick={() => setRetry((value) => value + 1)}
-								>
-									{t("retry")}
-								</Button>
-							</div>
-						)}
-						{analyticsState === "ready" && analytics && (
-							<>
-								<label className="privacy-choice" htmlFor="privacy-analytics">
-									<Checkbox
-										id="privacy-analytics"
-										disabled={op.busy}
-										checked={analytics.enabled}
-										onCheckedChange={(checked) =>
-											void run("analytics", async () =>
-												setAnalytics(
-													await api().analytics.setPreference({
-														organizationId: null,
-														enabled: checked === true,
-														version: analytics.version,
-													}),
-												),
-											)
-										}
-									/>
-									<span>{t("analytics")}</span>
-								</label>
-								{!analytics.configured && (
-									<p className="privacy-note">{t("analyticsNotConfigured")}</p>
-								)}
-							</>
-						)}
-						{operationStatus("analytics")}
-					</section>
-				</>
+				<div className="privacy-panel">
+					<NotificationPreferences />
+				</div>
+			)}
+			{showAnalytics && (
+				<section
+					className="privacy-panel"
+					aria-labelledby="privacy-analytics-title"
+				>
+					<h2 id="privacy-analytics-title">{t("analyticsTitle")}</h2>
+					{!organizationId && <p>{t("analyticsDescription")}</p>}
+					{analyticsState === "loading" && (
+						<p role="status">{t("loadingPreferences")}</p>
+					)}
+					{analyticsState === "error" && (
+						<div className="privacy-inline-feedback">
+							<p role="status">{t("preferencesUnavailable")}</p>
+							<Button
+								variant="secondary"
+								onClick={() => setRetry((value) => value + 1)}
+							>
+								{t("retry")}
+							</Button>
+						</div>
+					)}
+					{analyticsState === "ready" && analytics && (
+						<>
+							<label className="privacy-choice" htmlFor="privacy-analytics">
+								<Checkbox
+									id="privacy-analytics"
+									disabled={op.busy}
+									checked={analytics.enabled}
+									onCheckedChange={(checked) =>
+										void run("analytics", async () =>
+											setAnalytics(
+												await api().analytics.setPreference({
+													organizationId: organizationId ?? null,
+													enabled: checked === true,
+													version: analytics.version,
+												}),
+											),
+										)
+									}
+								/>
+								<span>
+									{t(organizationId ? "organizationAnalytics" : "analytics")}
+								</span>
+							</label>
+							{!analytics.configured && (
+								<p className="privacy-note">{t("analyticsNotConfigured")}</p>
+							)}
+						</>
+					)}
+					{operationStatus("analytics")}
+				</section>
 			)}
 			<section
 				className="privacy-panel privacy-danger"

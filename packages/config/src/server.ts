@@ -199,9 +199,7 @@ const dashboard = {
 	DASHBOARD_BILLING_ENABLED: dashboardToggle,
 	DASHBOARD_USAGE_ENABLED: dashboardToggle,
 	DASHBOARD_API_KEYS_ENABLED: dashboardToggle,
-	DASHBOARD_PROJECTS_ENABLED: dashboardToggle,
 	DASHBOARD_DATA_ENABLED: dashboardToggle,
-	DASHBOARD_INTEGRATIONS_AND_DATA_ENABLED: dashboardToggle,
 };
 
 /** Validates the dashboard switches and returns only the booleans safe to send to the browser. */
@@ -213,9 +211,7 @@ export function readDashboardFeatures(runtimeEnv: Environment = process.env) {
 		billing: env.DASHBOARD_BILLING_ENABLED,
 		usage: env.DASHBOARD_USAGE_ENABLED,
 		keys: env.DASHBOARD_API_KEYS_ENABLED,
-		projects: env.DASHBOARD_PROJECTS_ENABLED,
 		data: env.DASHBOARD_DATA_ENABLED,
-		settings: env.DASHBOARD_INTEGRATIONS_AND_DATA_ENABLED,
 	};
 }
 
