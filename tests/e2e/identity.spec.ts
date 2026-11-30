@@ -919,6 +919,18 @@ test("Project dashboard detects conflicts, filters archives and hides deleted pr
 	await actions.focus();
 	await page.keyboard.press("Enter");
 	await expect(page.getByRole("menuitem")).toHaveCount(3);
+	await page.getByRole("menuitem", { name: "Disable", exact: true }).click();
+	await expect(card).toContainText("Inactive");
+	await actions.click();
+	await expect(
+		page.getByRole("menuitem", { name: "Disable", exact: true }),
+	).toHaveCount(0);
+	await page.getByRole("menuitem", { name: "Enable", exact: true }).click();
+	await expect(card).toContainText("Active");
+	await actions.click();
+	await expect(
+		page.getByRole("menuitem", { name: "Disable", exact: true }),
+	).toBeEnabled();
 	await page.getByRole("menuitem", { name: "Archive", exact: true }).click();
 	await expect(card).toHaveCount(0);
 	await page.getByLabel("Include archived projects", { exact: true }).check();

@@ -16,7 +16,7 @@ import {
 	ProjectForm,
 	type ProjectFormValues,
 } from "@saas-cook/ui";
-import { Archive, PowerOff, Trash2 } from "lucide-react";
+import { Archive, Power, PowerOff, Trash2 } from "lucide-react";
 import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -278,7 +278,10 @@ export function Projects({ organizationId }: { organizationId: string }) {
 		setEditor(false);
 		setFocusProjectAction(true);
 	}
-	function changeStatus(project: ProjectDto, status: "inactive" | "archived") {
+	function changeStatus(
+		project: ProjectDto,
+		status: "active" | "inactive" | "archived",
+	) {
 		void mutate(project.id, () =>
 			api().projects.update({
 				organizationId,
@@ -475,18 +478,30 @@ export function Projects({ organizationId }: { organizationId: string }) {
 										<DropdownMenuContent align="end">
 											<DropdownMenuItem
 												className="gap-2"
-												disabled={
-													busy ||
-													project.status === "inactive" ||
-													project.status === "archived"
+												disabled={busy || project.status === "archived"}
+												onSelect={() =>
+													changeStatus(
+														project,
+														project.status === "inactive"
+															? "active"
+															: "inactive",
+													)
 												}
-												onSelect={() => changeStatus(project, "inactive")}
 											>
-												<PowerOff
-													aria-hidden="true"
-													className="size-4 shrink-0"
-												/>
-												{t("disable")}
+												{project.status === "inactive" ? (
+													<Power
+														aria-hidden="true"
+														className="size-4 shrink-0"
+													/>
+												) : (
+													<PowerOff
+														aria-hidden="true"
+														className="size-4 shrink-0"
+													/>
+												)}
+												{t(
+													project.status === "inactive" ? "enable" : "disable",
+												)}
 											</DropdownMenuItem>
 											<DropdownMenuItem
 												className="gap-2"

@@ -39,6 +39,7 @@ export const messages = {
 			archived: "Archived",
 			inactive: "Inactive",
 			disable: "Disable",
+			enable: "Enable",
 			archive: "Archive",
 			nameInvalid: "Use 2–80 characters.",
 			slugInvalid: "Enter a valid lowercase slug (2–63 characters).",
@@ -141,6 +142,7 @@ export const messages = {
 			archived: "Archivado",
 			inactive: "Inactivo",
 			disable: "Deshabilitar",
+			enable: "Habilitar",
 			archive: "Archivar",
 			nameInvalid: "Usa entre 2 y 80 caracteres.",
 			slugInvalid:
@@ -247,6 +249,7 @@ export const messages = {
 			archived: "Archivé",
 			inactive: "Inactif",
 			disable: "Désactiver",
+			enable: "Activer",
 			archive: "Archiver",
 			nameInvalid: "Utilisez entre 2 et 80 caractères.",
 			slugInvalid:
@@ -353,6 +356,7 @@ export const messages = {
 			archived: "Archiviert",
 			inactive: "Inaktiv",
 			disable: "Deaktivieren",
+			enable: "Aktivieren",
 			archive: "Archivieren",
 			nameInvalid: "Verwenden Sie 2–80 Zeichen.",
 			slugInvalid:
