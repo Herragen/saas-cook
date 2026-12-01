@@ -158,6 +158,9 @@
 	white-space: pre-wrap;
 	overflow-wrap: anywhere;
 }
+.account-session-list:not(:empty) {
+	margin-top: 24px;
+}
 .account-session-list li {
 	display: flex;
 	flex-wrap: wrap;
