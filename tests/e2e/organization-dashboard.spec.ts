@@ -1,6 +1,10 @@
 import { randomUUID } from "node:crypto";
 import { expect, test } from "@playwright/test";
-import { dashboardSignUp, emailLink } from "./dashboard-helpers";
+import {
+	dashboardSignUp,
+	emailLink,
+	seedSeatCapacity,
+} from "./dashboard-helpers";
 
 test("organization tabs, retry keys, sensitive denial, and localized member acceptance use real services", async ({
 	page,
@@ -14,6 +18,9 @@ test("organization tabs, retry keys, sensitive denial, and localized member acce
 	await dashboardSignUp(page, ownerEmail);
 	await page.getByRole("tab", { name: "Organizations", exact: true }).click();
 	await page
+		.getByRole("button", { name: "New organization", exact: true })
+		.click();
+	await page
 		.getByLabel("Organization name", { exact: true })
 		.fill(`Studio ${id}`);
 	await page.getByLabel("URL name", { exact: true }).fill(`studio-${id}`);
@@ -24,7 +31,106 @@ test("organization tabs, retry keys, sensitive denial, and localized member acce
 		page.getByRole("heading", { name: `Studio ${id}`, exact: true }),
 	).toBeVisible();
 	const organizationId = new URL(page.url()).pathname.split("/").at(-1);
+	if (!organizationId) throw new Error("Organization ID missing");
 	const endpoint = `/api/v1/organizations/${organizationId}`;
+	const origin = new URL(page.url()).origin;
+	const originalPath = new URL(page.url()).pathname;
+	expect((await (await page.request.get(endpoint)).json()).seats).toEqual({
+		occupied: 1,
+		capacity: 1,
+	});
+	await expect(page.getByText("1/1", { exact: true })).toBeVisible();
+	await expect(
+		page.getByText("Adjust seat capacity", { exact: true }),
+	).toHaveCount(0);
+	await expect(
+		page.getByRole("button", { name: "Refresh", exact: true }),
+	).toHaveCount(0);
+	// A customer owner cannot use the retired capacity command.
+	const deniedCapacity = await page.request.post(`${endpoint}/commands`, {
+		headers: { Origin: origin },
+		data: {
+			command: { action: "capacity", capacity: 5, operationKey: randomUUID() },
+		},
+	});
+	expect(deniedCapacity.status()).toBe(422);
+	expect((await (await page.request.get(endpoint)).json()).seats).toEqual({
+		occupied: 1,
+		capacity: 1,
+	});
+	await seedSeatCapacity(organizationId, 5);
+	const membersTab = page.getByRole("tab", { name: "Members", exact: true });
+	const identityTab = page.getByRole("tab", {
+		name: "Organization identity",
+		exact: true,
+	});
+	const identity = page.getByRole("tabpanel", {
+		name: "Organization identity",
+	});
+	await expect(page.getByLabel("Organization display name")).toBeHidden();
+	await membersTab.focus();
+	await page.keyboard.press("ArrowLeft");
+	await expect(identityTab).toBeFocused();
+	await expect(identityTab).toHaveAttribute("aria-selected", "true");
+	await expect(page).toHaveURL(/#identity$/);
+	const displayName = identity.getByLabel("Organization display name");
+	await expect(displayName).toHaveValue(`Studio ${id}`);
+	await displayName.fill(" ");
+	await identity
+		.getByRole("button", { name: "Save organization name" })
+		.click();
+	await expect(identity.getByRole("alert")).toContainText("Enter a name");
+	await displayName.fill(`Renamed studio ${id}`);
+	await identity
+		.getByRole("button", { name: "Save organization name" })
+		.click();
+	await expect(identity.getByRole("status")).toContainText(/saved/i);
+	await expect(
+		page.getByRole("heading", { name: `Renamed studio ${id}`, exact: true }),
+	).toBeVisible();
+	await expect(
+		page.locator("#dashboard-organization option:checked"),
+	).toHaveText(`Renamed studio ${id}`);
+	const branding = identity.getByRole("region", { name: "Branding" });
+	const primary = branding.getByLabel("Primary color", { exact: true });
+	const secondary = branding.getByLabel("Secondary color", { exact: true });
+	const accent = branding.getByLabel("Accent color", { exact: true });
+	const saveColors = branding.getByRole("button", {
+		name: "Save brand colors",
+	});
+	await expect(primary).toHaveValue("");
+	await primary.fill("blue");
+	await secondary.fill("#557799");
+	await accent.fill("#f0b429");
+	await saveColors.click();
+	await expect(branding.getByRole("alert")).toContainText(
+		"six-digit hex color",
+	);
+	await branding
+		.getByLabel("Choose Primary color", { exact: true })
+		.fill("#2547ab");
+	await expect(primary).toHaveValue("#2547ab");
+	await saveColors.click();
+	await expect(branding.getByRole("status")).toContainText(/saved/i);
+
+	await page.reload();
+	await expect(identityTab).toHaveAttribute("aria-selected", "true");
+	await expect(displayName).toHaveValue(`Renamed studio ${id}`);
+	await expect(primary).toHaveValue("#2547ab");
+	await expect(secondary).toHaveValue("#557799");
+	await expect(accent).toHaveValue("#f0b429");
+	await membersTab.click();
+	await expect(page.getByText("1/5", { exact: true })).toBeVisible();
+	expect(new URL(page.url()).pathname).toBe(originalPath);
+	const renamed = await (await page.request.get(endpoint)).json();
+	expect(renamed.organization.slug).toBe(`studio-${id}`);
+	expect(renamed.branding).toEqual({
+		primaryColor: "#2547ab",
+		secondaryColor: "#557799",
+		accentColor: "#f0b429",
+		version: 1,
+	});
+	expect(renamed.seats).toEqual({ occupied: 1, capacity: 5 });
 
 	await page
 		.getByLabel(`Manage member: ${ownerEmail}`, { exact: true })
@@ -139,12 +245,10 @@ test("organization tabs, retry keys, sensitive denial, and localized member acce
 	await confirmation
 		.getByRole("button", { name: "Confirm change", exact: true })
 		.click();
-	await expect(
-		confirmation.getByRole("link", {
-			name: "Verify in your account",
-			exact: false,
-		}),
-	).toBeVisible();
+	const challenge = page.getByRole("dialog", { name: "Confirm your identity" });
+	await expect(challenge).toContainText("recent multi-factor authentication");
+	await page.keyboard.press("Escape");
+	await expect(challenge).not.toBeVisible();
 	expect(
 		(await (await page.request.get(endpoint)).json()).organization
 			.securityPolicy.requireMfa,
@@ -172,7 +276,7 @@ test("organization tabs, retry keys, sensitive denial, and localized member acce
 			}),
 		).toBeVisible();
 		await expect(member).not.toHaveURL(/invite=/);
-		await member.getByLabel("Language", { exact: true }).selectOption("es");
+		await member.goto(invite.replace("/en/", "/es/"));
 		await expect(
 			member.getByRole("heading", {
 				name: "Aceptar invitación a la organización",
@@ -182,7 +286,10 @@ test("organization tabs, retry keys, sensitive denial, and localized member acce
 		await expect(member).not.toHaveURL(/invite=/);
 		await member.getByRole("button", { name: "Aceptar", exact: true }).click();
 		await expect(
-			member.getByRole("heading", { name: `Studio ${id}`, exact: true }),
+			member.getByRole("heading", {
+				name: `Renamed studio ${id}`,
+				exact: true,
+			}),
 		).toBeVisible();
 		await expect(
 			member.getByRole("heading", { name: "Tu membresía", exact: true }),
@@ -198,6 +305,27 @@ test("organization tabs, retry keys, sensitive denial, and localized member acce
 			200,
 		);
 		expect((await member.request.get(endpoint)).status()).toBe(403);
+		await member.goto(new URL("#identity", member.url()).href);
+		await expect(
+			member.getByRole("tab", { name: "Miembros", selected: true }),
+		).toBeVisible();
+		await expect(
+			member.getByLabel("Nombre visible de la organización"),
+		).toHaveCount(0);
+		expect(
+			(
+				await member.request.post(`${endpoint}/commands`, {
+					headers: { Origin: origin },
+					data: {
+						command: {
+							action: "rename",
+							name: "Unauthorized",
+							operationKey: randomUUID(),
+						},
+					},
+				})
+			).status(),
+		).toBe(403);
 		await member.screenshot({
 			path: testInfo.outputPath("organization-spanish-member.png"),
 			fullPage: true,

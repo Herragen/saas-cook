@@ -15,9 +15,6 @@ export const organizationDashboardCopy = {
 		seatUsage: "Occupied seats",
 		seatHint:
 			"Active billable members use a seat. Invitations do not reserve one.",
-		capacitySettings: "Adjust seat capacity",
-		capacityInvalid:
-			"Enter a whole number from the occupied seat count to 100,000.",
 		searchMembers: "Filter members in this list",
 		searchTeams: "Filter teams in this list",
 		searchTeamMembers: "Filter available members",
@@ -111,9 +108,6 @@ export const organizationDashboardCopy = {
 		seatUsage: "Plazas ocupadas",
 		seatHint:
 			"Los miembros activos facturables ocupan una plaza. Las invitaciones no reservan plazas.",
-		capacitySettings: "Ajustar capacidad de plazas",
-		capacityInvalid:
-			"Introduce un número entero entre las plazas ocupadas y 100.000.",
 		searchMembers: "Filtrar miembros de esta lista",
 		searchTeams: "Filtrar equipos de esta lista",
 		searchTeamMembers: "Filtrar miembros disponibles",
@@ -209,9 +203,6 @@ export const organizationDashboardCopy = {
 		seatUsage: "Places occupées",
 		seatHint:
 			"Les membres actifs facturables occupent une place. Les invitations ne réservent aucune place.",
-		capacitySettings: "Modifier la capacité",
-		capacityInvalid:
-			"Saisissez un nombre entier compris entre le nombre de places occupées et 100 000.",
 		searchMembers: "Filtrer les membres de cette liste",
 		searchTeams: "Filtrer les équipes de cette liste",
 		searchTeamMembers: "Filtrer les membres disponibles",
@@ -307,9 +298,6 @@ export const organizationDashboardCopy = {
 		seatUsage: "Belegte Mitgliedsplätze",
 		seatHint:
 			"Aktive abrechenbare Mitglieder belegen jeweils einen Platz. Einladungen reservieren keinen Platz.",
-		capacitySettings: "Kapazität für Mitgliedsplätze ändern",
-		capacityInvalid:
-			"Geben Sie eine ganze Zahl zwischen der Anzahl belegter Plätze und 100.000 ein.",
 		searchMembers: "Mitglieder in dieser Liste filtern",
 		searchTeams: "Teams in dieser Liste filtern",
 		searchTeamMembers: "Verfügbare Mitglieder filtern",

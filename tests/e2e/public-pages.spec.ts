@@ -16,8 +16,7 @@ for (const [locale, copy] of Object.entries({
 		check: "Check status",
 		unsubscribe: "Unsubscribe from optional email",
 		confirm: "Confirm unsubscribe",
-		failed:
-			"Could not complete. Check your access, confirm your identity, and try again.",
+		failed: "Couldn’t complete the action. Try again.",
 	},
 	es: {
 		help: "Centro de ayuda",
@@ -34,8 +33,7 @@ for (const [locale, copy] of Object.entries({
 		check: "Consultar estado",
 		unsubscribe: "Desactivar correo opcional",
 		confirm: "Confirmar baja",
-		failed:
-			"No se pudo completar. Comprueba tus permisos, confirma tu identidad e inténtalo de nuevo.",
+		failed: "No se pudo completar la acción. Inténtalo de nuevo.",
 	},
 })) {
 	test(`${locale}: public server pages and client receipt messages use the same catalog`, async ({

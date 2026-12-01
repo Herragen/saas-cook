@@ -1,0 +1,17 @@
+{
+	"title": "Idioma y región",
+	"description": "Elige el idioma y la zona horaria de tu cuenta y panel.",
+	"language": "Idioma",
+	"timeZone": "Zona horaria",
+	"searchTimeZones": "Buscar zonas horarias",
+	"showTimeZones": "Mostrar zonas horarias",
+	"noTimeZones": "No se encontraron zonas horarias.",
+	"invalidTimeZone": "Elige una zona horaria válida.",
+	"save": "Guardar preferencias",
+	"saving": "Guardando…",
+	"saved": "Preferencias guardadas.",
+	"conflict": "Las preferencias cambiaron en otro lugar. Revisa los cambios e inténtalo de nuevo.",
+	"failed": "No se pudieron guardar tus preferencias. Inténtalo de nuevo.",
+	"loading": "Cargando preferencias…",
+	"retry": "Intentar de nuevo"
+}

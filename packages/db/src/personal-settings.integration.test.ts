@@ -11,7 +11,10 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { Pool } from "pg";
 import { expect, it } from "vitest";
-import { dropTestDatabase } from "../../testing/src/database";
+import {
+	captureMigrationRows,
+	dropTestDatabase,
+} from "../../testing/src/database";
 import { runMigrations } from "./migrate";
 
 it("upgrades populated 0008 identity without rewriting users or history, replays, and preserves restricted roles", async () => {
@@ -51,16 +54,20 @@ it("upgrades populated 0008 identity without rewriting users or history, replays
 			"INSERT INTO identity.security_audit(id,user_id,action) VALUES($1,'retained','retained.action')",
 			[randomUUID()],
 		);
-		const before = (await migrator.query('SELECT * FROM identity."user"'))
-			.rows[0];
+		const before = await captureMigrationRows(migrator, 'identity."user"');
 		const history = (
 			await migrator.query("SELECT * FROM identity.security_audit")
 		).rows;
 		await runMigrations({ databaseUrl: url.href });
 		await runMigrations({ databaseUrl: url.href });
+		expect(await before.read()).toEqual(before.rows);
 		expect(
-			(await migrator.query('SELECT * FROM identity."user"')).rows[0],
-		).toEqual({ ...before, theme_mode: null, theme_version: 0 });
+			(
+				await migrator.query(
+					'SELECT theme_mode, theme_version FROM identity."user"',
+				)
+			).rows,
+		).toEqual([{ theme_mode: null, theme_version: 0 }]);
 		expect(
 			(await migrator.query("SELECT * FROM identity.security_audit")).rows,
 		).toEqual(history);

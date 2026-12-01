@@ -5,7 +5,13 @@ import { useState } from "react";
 import { localeMessages } from "../i18n/catalogs";
 import { resolveLocale } from "../i18n/locales";
 import { organizationDashboardCopy } from "../i18n/organization-dashboard";
-import { ConfirmDialog, MemberRow, TeamCard } from "./organization";
+import {
+	ConfirmDialog,
+	MemberRow,
+	OrganizationBrandingForm,
+	RenameOrganizationForm,
+	TeamCard,
+} from "./organization";
 import "./dashboard.css";
 
 const membership = {
@@ -43,7 +49,7 @@ const initial: OrganizationSnapshotDto = {
 	seats: { occupied: 2, capacity: 5 },
 };
 
-function OrganizationExample({
+function MemberTeamExample({
 	mode,
 }: {
 	mode: "members" | "team" | "empty-team";
@@ -157,6 +163,59 @@ function OrganizationExample({
 	);
 }
 
+function IdentityExample({ busy }: { busy: boolean }) {
+	const t = useTranslations("OrganizationSettings");
+	const account = useTranslations("Account");
+	const [name, setName] = useState(initial.organization.name);
+	const [branding, setBranding] =
+		useState<OrganizationSnapshotDto["branding"]>(null);
+	const [saved, setSaved] = useState<string>();
+	const run: Parameters<typeof RenameOrganizationForm>[0]["run"] = async (
+		scope,
+		command,
+	) => {
+		if (command.action === "rename") setName(command.name);
+		else if (command.action === "branding") {
+			const { primaryColor, secondaryColor, accentColor, expectedVersion } =
+				command;
+			setBranding({
+				primaryColor,
+				secondaryColor,
+				accentColor,
+				version: expectedVersion + 1,
+			});
+		} else return false;
+		setSaved(scope);
+		return true;
+	};
+	return (
+		<div className="dashboard-shell" style={{ display: "block" }}>
+			<div className="org-page" style={{ padding: 24 }}>
+				<div className="dashboard-section-heading">
+					<h2>{t("identity")}</h2>
+				</div>
+				<RenameOrganizationForm name={name} busy={busy} run={run} />
+				{saved === "rename" && <p role="status">{account("saved")}</p>}
+				<section className="org-branding" aria-labelledby="story-branding">
+					<h3 id="story-branding">{t("branding")}</h3>
+					<OrganizationBrandingForm branding={branding} busy={busy} run={run} />
+					{saved === "branding" && <p role="status">{account("saved")}</p>}
+				</section>
+			</div>
+		</div>
+	);
+}
+
+function OrganizationExample({
+	mode,
+}: {
+	mode: "members" | "team" | "empty-team" | "identity" | "saving-identity";
+}) {
+	if (mode === "identity" || mode === "saving-identity")
+		return <IdentityExample busy={mode === "saving-identity"} />;
+	return <MemberTeamExample mode={mode} />;
+}
+
 const meta = {
 	title: "Dashboard/Organization interactions",
 	component: OrganizationExample,
@@ -189,4 +248,11 @@ export const SpanishMembers: Story = {
 export const DarkTeam: Story = {
 	args: { mode: "team" },
 	globals: { mode: "dark" },
+};
+
+export const OrganizationIdentity: Story = {
+	args: { mode: "identity" },
+};
+export const SavingOrganizationIdentity: Story = {
+	args: { mode: "saving-identity" },
 };

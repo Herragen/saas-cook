@@ -1,7 +1,5 @@
 {
 	"title": "Configuración de la organización",
-	"freshAuthNotice": "Los cambios sensibles requieren haber confirmado tu identidad en los últimos cinco minutos.",
-	"confirmIdentity": "Confirmar identidad",
 	"secretTitle": "Secreto nuevo",
 	"saveSecret": "Guarda este secreto ahora. Solo se muestra una vez.",
 	"dismiss": "Cerrar",
@@ -39,5 +37,18 @@
 	"target": "Destino",
 	"olderEvents": "Más antiguos",
 	"privacy": "Exportación y eliminación de la organización",
-	"url": "URL"
+	"url": "URL",
+	"identity": "Identidad de la organización",
+	"displayName": "Nombre visible de la organización",
+	"displayNameInvalid": "Introduce un nombre de 1 a 80 caracteres.",
+	"saveName": "Guardar el nombre de la organización",
+	"branding": "Marca",
+	"primaryColor": "Color principal",
+	"secondaryColor": "Color secundario",
+	"accentColor": "Color de acento",
+	"pickColor": "Elegir {color}",
+	"invalidBrandColor": "Introduce un color hexadecimal de seis dígitos, como #123ABC.",
+	"saveBranding": "Guardar colores de marca",
+	"loadFailed": "No se pudo cargar la configuración de la organización.",
+	"retry": "Volver a intentar"
 }

@@ -21,7 +21,8 @@ const claims = z.strictObject({
 	operatorId: z.uuid(),
 	email: z.email(),
 	name: z.string().min(1).max(120),
-	organizationIds: z.array(z.uuid()).min(1).max(20),
+	organizationIds: z.array(z.uuid().toLowerCase()).min(1).max(20),
+	adminOrganizationIds: z.array(z.uuid().toLowerCase()).max(20).default([]),
 	grantExpiresAt: z.iso.datetime(),
 	caseReference: organizationLookupInput.shape.caseReference,
 });
@@ -43,6 +44,11 @@ export async function manageOperator(options: {
 	const e = envelope.parse(options.approval),
 		body = Buffer.from(e.payload, "base64url"),
 		input = claims.parse(JSON.parse(body.toString("utf8")));
+	const adminOrganizations = new Set(input.adminOrganizationIds);
+	if (
+		input.adminOrganizationIds.some((id) => !input.organizationIds.includes(id))
+	)
+		throw new Error("Administration requires an exact organization assignment");
 	const sponsor = createPublicKey(options.sponsorPublicKey),
 		security = createPublicKey(options.securityPublicKey);
 	if (
@@ -154,7 +160,7 @@ export async function manageOperator(options: {
 			);
 			for (const org of [...new Set(input.organizationIds)])
 				await c.query(
-					"INSERT INTO backoffice.grants VALUES($1,$2,$3,$4,$5,$6)",
+					"INSERT INTO backoffice.grants(id,user_id,organization_id,epoch,environment,expires_at,can_administer) VALUES($1,$2,$3,$4,$5,$6,$7)",
 					[
 						randomUUID(),
 						input.operatorId,
@@ -162,6 +168,7 @@ export async function manageOperator(options: {
 						input.epoch,
 						input.environment,
 						input.grantExpiresAt,
+						adminOrganizations.has(org),
 					],
 				);
 		}

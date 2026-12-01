@@ -8,7 +8,8 @@ import type {
 } from "@saas-cook/api-contracts";
 import {
 	invitationFields,
-	seatCapacity,
+	organizationBrandingFields,
+	organizationNameFields,
 	teamFields,
 } from "@saas-cook/api-contracts/inputs/tenancy";
 import {
@@ -22,14 +23,16 @@ import {
 	NativeSelect,
 	NativeSelectOption,
 } from "@saas-cook/ui";
-import { useLocale, useTranslations } from "next-intl";
+import { useLocale, useTimeZone, useTranslations } from "next-intl";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { useForm } from "react-hook-form";
-import { z } from "zod";
+import { useForm, useWatch } from "react-hook-form";
+import type { z } from "zod";
 import { PrivacySettings } from "../features/privacy/page";
 import { resolveLocale } from "../i18n/locales";
 import { organizationDashboardCopy } from "../i18n/organization-dashboard";
+import { DashboardListSearch } from "./dashboard-list-search";
 import { DashboardShell } from "./dashboard-shell";
+import { ReauthenticationDialog } from "./reauthentication-dialog";
 import "./organization-dashboard.css";
 
 type CommandInput = OrganizationCommand extends infer Command
@@ -38,6 +41,7 @@ type CommandInput = OrganizationCommand extends infer Command
 		: never
 	: never;
 const sections = [
+	"identity",
 	"members",
 	"invitations",
 	"teams",
@@ -51,7 +55,6 @@ type Feedback = {
 	scope: string;
 	message: string;
 	failed?: boolean;
-	reauth?: boolean;
 };
 type Run = (scope: string, value: CommandInput) => Promise<boolean>;
 type Confirm = (
@@ -83,7 +86,6 @@ function Notice({
 	feedback: Feedback | null;
 	scope: string;
 }) {
-	const { copy, locale } = useCopy();
 	if (!feedback || feedback.scope !== scope) return null;
 	return (
 		<div
@@ -92,18 +94,6 @@ function Notice({
 			<p role="status" aria-live="polite">
 				{feedback.message}
 			</p>
-			{feedback.reauth && (
-				<>
-					<p>{copy.verifyHint}</p>
-					<a
-						href={`/${locale}/account#security`}
-						target="_blank"
-						rel="noreferrer"
-					>
-						{copy.verifyAccount} ↗
-					</a>
-				</>
-			)}
 		</div>
 	);
 }
@@ -119,7 +109,7 @@ export function ConfirmDialog({
 	busy: boolean;
 	feedback: Feedback | null;
 	onCancel: () => void;
-	onConfirm: () => void;
+	onConfirm: (opener: HTMLButtonElement) => void;
 }) {
 	const { t, copy } = useCopy();
 	return (
@@ -152,7 +142,10 @@ export function ConfirmDialog({
 							>
 								{t("cancel")}
 							</Button>
-							<Button disabled={busy} onClick={onConfirm}>
+							<Button
+								disabled={busy}
+								onClick={(event) => onConfirm(event.currentTarget)}
+							>
 								{busy ? copy.working : copy.confirmChange}
 							</Button>
 						</div>
@@ -270,58 +263,165 @@ function CreateTeamForm({ busy, run }: { busy: boolean; run: Run }) {
 	);
 }
 
-function CapacityForm({
-	seats,
+/**
+ * Edits the current organization display name using the shared rename schema.
+ * @param props - The saved name, pending state and existing organization command callback.
+ * @returns The localized display-name form with inline validation.
+ */
+export function RenameOrganizationForm({
+	name,
 	busy,
 	run,
 }: {
-	seats: OrganizationSnapshotDto["seats"];
+	name: string;
 	busy: boolean;
 	run: Run;
 }) {
-	const { t, copy } = useCopy();
-	const schema = z.object({ capacity: seatCapacity.min(seats.occupied) });
+	const t = useTranslations("OrganizationSettings");
 	const {
 		register,
 		handleSubmit,
 		reset,
 		formState: { errors },
-	} = useForm<z.infer<typeof schema>>({
-		resolver: zodResolver(schema),
-		defaultValues: { capacity: seats.capacity },
+	} = useForm<z.infer<typeof organizationNameFields>>({
+		resolver: zodResolver(organizationNameFields),
+		defaultValues: { name },
 	});
-	useEffect(() => {
-		reset({ capacity: seats.capacity });
-	}, [reset, seats.capacity]);
+	useEffect(() => reset({ name }), [name, reset]);
 	return (
 		<form
 			className="org-inline-form"
 			noValidate
 			aria-busy={busy}
 			onSubmit={handleSubmit(async (value) => {
-				await run("capacity", { action: "capacity", ...value });
+				await run("rename", { action: "rename", ...value });
 			})}
 		>
 			<div className="dashboard-field">
-				<label htmlFor="seat-capacity">{t("seatCapacity")}</label>
+				<label htmlFor="organization-display-name">{t("displayName")}</label>
 				<Input
-					id="seat-capacity"
-					type="number"
-					min={seats.occupied}
-					max={100000}
+					id="organization-display-name"
 					disabled={busy}
-					aria-invalid={Boolean(errors.capacity)}
-					aria-describedby={errors.capacity ? "seat-capacity-error" : undefined}
-					{...register("capacity", { valueAsNumber: true })}
+					aria-invalid={Boolean(errors.name)}
+					aria-describedby={
+						errors.name ? "organization-display-name-error" : undefined
+					}
+					{...register("name")}
 				/>
-				{errors.capacity && (
-					<p className="org-field-error" role="alert" id="seat-capacity-error">
-						{copy.capacityInvalid}
+				{errors.name && (
+					<p
+						className="org-field-error"
+						role="alert"
+						id="organization-display-name-error"
+					>
+						{t("displayNameInvalid")}
 					</p>
 				)}
 			</div>
-			<Button type="submit" className="dashboard-secondary" disabled={busy}>
-				{t("saveCapacity")}
+			<Button type="submit" disabled={busy}>
+				{t("saveName")}
+			</Button>
+		</form>
+	);
+}
+
+const colorFields = ["primaryColor", "secondaryColor", "accentColor"] as const;
+
+/**
+ * Edits the saved organization palette with hex inputs and native color pickers.
+ * @param props - The last saved palette, pending state, and organization command callback.
+ * @returns The localized branding form. All three colors are saved together.
+ */
+export function OrganizationBrandingForm({
+	branding,
+	busy,
+	run,
+}: {
+	branding: OrganizationSnapshotDto["branding"];
+	busy: boolean;
+	run: Run;
+}) {
+	const t = useTranslations("OrganizationSettings");
+	const {
+		primaryColor = "",
+		secondaryColor = "",
+		accentColor = "",
+		version = 0,
+	} = branding ?? {};
+	const {
+		control,
+		register,
+		handleSubmit,
+		reset,
+		setValue,
+		formState: { errors },
+	} = useForm<z.infer<typeof organizationBrandingFields>>({
+		resolver: zodResolver(organizationBrandingFields),
+		defaultValues: { primaryColor, secondaryColor, accentColor },
+	});
+	const colors = useWatch({ control });
+	useEffect(
+		() => reset({ primaryColor, secondaryColor, accentColor }),
+		[primaryColor, secondaryColor, accentColor, reset],
+	);
+	return (
+		<form
+			className="org-branding-form"
+			noValidate
+			aria-busy={busy}
+			onSubmit={handleSubmit(async (value) => {
+				await run("branding", {
+					action: "branding",
+					expectedVersion: version,
+					...value,
+				});
+			})}
+		>
+			<div className="org-branding-colors">
+				{colorFields.map((field) => {
+					const id = `organization-brand-${field}`;
+					const label = t(field);
+					const color = organizationBrandingFields.shape[field].safeParse(
+						colors[field],
+					);
+					return (
+						<div className="dashboard-field" key={field}>
+							<label htmlFor={id}>{label}</label>
+							<div className="org-brand-color">
+								<Input
+									id={id}
+									placeholder="#123ABC"
+									autoComplete="off"
+									spellCheck={false}
+									disabled={busy}
+									aria-invalid={Boolean(errors[field])}
+									aria-describedby={errors[field] ? `${id}-error` : undefined}
+									{...register(field)}
+								/>
+								<Input
+									type="color"
+									aria-label={t("pickColor", { color: label })}
+									value={color.success ? color.data : "#000000"}
+									disabled={busy}
+									onChange={(event) => {
+										setValue(field, event.target.value, {
+											shouldValidate: true,
+											shouldDirty: true,
+										});
+									}}
+								/>
+							</div>
+							{errors[field] && (
+								<p id={`${id}-error`} role="alert" className="org-field-error">
+									{t("invalidBrandColor")}
+								</p>
+							)}
+						</div>
+					);
+				})}
+			</div>
+			<Button type="submit" disabled={busy}>
+				{t("saveBranding")}
 			</Button>
 		</form>
 	);
@@ -629,110 +729,95 @@ function SecurityPolicy({
 	busy: boolean;
 	confirm: Confirm;
 }) {
-	const { t, copy, locale } = useCopy();
+	const { t, copy } = useCopy();
 	const policy = summary.organization.securityPolicy;
-	return (
+	return editable ? (
+		<form
+			className="org-policy-form"
+			onSubmit={(event) => {
+				event.preventDefault();
+				const data = new FormData(event.currentTarget);
+				confirm(
+					"security",
+					{
+						action: "securityPolicy",
+						requireMfa: data.has("requireMfa"),
+						acceptPasskeyMfa: data.has("acceptPasskeyMfa"),
+						requiredAuthMethod: data.has("passkeyOnly") ? "passkey" : null,
+					},
+					copy.confirmPolicy,
+					t("savePolicy"),
+				);
+			}}
+		>
+			<label className="org-policy-row" htmlFor="policy-requireMfa">
+				<span>{t("requireMfa")}</span>
+				<Checkbox
+					id="policy-requireMfa"
+					name="requireMfa"
+					disabled={busy}
+					defaultChecked={policy?.requireMfa}
+				/>
+			</label>
+			<label className="org-policy-row" htmlFor="policy-acceptPasskeyMfa">
+				<span>{t("acceptPasskeyMfa")}</span>
+				<Checkbox
+					id="policy-acceptPasskeyMfa"
+					name="acceptPasskeyMfa"
+					disabled={busy}
+					defaultChecked={policy?.acceptPasskeyMfa}
+				/>
+			</label>
+			<label className="org-policy-row" htmlFor="policy-passkeyOnly">
+				<span>{t("passkeyOnly")}</span>
+				<Checkbox
+					id="policy-passkeyOnly"
+					name="passkeyOnly"
+					disabled={busy}
+					defaultChecked={policy?.requiredAuthMethod === "passkey"}
+				/>
+			</label>
+			<Button type="submit" disabled={busy}>
+				{t("savePolicy")}
+			</Button>
+		</form>
+	) : (
 		<>
-			{editable ? (
-				<>
-					<p className="dashboard-description">{t("policyAssurance")}</p>
-					<a
-						className="org-inline-link"
-						href={`/${locale}/account#security`}
-						target="_blank"
-						rel="noreferrer"
-					>
-						{copy.verifyAccount} ↗
-					</a>
-					<form
-						className="org-policy-form"
-						onSubmit={(event) => {
-							event.preventDefault();
-							const data = new FormData(event.currentTarget);
-							confirm(
-								"security",
-								{
-									action: "securityPolicy",
-									requireMfa: data.has("requireMfa"),
-									acceptPasskeyMfa: data.has("acceptPasskeyMfa"),
-									requiredAuthMethod: data.has("passkeyOnly")
-										? "passkey"
-										: null,
-								},
-								copy.confirmPolicy,
-								t("savePolicy"),
-							);
-						}}
-					>
-						<label className="org-policy-row" htmlFor="policy-requireMfa">
-							<span>{t("requireMfa")}</span>
-							<Checkbox
-								id="policy-requireMfa"
-								name="requireMfa"
-								disabled={busy}
-								defaultChecked={policy?.requireMfa}
-							/>
-						</label>
-						<label className="org-policy-row" htmlFor="policy-acceptPasskeyMfa">
-							<span>{t("acceptPasskeyMfa")}</span>
-							<Checkbox
-								id="policy-acceptPasskeyMfa"
-								name="acceptPasskeyMfa"
-								disabled={busy}
-								defaultChecked={policy?.acceptPasskeyMfa}
-							/>
-						</label>
-						<label className="org-policy-row" htmlFor="policy-passkeyOnly">
-							<span>{t("passkeyOnly")}</span>
-							<Checkbox
-								id="policy-passkeyOnly"
-								name="passkeyOnly"
-								disabled={busy}
-								defaultChecked={policy?.requiredAuthMethod === "passkey"}
-							/>
-						</label>
-						<Button type="submit" disabled={busy}>
-							{t("savePolicy")}
-						</Button>
-					</form>
-				</>
-			) : (
-				<>
-					<p className="dashboard-description">{copy.ownerOnly}</p>
-					<dl className="org-policy-readonly">
-						<div>
-							<dt>{t("requireMfa")}</dt>
-							<dd className="dashboard-badge">
-								{policy?.requireMfa ? copy.policyEnabled : copy.policyOptional}
-							</dd>
-						</div>
-						<div>
-							<dt>{t("acceptPasskeyMfa")}</dt>
-							<dd className="dashboard-badge">
-								{policy?.acceptPasskeyMfa
-									? copy.policyAccepted
-									: copy.policyNotAccepted}
-							</dd>
-						</div>
-						<div>
-							<dt>{t("passkeyOnly")}</dt>
-							<dd className="dashboard-badge">
-								{policy?.requiredAuthMethod === "passkey"
-									? copy.policyEnabled
-									: copy.policyOptional}
-							</dd>
-						</div>
-					</dl>
-				</>
-			)}
+			<p className="dashboard-description">{copy.ownerOnly}</p>
+			<dl className="org-policy-readonly">
+				<div>
+					<dt>{t("requireMfa")}</dt>
+					<dd className="dashboard-badge">
+						{policy?.requireMfa ? copy.policyEnabled : copy.policyOptional}
+					</dd>
+				</div>
+				<div>
+					<dt>{t("acceptPasskeyMfa")}</dt>
+					<dd className="dashboard-badge">
+						{policy?.acceptPasskeyMfa
+							? copy.policyAccepted
+							: copy.policyNotAccepted}
+					</dd>
+				</div>
+				<div>
+					<dt>{t("passkeyOnly")}</dt>
+					<dd className="dashboard-badge">
+						{policy?.requiredAuthMethod === "passkey"
+							? copy.policyEnabled
+							: copy.policyOptional}
+					</dd>
+				</div>
+			</dl>
 		</>
 	);
 }
 
 export function Organization({ organizationId }: { organizationId: string }) {
 	const { locale, t, copy } = useCopy();
+	const timeZone = useTimeZone();
 	const projects = useTranslations("Projects");
 	const navigation = useTranslations("Navigation");
+	const settings = useTranslations("OrganizationSettings");
 	const [snapshot, setSnapshot] = useState<OrganizationSnapshotDto | null>(
 		null,
 	);
@@ -745,6 +830,12 @@ export function Organization({ organizationId }: { organizationId: string }) {
 	const [memberFilter, setMemberFilter] = useState("");
 	const [teamFilter, setTeamFilter] = useState("");
 	const [confirmation, setConfirmation] = useState<Confirmation | null>(null);
+	const [reauthentication, setReauthentication] = useState<{
+		scope: string;
+		requirement: "identity" | "mfa" | "passkey" | "authenticator";
+	} | null>(null);
+	const confirmationAction = useRef<HTMLElement>(null);
+	const securityCopy = useTranslations("FeatureUi.reauthentication");
 	const [acceptance, setAcceptance] = useState<{
 		kind: "invite" | "transfer";
 		value: string;
@@ -828,6 +919,7 @@ export function Organization({ organizationId }: { organizationId: string }) {
 			operationKey = crypto.randomUUID();
 			operationKeys.current.set(submission, operationKey);
 		}
+		const opener = document.activeElement;
 		try {
 			await createApiClient(
 				`${window.location.origin}/api/rpc`,
@@ -855,8 +947,23 @@ export function Organization({ organizationId }: { organizationId: string }) {
 		} catch (error) {
 			if (!mounted.current) return false;
 			const failure = error as { code?: string; message?: string };
-			const reauth =
-				failure.code === "UNAUTHORIZED" || failure.message === "ASSURANCE";
+			if (failure.message === "ASSURANCE") {
+				if (!confirmation)
+					confirmationAction.current =
+						opener instanceof HTMLElement ? opener : null;
+				setReauthentication({
+					scope,
+					requirement:
+						value.action !== "securityPolicy"
+							? "identity"
+							: value.requiredAuthMethod === "passkey"
+								? "passkey"
+								: value.requireMfa && !value.acceptPasskeyMfa
+									? "authenticator"
+									: "mfa",
+				});
+				return false;
+			}
 			const message =
 				failure.message === "CAPACITY"
 					? t("capacityDenied")
@@ -864,26 +971,15 @@ export function Organization({ organizationId }: { organizationId: string }) {
 						? t("lastOwnerDenied")
 						: failure.message === "EXPIRED"
 							? copy.expiredLink
-							: reauth
-								? t("reauthenticate")
-								: failure.code === "CONFLICT"
-									? t("conflict")
-									: failure.code === "FORBIDDEN"
-										? t("permission")
-										: copy.unavailable;
+							: failure.code === "CONFLICT"
+								? t("conflict")
+								: failure.code === "FORBIDDEN"
+									? t("permission")
+									: copy.unavailable;
 			setFeedback({
 				scope,
 				message,
 				failed: true,
-				reauth:
-					reauth ||
-					([
-						"securityPolicy",
-						"startTransfer",
-						"acceptTransfer",
-						"acceptInvitation",
-					].includes(value.action) &&
-						failure.code === "FORBIDDEN"),
 			});
 			return false;
 		} finally {
@@ -901,7 +997,11 @@ export function Organization({ organizationId }: { organizationId: string }) {
 		setConfirmation({ scope, value, description, title });
 	};
 	const isOwner = summary?.membership.role === "owner";
+	const canRename = Boolean(
+		snapshot && summary && ["owner", "admin"].includes(summary.membership.role),
+	);
 	const tabs: { id: Section; label: string }[] = [
+		{ id: "identity", label: settings("identity") },
 		{ id: "members", label: t("members") },
 		{ id: "invitations", label: t("invitations") },
 		{ id: "teams", label: t("teams") },
@@ -910,7 +1010,7 @@ export function Organization({ organizationId }: { organizationId: string }) {
 		{ id: "privacy", label: navigation("privacy") },
 	];
 	const availableTabs = snapshot
-		? tabs
+		? tabs.filter(({ id }) => id !== "identity" || canRename)
 		: tabs.filter(({ id }) => id === "members" || id === "privacy");
 	const activeSection = availableTabs.some(({ id }) => id === section)
 		? section
@@ -954,7 +1054,7 @@ export function Organization({ organizationId }: { organizationId: string }) {
 			expired: copy.expired,
 		})[status] ?? copy.unknownStatus;
 	const date = (value: string) =>
-		new Intl.DateTimeFormat(locale, { dateStyle: "medium" }).format(
+		new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeZone }).format(
 			new Date(value),
 		);
 
@@ -962,16 +1062,7 @@ export function Organization({ organizationId }: { organizationId: string }) {
 		<DashboardShell
 			section="organization"
 			organizationId={organizationId}
-			onLocaleChange={
-				acceptance
-					? (nextLocale) => {
-							const url = new URL(window.location.href);
-							url.pathname = url.pathname.replace(/^\/[^/]+/, `/${nextLocale}`);
-							url.searchParams.set(acceptance.kind, acceptance.value);
-							window.location.assign(url.href);
-						}
-					: undefined
-			}
+			organizationName={summary?.organization.name}
 		>
 			<div className="org-page">
 				<header className="dashboard-page-header">
@@ -981,15 +1072,6 @@ export function Organization({ organizationId }: { organizationId: string }) {
 						<p className="dashboard-description">{copy.description}</p>
 					</div>
 					<div className="org-header-actions">
-						{summary && (
-							<Button
-								className="dashboard-secondary"
-								disabled={busy || loading}
-								onClick={() => void refresh()}
-							>
-								{loading ? t("loading") : t("fresh")}
-							</Button>
-						)}
 						<a
 							className="org-project-link"
 							href={`/${locale}/organizations/${organizationId}/projects`}
@@ -1174,12 +1256,45 @@ export function Organization({ organizationId }: { organizationId: string }) {
 				)}
 				{snapshot && (
 					<>
+						{canRename && (
+							<section
+								className="org-panel"
+								id="org-panel-identity"
+								role="tabpanel"
+								aria-labelledby="org-tab-identity"
+								hidden={activeSection !== "identity"}
+							>
+								<div className="dashboard-section-heading">
+									<h2>{settings("identity")}</h2>
+								</div>
+								<RenameOrganizationForm
+									name={snapshot.organization.name}
+									busy={busy}
+									run={run}
+								/>
+								{notice("rename")}
+								<section
+									className="org-branding"
+									aria-labelledby="organization-branding-heading"
+								>
+									<h3 id="organization-branding-heading">
+										{settings("branding")}
+									</h3>
+									<OrganizationBrandingForm
+										branding={snapshot.branding}
+										busy={busy}
+										run={run}
+									/>
+									{notice("branding")}
+								</section>
+							</section>
+						)}
 						<section
 							className="org-panel"
 							id="org-panel-members"
 							role="tabpanel"
 							aria-labelledby="org-tab-members"
-							hidden={section !== "members"}
+							hidden={activeSection !== "members"}
 						>
 							<div className="dashboard-section-heading">
 								<h2>{t("members")}</h2>
@@ -1192,7 +1307,7 @@ export function Organization({ organizationId }: { organizationId: string }) {
 									<span>{copy.seatUsage}</span>
 									<strong>
 										{snapshot.seats.occupied}
-										<span> / {snapshot.seats.capacity}</span>
+										<span>/{snapshot.seats.capacity}</span>
 									</strong>
 									<p className="dashboard-description">{copy.seatHint}</p>
 								</div>
@@ -1202,18 +1317,10 @@ export function Organization({ organizationId }: { organizationId: string }) {
 									max={Math.max(1, snapshot.seats.capacity)}
 								/>
 							</div>
-							{isOwner && (
-								<details className="org-capacity">
-									<summary>{copy.capacitySettings}</summary>
-									<CapacityForm seats={snapshot.seats} busy={busy} run={run} />
-									{notice("capacity")}
-								</details>
-							)}
 							<div className="dashboard-field org-filter">
 								<label htmlFor="member-filter">{copy.searchMembers}</label>
-								<Input
+								<DashboardListSearch
 									id="member-filter"
-									type="search"
 									value={memberFilter}
 									onChange={(event) => setMemberFilter(event.target.value)}
 								/>
@@ -1544,8 +1651,22 @@ export function Organization({ organizationId }: { organizationId: string }) {
 					busy={busy}
 					feedback={feedback}
 					onCancel={() => setConfirmation(null)}
-					onConfirm={() => {
+					onConfirm={(opener) => {
+						confirmationAction.current = opener;
 						if (confirmation) void run(confirmation.scope, confirmation.value);
+					}}
+				/>
+				<ReauthenticationDialog
+					requirement={reauthentication?.requirement ?? null}
+					returnFocus={confirmationAction.current}
+					onCancel={() => setReauthentication(null)}
+					onVerified={() => {
+						setReauthentication(null);
+						if (reauthentication)
+							setFeedback({
+								scope: reauthentication.scope,
+								message: securityCopy("reviewChanges"),
+							});
 					}}
 				/>
 			</div>

@@ -112,6 +112,7 @@ test("personal appearance persists across devices, SSR, tabs and account switche
 	});
 	await page.getByRole("radio", { name: "Light", exact: true }).check();
 	await expect.poll(() => committed).toBe(true);
+	await page.getByRole("tab", { name: "Sessions", exact: true }).click();
 	await page.getByRole("button", { name: "Sign out", exact: true }).click();
 	await expect(page.locator("html")).toHaveAttribute("data-mode", "system");
 	await dashboardSignUp(page, `second-${randomUUID()}@example.test`);

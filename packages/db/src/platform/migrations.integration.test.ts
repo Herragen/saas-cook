@@ -11,7 +11,10 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { Pool } from "pg";
 import { expect, it } from "vitest";
-import { dropTestDatabase } from "../../../testing/src/database";
+import {
+	captureMigrationRows,
+	dropTestDatabase,
+} from "../../../testing/src/database";
 import { runMigrations } from "../migrate";
 
 it("preserves populated Phase 5 source/history/readiness through discovery upgrade and replay", async () => {
@@ -74,15 +77,16 @@ it("preserves populated Phase 5 source/history/readiness through discovery upgra
 			"audit_events",
 			"authorization_revisions",
 		];
+		const databasePool = app;
 		const before = await Promise.all(
-			tables.map((t) => app?.query(`SELECT * FROM tenancy.${t}`)),
+			tables.map((table) =>
+				captureMigrationRows(databasePool, `tenancy.${table}`),
+			),
 		);
 		await runMigrations({ databaseUrl: url.href });
 		await runMigrations({ databaseUrl: url.href });
-		for (let i = 0; i < tables.length; i++)
-			expect(
-				(await app.query(`SELECT * FROM tenancy.${tables[i]}`)).rows,
-			).toEqual(before[i]?.rows);
+		for (const snapshot of before)
+			expect(await snapshot.read()).toEqual(snapshot.rows);
 		await app.query("SELECT tenancy.project_activity_event($1,$2)", [
 			org,
 			event,

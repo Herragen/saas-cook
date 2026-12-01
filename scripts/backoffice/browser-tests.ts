@@ -8,7 +8,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { backofficeFixture } from "../../packages/backoffice/src/fixture";
 
-const f = await backofficeFixture();
+const f = await backofficeFixture({ administerOrganization: true });
 // Synthetic directory scope exceeds one UI page; no live staff or customer data.
 for (let index = 0; index < 11; index++) {
 	const id = randomUUID();

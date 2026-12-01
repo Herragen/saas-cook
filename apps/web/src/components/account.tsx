@@ -1,9 +1,26 @@
 "use client";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { createApiClient } from "@saas-cook/api/client";
+import {
+	accountSessionInventory,
+	type revokeAccountSessionInput,
+} from "@saas-cook/api-contracts/inputs/identity";
 import { organizationFields } from "@saas-cook/api-contracts/inputs/tenancy";
-import { Button, Input, useSlugSuggestion } from "@saas-cook/ui";
-import { useLocale, useTranslations } from "next-intl";
+import {
+	Button,
+	Dialog,
+	DialogClose,
+	DialogContent,
+	DialogDescription,
+	DialogFooter,
+	DialogHeader,
+	DialogTitle,
+	DialogTrigger,
+	Input,
+	Separator,
+	useSlugSuggestion,
+} from "@saas-cook/ui";
+import { useLocale, useTimeZone, useTranslations } from "next-intl";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import type { z } from "zod";
@@ -12,30 +29,28 @@ import { accountDashboardMessages } from "../i18n/account-dashboard";
 import { resolveLocale } from "../i18n/locales";
 import { identityClient } from "../lib/identity-client";
 import { IdentityRequestError, identityRequest } from "../lib/identity-request";
+import { AccountOrganizations } from "./account-organizations";
 import { AuthFrame, AuthHeader } from "./auth-ui";
 import { DashboardShell } from "./dashboard-shell";
+import { LanguageRegionSettings } from "./language-region-settings";
 import {
 	AppearanceSettings,
 	ProfilePictureControls,
 } from "./personal-settings";
+import { ReauthenticationDialog } from "./reauthentication-dialog";
 import { SignIn } from "./sign-in";
 import { UserAvatar } from "./user-avatar";
 import "./account-dashboard.css";
 
-type AccountSession = {
-	id: string;
-	token: string;
-	createdAt: Date;
-	expiresAt: Date;
-};
+type AccountSession = z.infer<typeof accountSessionInventory>[number];
 type Notice = {
 	scope: string;
 	text: string;
 	kind: "success" | "error";
-	reauthenticate?: boolean;
 };
 type AccountSection =
 	| "identity"
+	| "language-region"
 	| "organizations"
 	| "privacy"
 	| "security"
@@ -44,6 +59,11 @@ type AccountSection =
 export function Account() {
 	const t = useTranslations("Account");
 	const navigation = useTranslations("Navigation");
+	const regionCopy = useTranslations("LanguageRegion");
+	const timeZone = useTimeZone();
+	const organizationsCopy = useTranslations("Organizations");
+	const sessionCopy = useTranslations("FeatureUi.sessions");
+	const reauthCopy = useTranslations("FeatureUi.reauthentication");
 	const locale = useLocale();
 	const copy = accountDashboardMessages[resolveLocale(locale)];
 	const { data: session, isPending, refetch } = identityClient.useSession();
@@ -60,19 +80,20 @@ export function Account() {
 		pendingMfa &&
 		(section === "organizations" ||
 			section === "privacy" ||
-			section === "sessions")
+			section === "language-region")
 			? "security"
 			: section;
 	const tabs = [
 		{ id: "identity", label: copy.identity },
 		...(!pendingMfa
 			? [
+					{ id: "language-region", label: regionCopy("title") } as const,
 					{ id: "organizations", label: t("organizations") } as const,
 					{ id: "privacy", label: navigation("privacy") } as const,
 				]
 			: []),
 		{ id: "security", label: t("security") },
-		...(!pendingMfa ? [{ id: "sessions", label: t("sessions") } as const] : []),
+		{ id: "sessions", label: t("sessions") },
 	] satisfies Array<{ id: AccountSection; label: string }>;
 	useEffect(() => {
 		function readSection() {
@@ -80,6 +101,7 @@ export function Account() {
 			if (hash === "identity" || hash === "security") setSection(hash);
 			else if (
 				hash === "organizations" ||
+				hash === "language-region" ||
 				hash === "privacy" ||
 				hash === "sessions"
 			)
@@ -96,6 +118,13 @@ export function Account() {
 	function selectSection(next: AccountSection) {
 		setSection(next);
 		window.history.replaceState(window.history.state, "", `#${next}`);
+		if (
+			next === "sessions" &&
+			activeSection !== next &&
+			!pendingMfa &&
+			!loading
+		)
+			void refresh();
 	}
 	const accountId = session?.user.id;
 	const previousAccount = useRef(accountId);
@@ -110,10 +139,17 @@ export function Account() {
 		null,
 	);
 	const [notice, setNotice] = useState<Notice | null>(null);
+	const [challenge, setChallenge] = useState<{
+		scope: string;
+		requirement: "identity" | "mfa" | "passkey";
+	} | null>(null);
+	const challengeOpener = useRef<HTMLElement>(null);
+	const authenticatorTitle = useRef<HTMLHeadingElement>(null);
 	const [busyScope, setBusyScope] = useState<string | null>(null);
 	const busy = busyScope !== null;
 	const [loading, setLoading] = useState(true);
 	const [loadFailed, setLoadFailed] = useState(false);
+	const [organizationEditor, setOrganizationEditor] = useState(false);
 	const [organizations, setOrganizations] = useState<
 		Array<{ id: string; name: string; slug: string }>
 	>([]);
@@ -121,7 +157,6 @@ export function Account() {
 		[],
 	);
 	const [sessions, setSessions] = useState<AccountSession[]>([]);
-	const [sessionReauthRequired, setSessionReauthRequired] = useState(false);
 	const [mfaSetup, setMfaSetup] = useState<{
 		totpURI?: string;
 		backupCodes: string[];
@@ -156,7 +191,6 @@ export function Account() {
 			setOrganizations([]);
 			setKeys([]);
 			setSessions([]);
-			setSessionReauthRequired(false);
 			setLoading(false);
 			return;
 		}
@@ -172,20 +206,18 @@ export function Account() {
 				await Promise.all([
 					api.organizations.list({}),
 					identityClient.passkey.listUserPasskeys(),
-					identityClient.listSessions(),
+					identityClient.listSessions({
+						fetchOptions: { jsonParser: JSON.parse },
+					}),
 				]);
 			if (!current()) return;
-			// Session inventory requires a recent sign-in; an older, valid session
-			// can still load organizations and passkeys.
-			const reauthRequired =
-				activeSessions.error?.status === 403 &&
-				activeSessions.error.code === "SESSION_NOT_FRESH";
-			if (credentials.error || (activeSessions.error && !reauthRequired))
-				throw new Error("account");
+			if (credentials.error || activeSessions.error) throw new Error("account");
+			const inventory = accountSessionInventory.parse(
+				activeSessions.data ?? [],
+			);
 			setOrganizations(nextOrganizations);
 			setKeys(credentials.data ?? []);
-			setSessions(activeSessions.data ?? []);
-			setSessionReauthRequired(reauthRequired);
+			setSessions(inventory);
 		} catch {
 			if (current()) setLoadFailed(true);
 		} finally {
@@ -201,11 +233,12 @@ export function Account() {
 		previousAccount.current = accountId;
 		setMfaSetup(null);
 		setNotice(null);
+		setChallenge(null);
 		setOrganizations([]);
 		setKeys([]);
 		setSessions([]);
-		setSessionReauthRequired(false);
 		organizationAttempt.current = null;
+		setOrganizationEditor(false);
 		resetOrganization();
 		resetSlugSuggestion();
 	}, [accountId, resetOrganization, resetSlugSuggestion]);
@@ -217,6 +250,7 @@ export function Account() {
 	) {
 		if (submitting.current) return false;
 		const expectedIdentity = identity.current;
+		const opener = document.activeElement;
 		const isCurrent = () =>
 			mounted.current && identity.current === expectedIdentity;
 		submitting.current = true;
@@ -232,34 +266,35 @@ export function Account() {
 					? error.status
 					: (error as { status?: number }).status;
 			const code = (error as { code?: string }).code;
-			const reauthenticate =
-				status === 401 ||
-				status === 403 ||
-				code === "UNAUTHORIZED" ||
-				code === "FORBIDDEN";
+			if (isCurrent() && (code === "ASSURANCE" || code === "MFA_REQUIRED")) {
+				challengeOpener.current = opener instanceof HTMLElement ? opener : null;
+				setChallenge({
+					scope,
+					requirement: code === "MFA_REQUIRED" ? "mfa" : "identity",
+				});
+				return false;
+			}
 			const unavailable = status === 503 || code === "SERVICE_UNAVAILABLE";
 			const conflict = status === 409 || code === "CONFLICT";
 			const verificationFailed =
-				status === 400 && (scope === "verify" || scope === "recovery");
+				(status === 400 || status === 401) &&
+				(scope === "verify" || scope === "recovery");
 			const capacity = error instanceof Error && error.message === "CAPACITY";
 			if (isCurrent())
 				setNotice({
 					scope,
 					kind: "error",
-					reauthenticate,
 					text: unavailable
 						? t("unavailable")
-						: reauthenticate
-							? copy.reauthRequired
-							: conflict && scope === "organizations"
-								? copy.organizationConflict
-								: status === 429
-									? t("tooManyRequests")
-									: verificationFailed
-										? copy.verificationFailed
-										: capacity
-											? t("capacityDenied")
-											: t("failed"),
+						: conflict && scope === "organizations"
+							? copy.organizationConflict
+							: status === 429
+								? t("tooManyRequests")
+								: verificationFailed
+									? copy.verificationFailed
+									: capacity
+										? t("capacityDenied")
+										: t("failed"),
 				});
 			return false;
 		} finally {
@@ -271,6 +306,16 @@ export function Account() {
 		const result = await identityClient.signIn.passkey();
 		if (result.error) throw new IdentityRequestError(result.error.status);
 		await refetch();
+	}
+	async function signOut(all: boolean) {
+		if (all && !window.confirm(sessionCopy("confirmAll"))) return;
+		await perform("sessions", async () => {
+			const result = all
+				? await identityClient.revokeSessions()
+				: await identityClient.signOut();
+			if (result.error) throw new IdentityRequestError(result.error.status);
+			window.location.assign(`/${locale}/account`);
+		});
 	}
 	function feedback(scope: string) {
 		if (busyScope === scope)
@@ -287,18 +332,14 @@ export function Account() {
 				aria-atomic="true"
 			>
 				{notice.text}
-				{notice.reauthenticate && (
-					<a className="ml-2" href="#reauthenticate">
-						{copy.reauthenticateTitle}
-					</a>
-				)}
 			</div>
 		);
 	}
-	function date(value: Date) {
+	function date(value: string) {
 		return new Intl.DateTimeFormat(locale, {
 			dateStyle: "medium",
 			timeStyle: "short",
+			timeZone,
 		}).format(new Date(value));
 	}
 	// Background session refreshes must not remount forms and discard typed input.
@@ -391,26 +432,6 @@ export function Account() {
 						{session.user.emailVerified && (
 							<span className="dashboard-badge">{copy.verified}</span>
 						)}
-						<Button
-							className="dashboard-secondary"
-							disabled={busy}
-							onClick={() =>
-								void perform("identity", async (isCurrent) => {
-									const result = await identityClient.signOut();
-									if (result.error)
-										throw new IdentityRequestError(result.error.status);
-									if (!isCurrent()) return;
-									refreshGeneration.current += 1;
-									setOrganizations([]);
-									setKeys([]);
-									setSessions([]);
-									setMfaSetup(null);
-									await refetch();
-								})
-							}
-						>
-							{t("signOut")}
-						</Button>
 					</div>
 					{!pendingMfa && <ProfilePictureControls key={currentIdentity} />}
 					{feedback("identity")}
@@ -441,132 +462,164 @@ export function Account() {
 						)}
 						<div
 							className="dashboard-section"
+							id="language-region"
+							role="tabpanel"
+							aria-labelledby="account-tab-language-region"
+							hidden={activeSection !== "language-region"}
+						>
+							{activeSection === "language-region" && (
+								<LanguageRegionSettings key={currentIdentity} />
+							)}
+						</div>
+						<div
+							className="dashboard-section"
 							id="organizations"
 							role="tabpanel"
 							aria-labelledby="account-tab-organizations"
 							hidden={activeSection !== "organizations"}
 						>
-							<div className="account-section-intro">
-								<div>
-									<h2 id="organizations-title">{t("organizations")}</h2>
-									<p>{copy.organizationsDescription}</p>
-								</div>
-							</div>
-							{!loading && !loadFailed && organizations.length === 0 && (
-								<p className="dashboard-empty">{t("noOrganizations")}</p>
-							)}
-							<ul className="account-org-list">
-								{organizations.map((organization) => (
-									<li key={organization.id}>
-										<a
-											className="account-org-link"
-											href={`/${locale}/organizations/${organization.id}`}
-										>
-											<span className="account-avatar" aria-hidden="true">
-												{organization.name.slice(0, 2).toUpperCase()}
-											</span>
-											<span>
-												{organization.name}
-												<small>{copy.organizationDestination}</small>
-											</span>
-											<span aria-hidden="true">↗</span>
-										</a>
-									</li>
-								))}
-							</ul>
-							<h3 className="text-sm font-medium">{t("create")}</h3>
-							<p className="account-setting-description">
-								{copy.createDescription}
-							</p>
-							<form
-								className="account-create-form"
-								noValidate
-								aria-busy={busyScope === "organizations"}
-								onSubmit={organizationForm.handleSubmit(async (values) => {
-									const payload = JSON.stringify(values);
-									if (organizationAttempt.current?.payload !== payload)
-										organizationAttempt.current = {
-											payload,
-											key: crypto.randomUUID(),
-										};
-									const operationKey = organizationAttempt.current.key;
-									await perform("organizations", async (isCurrent) => {
-										const created = await createApiClient(
-											`${window.location.origin}/api/rpc`,
-										).organizations.create({ ...values, operationKey });
-										if (!isCurrent()) return;
-										window.location.assign(
-											`/${locale}/organizations/${created.id}`,
-										);
-									});
-								})}
+							<Dialog
+								open={activeSection === "organizations" && organizationEditor}
+								onOpenChange={(open) => {
+									if (!submitting.current) setOrganizationEditor(open);
+								}}
 							>
-								<div className="grid gap-2">
-									<label htmlFor="account-organization-name">
-										{t("organizationName")}
-									</label>
-									<Input
-										id="account-organization-name"
-										disabled={busy}
-										autoComplete="organization"
-										aria-invalid={Boolean(
-											organizationForm.formState.errors.name,
-										)}
-										aria-describedby={
-											organizationForm.formState.errors.name
-												? "account-name-error"
-												: undefined
-										}
-										{...organizationForm.register("name", {
-											onChange: onNameChange,
+								<AccountOrganizations
+									key={currentIdentity}
+									organizations={organizations}
+									loading={loading}
+									loadFailed={loadFailed}
+									createAction={
+										<DialogTrigger asChild>
+											<Button disabled={busy}>
+												<span aria-hidden="true">＋</span>{" "}
+												{organizationsCopy("newOrganization")}
+											</Button>
+										</DialogTrigger>
+									}
+								/>
+								<DialogContent
+									className="max-w-lg"
+									showCloseButton={false}
+									onInteractOutside={(event) => event.preventDefault()}
+								>
+									<DialogHeader>
+										<DialogTitle>
+											{organizationsCopy("newOrganization")}
+										</DialogTitle>
+										<DialogDescription>
+											{copy.createDescription}
+										</DialogDescription>
+									</DialogHeader>
+									<form
+										className="account-create-form"
+										noValidate
+										aria-busy={busyScope === "organizations"}
+										onSubmit={organizationForm.handleSubmit(async (values) => {
+											const payload = JSON.stringify(values);
+											if (organizationAttempt.current?.payload !== payload)
+												organizationAttempt.current = {
+													payload,
+													key: crypto.randomUUID(),
+												};
+											const operationKey = organizationAttempt.current.key;
+											await perform("organizations", async (isCurrent) => {
+												const created = await createApiClient(
+													`${window.location.origin}/api/rpc`,
+												).organizations.create({ ...values, operationKey });
+												if (!isCurrent()) return;
+												window.location.assign(
+													`/${locale}/organizations/${created.id}`,
+												);
+											});
 										})}
-									/>
-									{organizationForm.formState.errors.name && (
-										<span
-											id="account-name-error"
-											role="alert"
-											className="text-destructive"
-										>
-											{copy.nameInvalid}
-										</span>
-									)}
-								</div>
-								<div className="grid gap-2">
-									<label htmlFor="account-organization-slug">{t("slug")}</label>
-									<Input
-										id="account-organization-slug"
-										disabled={busy}
-										autoComplete="off"
-										spellCheck={false}
-										aria-invalid={Boolean(
-											organizationForm.formState.errors.slug,
-										)}
-										aria-describedby={`account-slug-hint${organizationForm.formState.errors.slug ? " account-slug-error" : ""}`}
-										{...organizationForm.register("slug", {
-											onChange: onSlugChange,
-										})}
-									/>
-									<span
-										id="account-slug-hint"
-										className="text-xs font-normal text-muted-foreground"
 									>
-										{copy.slugHelp}
-									</span>
-									{organizationForm.formState.errors.slug && (
-										<span
-											id="account-slug-error"
-											role="alert"
-											className="text-destructive"
-										>
-											{copy.slugInvalid}
-										</span>
-									)}
-								</div>
-								<Button disabled={busy} type="submit">
-									{busyScope === "organizations" ? copy.working : t("create")}
-								</Button>
-							</form>
-							{feedback("organizations")}
+										<div className="grid gap-2">
+											<label htmlFor="account-organization-name">
+												{t("organizationName")}
+											</label>
+											<Input
+												id="account-organization-name"
+												disabled={busy}
+												autoComplete="organization"
+												aria-invalid={Boolean(
+													organizationForm.formState.errors.name,
+												)}
+												aria-describedby={
+													organizationForm.formState.errors.name
+														? "account-name-error"
+														: undefined
+												}
+												{...organizationForm.register("name", {
+													onChange: onNameChange,
+												})}
+											/>
+											{organizationForm.formState.errors.name && (
+												<span
+													id="account-name-error"
+													role="alert"
+													className="text-destructive"
+												>
+													{copy.nameInvalid}
+												</span>
+											)}
+										</div>
+										<div className="grid gap-2">
+											<label htmlFor="account-organization-slug">
+												{t("slug")}
+											</label>
+											<Input
+												id="account-organization-slug"
+												disabled={busy}
+												autoComplete="off"
+												spellCheck={false}
+												aria-invalid={Boolean(
+													organizationForm.formState.errors.slug,
+												)}
+												aria-describedby={`account-slug-hint${organizationForm.formState.errors.slug ? " account-slug-error" : ""}`}
+												{...organizationForm.register("slug", {
+													onChange: onSlugChange,
+												})}
+											/>
+											<span
+												id="account-slug-hint"
+												className="text-xs font-normal text-muted-foreground"
+											>
+												{copy.slugHelp}
+											</span>
+											{organizationForm.formState.errors.slug && (
+												<span
+													id="account-slug-error"
+													role="alert"
+													className="text-destructive"
+												>
+													{copy.slugInvalid}
+												</span>
+											)}
+										</div>
+										{feedback("organizations")}
+										<div className="mx-2 mt-2">
+											<Separator aria-hidden="true" />
+										</div>
+										<DialogFooter className="pt-2">
+											<DialogClose asChild>
+												<Button
+													variant="secondary"
+													disabled={busy}
+													type="button"
+												>
+													{t("cancel")}
+												</Button>
+											</DialogClose>
+											<Button disabled={busy} type="submit">
+												{busyScope === "organizations"
+													? copy.working
+													: t("create")}
+											</Button>
+										</DialogFooter>
+									</form>
+								</DialogContent>
+							</Dialog>
 						</div>
 						<div
 							className="dashboard-section"
@@ -575,7 +628,7 @@ export function Account() {
 							aria-labelledby="account-tab-privacy"
 							hidden={activeSection !== "privacy"}
 						>
-							<PrivacySettings key={currentIdentity} />
+							<PrivacySettings key={accountId} />
 						</div>
 					</>
 				)}
@@ -642,7 +695,12 @@ export function Account() {
 												name: String(data.get("name")),
 											});
 											if (result.error)
-												throw new IdentityRequestError(result.error.status);
+												throw new IdentityRequestError(
+													result.error.status,
+													"code" in result.error
+														? result.error.code
+														: undefined,
+												);
 											if (!isCurrent()) return;
 											form.reset();
 											if (!isCurrent()) return;
@@ -675,7 +733,9 @@ export function Account() {
 					)}
 					<div className="account-security-row">
 						<div>
-							<h3>{t("mfa")}</h3>
+							<h3 ref={authenticatorTitle} tabIndex={-1}>
+								{t("mfa")}
+							</h3>
 							<p className="account-setting-description">
 								{copy.mfaDescription}
 							</p>
@@ -688,7 +748,23 @@ export function Account() {
 							</span>
 						</div>
 						<div className="account-security-content">
-							{!pendingMfa && (
+							{!pendingMfa && !session.user.twoFactorEnabled && (
+								<Button
+									className="dashboard-secondary"
+									disabled={busy || Boolean(mfaSetup?.totpURI)}
+									onClick={(event) => {
+										challengeOpener.current = event.currentTarget;
+										setNotice(null);
+										setChallenge({
+											scope: "authenticatorSetup",
+											requirement: keys.length > 0 ? "passkey" : "identity",
+										});
+									}}
+								>
+									{t("enableMfa")}
+								</Button>
+							)}
+							{!pendingMfa && session.user.twoFactorEnabled && (
 								<form
 									className="space-y-3"
 									aria-busy={busyScope === "mfa"}
@@ -699,8 +775,7 @@ export function Account() {
 										const intent =
 											(
 												event.nativeEvent as SubmitEvent
-											).submitter?.getAttribute("value") ??
-											(session.user.twoFactorEnabled ? "codes" : "enable");
+											).submitter?.getAttribute("value") ?? "codes";
 										if (
 											intent === "disable" &&
 											!window.confirm(copy.mfaDisableConfirm)
@@ -711,18 +786,10 @@ export function Account() {
 											!window.confirm(copy.replaceCodesConfirm)
 										)
 											return;
-										if (intent === "enable" && mfaSetup?.totpURI) return;
 										const password = String(data.get("password") ?? "");
 										void perform("mfa", async (isCurrent) => {
 											const body = password ? { password } : {};
-											if (intent === "enable") {
-												const result = await identityRequest(
-													"two-factor/enable",
-													body,
-												);
-												if (!isCurrent()) return;
-												setMfaSetup(result);
-											} else if (intent === "codes") {
+											if (intent === "codes") {
 												const result = await identityRequest(
 													"two-factor/generate-backup-codes",
 													body,
@@ -758,41 +825,26 @@ export function Account() {
 									>
 										{t("mfaPasswordHelp")}
 									</p>
-									{session.user.twoFactorEnabled && (
-										<p className="account-setting-description">
-											{t("mfaDisableHelp")}
-										</p>
-									)}
+									<p className="account-setting-description">
+										{t("mfaDisableHelp")}
+									</p>
 									<div className="flex flex-wrap gap-3">
-										{!session.user.twoFactorEnabled ? (
-											<Button
-												className="dashboard-secondary"
-												disabled={busy || Boolean(mfaSetup?.totpURI)}
-												type="submit"
-												value="enable"
-											>
-												{t("enableMfa")}
-											</Button>
-										) : (
-											<>
-												<Button
-													className="dashboard-secondary"
-													disabled={busy}
-													type="submit"
-													value="codes"
-												>
-													{t("newRecoveryCodes")}
-												</Button>
-												<Button
-													className="dashboard-secondary dashboard-danger"
-													disabled={busy}
-													type="submit"
-													value="disable"
-												>
-													{t("disableMfa")}
-												</Button>
-											</>
-										)}
+										<Button
+											className="dashboard-secondary"
+											disabled={busy}
+											type="submit"
+											value="codes"
+										>
+											{t("newRecoveryCodes")}
+										</Button>
+										<Button
+											className="dashboard-secondary dashboard-danger"
+											disabled={busy}
+											type="submit"
+											value="disable"
+										>
+											{t("disableMfa")}
+										</Button>
 									</div>
 								</form>
 							)}
@@ -823,7 +875,7 @@ export function Account() {
 									)}
 								</div>
 							)}
-							{(session.user.twoFactorEnabled || mfaSetup?.totpURI) && (
+							{(pendingMfa || mfaSetup?.totpURI) && (
 								<div className="mt-5">
 									<p className="account-setting-description mb-3">
 										{copy.verifyDescription}
@@ -869,7 +921,7 @@ export function Account() {
 									{feedback("verify")}
 								</div>
 							)}
-							{session.user.twoFactorEnabled && (
+							{pendingMfa && (
 								<details className="mt-5">
 									<summary>{t("useRecoveryCode")}</summary>
 									<p className="account-setting-description mb-3">
@@ -914,158 +966,168 @@ export function Account() {
 							)}
 						</div>
 					</div>
-					<div className="account-security-row" id="reauthenticate">
+				</div>
+				<div
+					className="dashboard-section"
+					id="sessions"
+					role="tabpanel"
+					aria-labelledby="account-tab-sessions"
+					hidden={activeSection !== "sessions"}
+				>
+					<div className="account-section-intro">
 						<div>
-							<h3>{copy.reauthenticateTitle}</h3>
-							<p className="account-setting-description">
-								{t("reauthenticate")}
-							</p>
-						</div>
-						<div className="account-security-content">
-							<div className="flex flex-wrap gap-3">
-								<Button
-									className="dashboard-secondary"
-									disabled={busy}
-									onClick={() =>
-										void perform(
-											"reauthenticate",
-											passkeySignIn,
-											copy.reauthenticated,
-										)
-									}
-								>
-									{t("passkey")}
-								</Button>
-								<Button
-									className="dashboard-secondary"
-									disabled={busy}
-									onClick={() =>
-										void perform(
-											"reauthenticate",
-											() =>
-												identityRequest("sign-in/magic-link", {
-													email: session.user.email,
-													locale,
-												}),
-											t("sent"),
-										)
-									}
-								>
-									{t("signIn")}
-								</Button>
-							</div>
-							{feedback("reauthenticate")}
+							<h2>{t("sessions")}</h2>
+							<p>{copy.sessionsDescription}</p>
 						</div>
 					</div>
-				</div>
-				{!pendingMfa && (
-					<div
-						className="dashboard-section"
-						id="sessions"
-						role="tabpanel"
-						aria-labelledby="account-tab-sessions"
-						hidden={activeSection !== "sessions"}
-					>
-						<div className="account-section-intro">
-							<div>
-								<h2 id="sessions-title">{t("sessions")}</h2>
-								<p>{copy.sessionsDescription}</p>
-							</div>
-						</div>
-						{sessionReauthRequired && (
-							<div className="dashboard-notice" role="status">
-								<p>{copy.sessionsReauthRequired}</p>
-								<a className="mt-3 inline-block" href="#reauthenticate">
-									{copy.reauthenticateTitle}
-								</a>
-							</div>
-						)}
-						<ul className="account-session-list">
-							{[...sessions]
-								.sort(
-									(a, b) =>
-										Number(b.id === session.session.id) -
-										Number(a.id === session.session.id),
-								)
-								.map((active) => (
-									<li key={active.id}>
-										<div>
-											<strong>
-												{active.id === session.session.id
-													? t("currentSession")
-													: t("otherSession")}
-											</strong>
-											<p>
-												{copy.signedIn} · {date(active.createdAt)}
-												<br />
-												{copy.expires} · {date(active.expiresAt)}
-											</p>
-										</div>
-										{active.id === session.session.id ? (
-											<span className="dashboard-badge">
-												{t("currentSession")}
-											</span>
-										) : (
-											<Button
-												className="dashboard-secondary dashboard-danger"
-												disabled={busy}
-												onClick={() => {
-													if (!window.confirm(copy.sessionRevokeConfirm))
-														return;
-													void perform("sessions", async (isCurrent) => {
-														const result = await identityClient.revokeSession({
-															token: active.token,
-														});
-														if (result.error)
-															throw new IdentityRequestError(
-																result.error.status,
-															);
-														if (!isCurrent()) return;
-														await refresh();
-													});
-												}}
-											>
-												{t("revokeSession")}
-											</Button>
-										)}
-									</li>
-								))}
-						</ul>
-						{!loading &&
-							!loadFailed &&
-							!sessionReauthRequired &&
-							sessions.length === 0 && (
-								<p className="account-setting-description">{copy.noSessions}</p>
-							)}
-						{!loading &&
-							!loadFailed &&
-							sessions.length > 0 &&
-							!sessions.some((item) => item.id !== session.session.id) && (
-								<p className="account-setting-description mt-4">
-									{copy.noOtherSessions}
-								</p>
-							)}
-						{sessions.some((item) => item.id !== session.session.id) && (
+					<div className="flex flex-wrap gap-3">
+						<Button
+							className="dashboard-secondary"
+							disabled={busy}
+							onClick={() => void signOut(false)}
+						>
+							{t("signOut")}
+						</Button>
+						{!pendingMfa && (
 							<Button
-								className="dashboard-secondary dashboard-danger mt-5"
+								className="dashboard-secondary dashboard-danger"
 								disabled={busy}
-								onClick={() => {
-									if (!window.confirm(copy.sessionsRevokeConfirm)) return;
-									void perform("sessions", async (isCurrent) => {
-										const result = await identityClient.revokeOtherSessions();
-										if (result.error)
-											throw new IdentityRequestError(result.error.status);
-										if (!isCurrent()) return;
-										await refresh();
-									});
-								}}
+								onClick={() => void signOut(true)}
 							>
-								{t("revokeOthers")}
+								{sessionCopy("signOutAll")}
 							</Button>
 						)}
-						{feedback("sessions")}
 					</div>
-				)}
+					{!pendingMfa && (
+						<>
+							<ul className="account-session-list">
+								{[...sessions]
+									.sort(
+										(a, b) =>
+											Number(b.id === session.session.id) -
+											Number(a.id === session.session.id),
+									)
+									.map((active) => (
+										<li key={active.id}>
+											<div>
+												<strong>
+													{active.id === session.session.id
+														? t("currentSession")
+														: t("otherSession")}
+												</strong>
+												<p>
+													{copy.signedIn} ·{" "}
+													<time
+														dateTime={new Date(active.createdAt).toISOString()}
+													>
+														{date(active.createdAt)}
+													</time>
+													<br />
+													{copy.expires} ·{" "}
+													<time
+														dateTime={new Date(active.expiresAt).toISOString()}
+													>
+														{date(active.expiresAt)}
+													</time>
+												</p>
+											</div>
+											{active.id === session.session.id ? (
+												<span className="dashboard-badge">
+													{t("currentSession")}
+												</span>
+											) : (
+												<Button
+													className="dashboard-secondary dashboard-danger"
+													disabled={busy}
+													onClick={() => {
+														if (!window.confirm(copy.sessionRevokeConfirm))
+															return;
+														void perform("sessions", async (isCurrent) => {
+															await identityRequest("revoke-session", {
+																sessionId: active.id,
+															} satisfies z.infer<
+																typeof revokeAccountSessionInput
+															>);
+															if (!isCurrent()) return;
+															await refresh();
+														});
+													}}
+												>
+													{t("revokeSession")}
+												</Button>
+											)}
+										</li>
+									))}
+							</ul>
+							{!loading && !loadFailed && sessions.length === 0 && (
+								<p className="account-setting-description">{copy.noSessions}</p>
+							)}
+							{!loading &&
+								!loadFailed &&
+								sessions.length > 0 &&
+								!sessions.some((item) => item.id !== session.session.id) && (
+									<p className="account-setting-description mt-4">
+										{copy.noOtherSessions}
+									</p>
+								)}
+							{sessions.some((item) => item.id !== session.session.id) && (
+								<Button
+									className="dashboard-secondary dashboard-danger mt-5"
+									disabled={busy}
+									onClick={() => {
+										if (!window.confirm(copy.sessionsRevokeConfirm)) return;
+										void perform("sessions", async (isCurrent) => {
+											const result = await identityClient.revokeOtherSessions();
+											if (result.error)
+												throw new IdentityRequestError(
+													result.error.status,
+													"code" in result.error
+														? result.error.code
+														: undefined,
+												);
+											if (!isCurrent()) return;
+											await refresh();
+										});
+									}}
+								>
+									{t("revokeOthers")}
+								</Button>
+							)}
+						</>
+					)}
+					{feedback("sessions")}
+				</div>
+				<ReauthenticationDialog
+					requirement={challenge?.requirement ?? null}
+					returnFocus={challengeOpener.current}
+					finishAuthenticatorSetup={
+						challenge?.scope === "authenticatorSetup"
+							? async (password) => {
+									const setup = await identityRequest(
+										"two-factor/enable",
+										password ? { password } : {},
+									);
+									if (
+										mounted.current &&
+										previousAccount.current === accountId
+									) {
+										setMfaSetup(setup);
+										challengeOpener.current = authenticatorTitle.current;
+									}
+								}
+							: undefined
+					}
+					onCancel={() => setChallenge(null)}
+					onVerified={() => {
+						setChallenge(null);
+						if (!challenge || challenge.scope === "authenticatorSetup") return;
+						setNotice({
+							scope: challenge.scope,
+							text: reauthCopy("reviewChanges"),
+							kind: "success",
+						});
+					}}
+				/>
 			</div>
 		</DashboardShell>
 	);

@@ -1,7 +1,5 @@
 {
 	"title": "Organisationseinstellungen",
-	"freshAuthNotice": "Bei sensiblen Änderungen müssen Sie Ihre Identität innerhalb der letzten fünf Minuten bestätigt haben.",
-	"confirmIdentity": "Identität bestätigen",
 	"secretTitle": "Neuer geheimer Schlüssel",
 	"saveSecret": "Speichern Sie den geheimen Schlüssel jetzt. Er wird nur einmal angezeigt.",
 	"dismiss": "Schließen",
@@ -39,5 +37,18 @@
 	"target": "Ziel",
 	"olderEvents": "Ältere Ereignisse",
 	"privacy": "Organisationsdaten exportieren und Organisation löschen",
-	"url": "URL"
+	"url": "URL",
+	"identity": "Organisationsidentität",
+	"displayName": "Anzeigename der Organisation",
+	"displayNameInvalid": "Geben Sie einen Namen mit 1 bis 80 Zeichen ein.",
+	"saveName": "Organisationsnamen speichern",
+	"branding": "Markenauftritt",
+	"primaryColor": "Primärfarbe",
+	"secondaryColor": "Sekundärfarbe",
+	"accentColor": "Akzentfarbe",
+	"pickColor": "{color} auswählen",
+	"invalidBrandColor": "Geben Sie eine sechsstellige Hexadezimalfarbe ein, zum Beispiel #123ABC.",
+	"saveBranding": "Markenfarben speichern",
+	"loadFailed": "Die Organisationseinstellungen konnten nicht geladen werden.",
+	"retry": "Erneut versuchen"
 }

@@ -48,7 +48,9 @@ async function execute<T>(
 					: error.code === "CONFLICT"
 						? "CONFLICT"
 						: "FORBIDDEN";
-			throw new ORPCError(code, { message: error.code });
+			throw new ORPCError(code, {
+				message: error.message === "ASSURANCE" ? error.message : error.code,
+			});
 		}
 		if (
 			error instanceof Error &&
@@ -119,11 +121,14 @@ export function organizationCommand(
 	return execute(context, true, async (runtime, actor) => {
 		const service = runtime.tenancy;
 		switch (command.action) {
+			case "rename":
+				await service.renameOrganization(actor, organizationId, command);
+				break;
+			case "branding":
+				await service.setOrganizationBranding(actor, organizationId, command);
+				break;
 			case "securityPolicy":
 				await service.setSecurityPolicy(actor, organizationId, command);
-				break;
-			case "capacity":
-				await service.setLocalCapacity(actor, organizationId, command.capacity);
 				break;
 			case "cancelInvitation":
 				await service.cancelInvitation(

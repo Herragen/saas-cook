@@ -15,6 +15,27 @@ export type Locale = z.infer<typeof localeSchema>;
 export const locales = localeSchema.options;
 export const defaultLocale: Locale = "en";
 
+/** Accepts named IANA time zones supported by the current runtime, including UTC. */
+export const timeZoneSchema = z
+	.string()
+	.max(100)
+	.regex(/^[A-Za-z][A-Za-z0-9_+-]*(?:\/[A-Za-z][A-Za-z0-9_+-]*)*$/)
+	.refine((value) => {
+		try {
+			new Intl.DateTimeFormat("en", { timeZone: value });
+			return true;
+		} catch {
+			return false;
+		}
+	});
+
+/** Versioned personal display preferences. The verified session provides the account. */
+export const languageRegionInput = z.strictObject({
+	language: localeSchema,
+	timeZone: timeZoneSchema,
+	expectedVersion: initialVersion.max(2147483646),
+});
+
 export const localeNames = {
 	en: "English",
 	es: "Español",

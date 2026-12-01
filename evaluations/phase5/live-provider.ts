@@ -402,7 +402,10 @@ try {
 			assert.equal(snapshot.seats.capacity, 1);
 			assert.equal(snapshot.seats.occupied, 1);
 			assert.equal(snapshot.seats.overCapacity, false);
-			await assert.rejects(() => f.tenancy.setLocalCapacity(owner, org, 100));
+			const { rows } = await f.web.query(
+				"SELECT has_column_privilege('tenancy.seat_capacities','capacity','UPDATE') AS allowed",
+			);
+			assert.equal(rows[0].allowed, false);
 		},
 	);
 	await check(

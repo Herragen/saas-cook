@@ -23,11 +23,9 @@ import { type EndpointTransport, endpointUrl } from "./network";
 const digest = (v: unknown) =>
 	createHash("sha256").update(JSON.stringify(v)).digest("hex");
 function fresh(a: TenantActor) {
-	if (
-		Date.now() - a.authenticatedAt.getTime() > 300000 ||
-		a.authenticatedAt.getTime() > Date.now()
-	)
-		throw new ResourceError("DENIED");
+	const age = Date.now() - a.authenticatedAt.getTime();
+	if (!Number.isFinite(age) || age < 0 || age > 300000)
+		throw new ResourceError("DENIED", "ASSURANCE");
 }
 export function webhookSignature(
 	secret: string,
@@ -56,7 +54,6 @@ export function createSettingsService(
 		work: (c: PoolClient) => Promise<T>,
 	) {
 		if ("kind" in a || !a.assertCurrent) throw new ResourceError("DENIED");
-		if (write) fresh(a);
 		return withTenantTransaction(
 			pool,
 			org,
@@ -70,6 +67,7 @@ export function createSettingsService(
 					{ type: "organization", id: org },
 					"manage",
 				);
+				if (write) fresh(a);
 				return work(c);
 			},
 			undefined,

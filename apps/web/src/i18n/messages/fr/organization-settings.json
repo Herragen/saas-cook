@@ -1,7 +1,5 @@
 {
 	"title": "Paramètres de l’organisation",
-	"freshAuthNotice": "Les modifications sensibles nécessitent une confirmation d’identité datant de moins de cinq minutes.",
-	"confirmIdentity": "Confirmer votre identité",
 	"secretTitle": "Nouveau secret",
 	"saveSecret": "Enregistrez ce secret maintenant. Il ne s’affiche qu’une fois.",
 	"dismiss": "Fermer",
@@ -39,5 +37,18 @@
 	"target": "Cible",
 	"olderEvents": "Événements antérieurs",
 	"privacy": "Export et suppression de l’organisation",
-	"url": "URL"
+	"url": "URL",
+	"identity": "Identité de l’organisation",
+	"displayName": "Nom affiché de l’organisation",
+	"displayNameInvalid": "Saisissez un nom de 1 à 80 caractères.",
+	"saveName": "Enregistrer le nom de l’organisation",
+	"branding": "Image de marque",
+	"primaryColor": "Couleur principale",
+	"secondaryColor": "Couleur secondaire",
+	"accentColor": "Couleur d’accent",
+	"pickColor": "Sélectionner {color}",
+	"invalidBrandColor": "Saisissez une couleur hexadécimale à six chiffres, par exemple #123ABC.",
+	"saveBranding": "Enregistrer les couleurs de la marque",
+	"loadFailed": "Impossible de charger les paramètres de l’organisation.",
+	"retry": "Réessayer"
 }

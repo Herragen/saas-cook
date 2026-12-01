@@ -5,9 +5,11 @@ import deApiKeys from "./messages/de/api-keys.json";
 import deDataJobs from "./messages/de/data-jobs.json";
 import deDiscovery from "./messages/de/discovery.json";
 import deFeatureUi from "./messages/de/feature-ui.json";
+import deLanguageRegion from "./messages/de/language-region.json";
 import deNavigation from "./messages/de/navigation.json";
 import deNotifications from "./messages/de/notifications.json";
 import deOrganizationSettings from "./messages/de/organization-settings.json";
+import deOrganizations from "./messages/de/organizations.json";
 import dePrivacy from "./messages/de/privacy.json";
 import deProjectSettings from "./messages/de/project-settings.json";
 import dePublicPages from "./messages/de/public-pages.json";
@@ -15,9 +17,11 @@ import enApiKeys from "./messages/en/api-keys.json";
 import enDataJobs from "./messages/en/data-jobs.json";
 import enDiscovery from "./messages/en/discovery.json";
 import enFeatureUi from "./messages/en/feature-ui.json";
+import enLanguageRegion from "./messages/en/language-region.json";
 import enNavigation from "./messages/en/navigation.json";
 import enNotifications from "./messages/en/notifications.json";
 import enOrganizationSettings from "./messages/en/organization-settings.json";
+import enOrganizations from "./messages/en/organizations.json";
 import enPrivacy from "./messages/en/privacy.json";
 import enProjectSettings from "./messages/en/project-settings.json";
 import enPublicPages from "./messages/en/public-pages.json";
@@ -25,9 +29,11 @@ import esApiKeys from "./messages/es/api-keys.json";
 import esDataJobs from "./messages/es/data-jobs.json";
 import esDiscovery from "./messages/es/discovery.json";
 import esFeatureUi from "./messages/es/feature-ui.json";
+import esLanguageRegion from "./messages/es/language-region.json";
 import esNavigation from "./messages/es/navigation.json";
 import esNotifications from "./messages/es/notifications.json";
 import esOrganizationSettings from "./messages/es/organization-settings.json";
+import esOrganizations from "./messages/es/organizations.json";
 import esPrivacy from "./messages/es/privacy.json";
 import esProjectSettings from "./messages/es/project-settings.json";
 import esPublicPages from "./messages/es/public-pages.json";
@@ -35,9 +41,11 @@ import frApiKeys from "./messages/fr/api-keys.json";
 import frDataJobs from "./messages/fr/data-jobs.json";
 import frDiscovery from "./messages/fr/discovery.json";
 import frFeatureUi from "./messages/fr/feature-ui.json";
+import frLanguageRegion from "./messages/fr/language-region.json";
 import frNavigation from "./messages/fr/navigation.json";
 import frNotifications from "./messages/fr/notifications.json";
 import frOrganizationSettings from "./messages/fr/organization-settings.json";
+import frOrganizations from "./messages/fr/organizations.json";
 import frPrivacy from "./messages/fr/privacy.json";
 import frProjectSettings from "./messages/fr/project-settings.json";
 import frPublicPages from "./messages/fr/public-pages.json";
@@ -47,9 +55,11 @@ const catalogs = {
 		DataJobs: enDataJobs,
 		Privacy: enPrivacy,
 		OrganizationSettings: enOrganizationSettings,
+		Organizations: enOrganizations,
 		Notifications: enNotifications,
 		PublicPages: enPublicPages,
 		FeatureUi: enFeatureUi,
+		LanguageRegion: enLanguageRegion,
 		Discovery: enDiscovery,
 		ApiKeys: enApiKeys,
 		ProjectSettings: enProjectSettings,
@@ -59,9 +69,11 @@ const catalogs = {
 		DataJobs: esDataJobs,
 		Privacy: esPrivacy,
 		OrganizationSettings: esOrganizationSettings,
+		Organizations: esOrganizations,
 		Notifications: esNotifications,
 		PublicPages: esPublicPages,
 		FeatureUi: esFeatureUi,
+		LanguageRegion: esLanguageRegion,
 		Discovery: esDiscovery,
 		ApiKeys: esApiKeys,
 		ProjectSettings: esProjectSettings,
@@ -71,9 +83,11 @@ const catalogs = {
 		DataJobs: frDataJobs,
 		Privacy: frPrivacy,
 		OrganizationSettings: frOrganizationSettings,
+		Organizations: frOrganizations,
 		Notifications: frNotifications,
 		PublicPages: frPublicPages,
 		FeatureUi: frFeatureUi,
+		LanguageRegion: frLanguageRegion,
 		Discovery: frDiscovery,
 		ApiKeys: frApiKeys,
 		ProjectSettings: frProjectSettings,
@@ -83,9 +97,11 @@ const catalogs = {
 		DataJobs: deDataJobs,
 		Privacy: dePrivacy,
 		OrganizationSettings: deOrganizationSettings,
+		Organizations: deOrganizations,
 		Notifications: deNotifications,
 		PublicPages: dePublicPages,
 		FeatureUi: deFeatureUi,
+		LanguageRegion: deLanguageRegion,
 		Discovery: deDiscovery,
 		ApiKeys: deApiKeys,
 		ProjectSettings: deProjectSettings,

@@ -233,6 +233,22 @@ describe("real PostgreSQL migration and runtime role boundary", () => {
 					delete row.authorization_generation;
 				}
 			}
+			if (table === "backoffice.grants") {
+				for (const row of rows) {
+					expect(row.can_administer).toBe(false);
+					delete row.can_administer;
+				}
+			}
+			if (table === "backoffice.audit_events") {
+				for (const row of rows) {
+					expect(row).toMatchObject({
+						operation_key: null,
+						seat_capacity: null,
+					});
+					delete row.operation_key;
+					delete row.seat_capacity;
+				}
+			}
 			expect(rows).toEqual(before[index]);
 		}
 		await expect(
@@ -263,6 +279,149 @@ describe("real PostgreSQL migration and runtime role boundary", () => {
 			q.release();
 			await pool.end();
 		}
+	});
+
+	it("upgrades 0032 with local capacity and grants preserved and administration opt-in", async () => {
+		const f = await fixture();
+		await precedingSchema(f.migrator, 33);
+		const migration = new Pool({ connectionString: f.migrator });
+		cleanup.push(() => migration.end());
+		const operator = randomUUID(),
+			organization = randomUUID(),
+			epoch = randomUUID();
+		await migration.query(
+			`INSERT INTO operator_identity."user"(id,name,email,epoch) VALUES($1,'Existing reader',$2,$3)`,
+			[operator, `${operator}@example.test`, epoch],
+		);
+		await migration.query(
+			"INSERT INTO tenancy.organizations(id,name,slug) VALUES($1::uuid,'Existing organization',$1::text)",
+			[organization],
+		);
+		await migration.query(
+			"INSERT INTO tenancy.seat_capacities(organization_id,capacity,occupied,policy_version) VALUES($1,12,4,7)",
+			[organization],
+		);
+		await migration.query(
+			"INSERT INTO backoffice.grants VALUES($1,$2,$3,$4,'test',clock_timestamp()+interval '1 hour')",
+			[randomUUID(), operator, organization, epoch],
+		);
+		await runMigrations({ databaseUrl: f.migrator });
+		await runMigrations({ databaseUrl: f.migrator });
+		expect(
+			(await migration.query("SELECT * FROM backoffice.grants")).rows,
+		).toMatchObject([
+			{
+				user_id: operator,
+				organization_id: organization,
+				can_administer: false,
+			},
+		]);
+		expect(
+			(await migration.query("SELECT * FROM tenancy.seat_capacities")).rows,
+		).toMatchObject([
+			{
+				organization_id: organization,
+				capacity: 12,
+				occupied: 4,
+				policy_version: 7,
+			},
+		]);
+	});
+
+	it("adds unset branding to a populated 0033 schema and checks stored palettes", async () => {
+		const f = await fixture();
+		await precedingSchema(f.migrator, 34);
+		const migration = new Pool({ connectionString: f.migrator });
+		cleanup.push(() => migration.end());
+		const id = randomUUID();
+		await migration.query(
+			"INSERT INTO tenancy.organizations(id,name,slug) VALUES($1::uuid,'Existing organization',$1::text)",
+			[id],
+		);
+		await runMigrations({ databaseUrl: f.migrator });
+		await runMigrations({ databaseUrl: f.migrator });
+		expect(
+			(
+				await migration.query(
+					"SELECT * FROM tenancy.organizations WHERE id=$1",
+					[id],
+				)
+			).rows,
+		).toMatchObject([
+			{
+				id,
+				name: "Existing organization",
+				branding_version: 0,
+				brand_primary_color: null,
+				brand_secondary_color: null,
+				brand_accent_color: null,
+			},
+		]);
+		await expect(
+			migration.query(
+				"UPDATE tenancy.organizations SET brand_primary_color='#123abc', branding_version=1 WHERE id=$1",
+				[id],
+			),
+		).rejects.toMatchObject({ code: "23514" });
+		await migration.query("SELECT backoffice.assert_compatibility()");
+	});
+
+	it("preserves existing accounts when adding region settings and clears them on deletion", async () => {
+		const f = await fixture();
+		await precedingSchema(f.migrator, 35);
+		const migration = new Pool({ connectionString: f.migrator });
+		cleanup.push(() => migration.end());
+		const id = randomUUID();
+		await migration.query(
+			`INSERT INTO identity."user"(id,name,email,theme_mode,theme_version) VALUES($1,'Existing account',$2,'dark',2)`,
+			[id, `${id}@example.test`],
+		);
+		await runMigrations({ databaseUrl: f.migrator });
+		await runMigrations({ databaseUrl: f.migrator });
+		const get = async () =>
+			(
+				await migration.query(
+					'SELECT ui_locale, time_zone, region_version, theme_mode, theme_version FROM identity."user" WHERE id=$1',
+					[id],
+				)
+			).rows[0];
+		expect(await get()).toEqual({
+			ui_locale: null,
+			time_zone: null,
+			region_version: 0,
+			theme_mode: "dark",
+			theme_version: 2,
+		});
+		await migration.query(
+			`UPDATE identity."user" SET ui_locale='es', time_zone='Europe/Madrid', region_version=1 WHERE id=$1`,
+			[id],
+		);
+		expect(
+			(
+				await migration.query("SELECT foundation.personal_export($1) AS data", [
+					id,
+				])
+			).rows[0].data.region,
+		).toEqual({ language: "es", timeZone: "Europe/Madrid" });
+		await migration.query(
+			`UPDATE identity."user" SET lifecycle_status='frozen' WHERE id=$1`,
+			[id],
+		);
+		expect(await get()).toMatchObject({
+			ui_locale: "es",
+			time_zone: "Europe/Madrid",
+			region_version: 1,
+		});
+		await migration.query(
+			`UPDATE identity."user" SET lifecycle_status='deleted' WHERE id=$1`,
+			[id],
+		);
+		expect(await get()).toMatchObject({
+			ui_locale: null,
+			time_zone: null,
+			region_version: 0,
+		});
+		await migration.query("SELECT backoffice.assert_compatibility()");
 	});
 
 	it("upgrades the populated 0024 schema without changing customer rows or readiness", async () => {
@@ -708,7 +867,7 @@ describe("real PostgreSQL migration and runtime role boundary", () => {
 					"SELECT count(*)::int AS count FROM drizzle.__drizzle_migrations",
 				)
 			).rows[0],
-		).toEqual({ count: 33 });
+		).toEqual({ count: 36 });
 	});
 	it("upgrades Phase 2 to resource tables while preserving tenant and identity history", async () => {
 		const f = await fixture();

@@ -95,7 +95,7 @@
 			"steps": {
 				"export": "Descarga primero los datos y archivos que necesites. Para tu cuenta, abre Cuenta y selecciona Privacidad. Para una organización, abre Configuración de la organización y selecciona Privacidad.",
 				"ownership": "Para eliminar tu cuenta, selecciona Comprobar propiedad. Resuelve cada elemento que necesite sucesor o eliminación: completa la transferencia a un sucesor activo y verificado, conserva otro propietario actual o termina antes la eliminación de esa organización. No basta con una propuesta de transferencia pendiente.",
-				"identity": "Usa Confirma tu identidad antes de continuar para abrir la reautenticación de la cuenta. Los pasos sensibles de eliminación requieren una confirmación reciente de identidad. Vuelve a la página de privacidad al terminar.",
+				"identity": "Si un paso de eliminación requiere una verificación reciente, confirma tu identidad en el cuadro de diálogo para continuar.",
 				"prepare": "Elige Preparar solicitud de eliminación. Prepararla no inicia la eliminación. Revisa la solicitud o elige Cancelar solicitud mientras siga pendiente de confirmación.",
 				"receipt": "Guarda el enlace Estado de eliminación antes de confirmar. Incluye un recibo que permite consultar el progreso cuando termine el acceso a tu cuenta. Abre el enlace guardado y elige Consultar estado para ver actualizaciones.",
 				"confirm": "Lee y marca la casilla de consentimiento explícito y elige Confirmar eliminación solo cuando estés listo. La confirmación revoca el acceso e inicia la eliminación irreversible. Las organizaciones compartidas y sus suscripciones continúan si solo eliminas tu cuenta personal."

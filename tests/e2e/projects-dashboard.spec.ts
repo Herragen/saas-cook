@@ -29,15 +29,19 @@ test("project submissions survive a lost committed response and ignore an older 
 		name: "New project",
 		exact: true,
 	});
-	const editor = page.getByRole("region", { name: "New project", exact: true });
-	const list = page.getByRole("region", { name: "Projects", exact: true });
+	const editor = page.getByRole("dialog", { name: "New project", exact: true });
+	const list = page.locator(".projects-section");
 	await expect(list).toBeVisible();
 	await newProject.press("Enter");
-	await expect(editor.getByRole("heading", { level: 1 })).toBeFocused();
-	await expect(list).toHaveCount(0);
-	await editor.getByRole("button", { name: "Cancel", exact: true }).click();
+	await expect(editor.getByLabel("Name", { exact: true })).toBeFocused();
+	await expect(list).toBeVisible();
+	await page.keyboard.press("Escape");
 	await expect(editor).toHaveCount(0);
 	await expect(list).toBeVisible();
+	await expect(newProject).toBeFocused();
+	await newProject.click();
+	await editor.getByRole("button", { name: "Cancel", exact: true }).click();
+	await expect(editor).toHaveCount(0);
 	await expect(newProject).toBeFocused();
 	await newProject.click();
 	const projectName = editor.getByLabel("Name", { exact: true });
@@ -75,6 +79,8 @@ test("project submissions survive a lost committed response and ignore an older 
 		editor.getByRole("button", { name: "Saving…", exact: true }),
 	).toBeDisabled();
 	await expect(editor.locator("form")).toHaveAttribute("aria-busy", "true");
+	await page.keyboard.press("Escape");
+	await expect(editor).toBeVisible();
 	await editor
 		.locator("form")
 		.evaluate((form) => (form as HTMLFormElement).requestSubmit());
@@ -195,7 +201,7 @@ test("project actions honor a different organization's denial and keep the rejec
 		await other
 			.getByRole("button", { name: "New project", exact: true })
 			.click();
-		const editor = other.getByRole("region", {
+		const editor = other.getByRole("dialog", {
 			name: "New project",
 			exact: true,
 		});
@@ -260,7 +266,7 @@ test("Projects belong directly to their Organization and obsolete requests are r
 		page.getByRole("region", { name: "Workspaces", exact: true }),
 	).toHaveCount(0);
 	await page.getByRole("button", { name: "New project", exact: true }).click();
-	const editor = page.getByRole("region", { name: "New project", exact: true });
+	const editor = page.getByRole("dialog", { name: "New project", exact: true });
 	await expect(editor.getByLabel("Workspace", { exact: true })).toHaveCount(0);
 	await expect(
 		editor.getByLabel("Primary domain", { exact: true }),

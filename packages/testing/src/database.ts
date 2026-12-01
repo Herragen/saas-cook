@@ -1,5 +1,28 @@
 import { setTimeout } from "node:timers/promises";
-import type { Pool } from "pg";
+import { escapeIdentifier, type Pool } from "pg";
+
+/**
+ * Capture a relation's rows and column names before an upgrade. Pass a fixed
+ * SQL relation name and, for multiple rows, an ordering column. The returned
+ * reader queries the same columns on the same pool after the upgrade, so added
+ * columns are allowed and missing predecessor columns still fail the query.
+ * The snapshot and reader both propagate database errors.
+ */
+export async function captureMigrationRows(
+	pool: Pool,
+	relation: string,
+	orderBy?: string,
+) {
+	const from = orderBy
+		? `FROM ${relation} ORDER BY ${escapeIdentifier(orderBy)}`
+		: `FROM ${relation}`;
+	const { fields, rows } = await pool.query(`SELECT * ${from}`);
+	const columns = fields.map(({ name }) => escapeIdentifier(name)).join(", ");
+	return {
+		rows,
+		read: async () => (await pool.query(`SELECT ${columns} ${from}`)).rows,
+	};
+}
 
 /** Drop only a generated disposable database, after its clients have disconnected. */
 export async function dropTestDatabase(admin: Pool, name: string) {

@@ -8,7 +8,7 @@ import { createExampleCustomersService } from "../../../db/src/example-customers
 import { createTenancyService } from "../../../db/src/tenancy";
 import { deliverIdentityEmails } from "../../../email/src/index";
 
-const customerFixturePassword = "Synthetic Customers password 2026!";
+export const customerFixturePassword = "Synthetic Customers password 2026!";
 export type CustomerFixtureEnv = {
 	DATABASE_URL: string;
 	IDENTITY_DATABASE_URL: string;

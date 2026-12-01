@@ -286,13 +286,13 @@ describe("scoped live organization directory", () => {
 			await expect(runtime.directory(request, query)).rejects.toThrow();
 		}
 		await f.migration.query(
-			"REVOKE INSERT ON backoffice.audit_events FROM saas_cook_bo_query",
+			"REVOKE INSERT(id,actor_id,action,target_id,case_reference,outcome,epoch) ON backoffice.audit_events FROM saas_cook_bo_query",
 		);
 		try {
 			await expect(runtime.directory(req(), query)).rejects.toThrow();
 		} finally {
 			await f.migration.query(
-				"GRANT INSERT ON backoffice.audit_events TO saas_cook_bo_query",
+				"GRANT INSERT(id,actor_id,action,target_id,case_reference,outcome,epoch) ON backoffice.audit_events TO saas_cook_bo_query",
 			);
 		}
 		await f.control.query("UPDATE control.operator_publications SET epoch=$1", [

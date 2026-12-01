@@ -15,5 +15,18 @@
 	"Unsubscribe": {
 		"title": "Desactivar correo opcional",
 		"confirm": "Confirmar baja"
+	},
+	"Feed": {
+		"title": "Notificaciones",
+		"description": "Novedades de esta organización.",
+		"loading": "Cargando notificaciones…",
+		"empty": "No tienes notificaciones de esta organización.",
+		"loadFailed": "No se pudieron cargar las notificaciones.",
+		"retry": "Volver a intentar",
+		"bulkCompleted": "Una tarea de datos ha finalizado.",
+		"read": "Leída",
+		"markRead": "Marcar como leída",
+		"readFailed": "No se pudo marcar esta notificación como leída.",
+		"close": "Cerrar"
 	}
 }

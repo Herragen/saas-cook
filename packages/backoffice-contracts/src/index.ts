@@ -1,3 +1,5 @@
+import { operationKey } from "@saas-cook/api-contracts/inputs/common";
+import { seatCapacity } from "@saas-cook/api-contracts/inputs/tenancy";
 import { z } from "zod";
 
 /** Exact-ID metadata input; case references are identifiers, never arbitrary support text. */
@@ -62,3 +64,15 @@ export type OrganizationDirectoryInput = z.infer<
 export type OrganizationDirectoryOutput = z.infer<
 	typeof organizationDirectoryOutput
 >;
+
+/** Sets the local seat ceiling on one explicitly assigned organization. */
+export const organizationCapacityInput = organizationLookupInput.extend({
+	organizationId: organizationLookupInput.shape.organizationId.toLowerCase(),
+	capacity: seatCapacity,
+	operationKey,
+});
+/** Identifies the committed audit record, including on an identical retry. */
+export const organizationCapacityOutput = z.strictObject({
+	ok: z.literal(true),
+	auditReference: z.uuid(),
+});

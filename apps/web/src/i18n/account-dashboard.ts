@@ -7,7 +7,6 @@ export const accountDashboardMessages = {
 		verified: "Email verified",
 		organizationsDescription:
 			"Choose where you work, or start a new organization.",
-		organizationDestination: "Organization settings",
 		createDescription: "A separate space for your team and projects.",
 		slugHelp: "Use 2–63 lowercase letters, numbers, or hyphens.",
 		nameInvalid: "Enter an organization name (up to 80 characters).",
@@ -28,7 +27,7 @@ export const accountDashboardMessages = {
 		notEnabled: "Not configured",
 		setupPending: "Awaiting verification",
 		verifyDescription:
-			"Enter a current six-digit code to complete setup or refresh your security verification.",
+			"Enter a current six-digit code to complete setup or sign-in.",
 		mfaDisableConfirm:
 			"Disable your authenticator? It will no longer protect sign-ins. Your organization may still require MFA. A verified passkey is required to retain recovery access.",
 		replaceCodesConfirm:
@@ -38,12 +37,8 @@ export const accountDashboardMessages = {
 		sensitiveHelp:
 			"Keep this information private. It is only shown here during this setup.",
 		hideCodes: "I have saved these codes",
-		reauthenticateTitle: "Confirm your identity",
-		reauthenticated: "Your sign-in has been refreshed.",
 		sessionsDescription:
 			"Review where you are signed in. Signing out another session does not affect this one.",
-		sessionsReauthRequired:
-			"Confirm your identity to view and manage your active sessions. Your other account settings are still available.",
 		signedIn: "Signed in",
 		expires: "Expires",
 		noOtherSessions: "You are not signed in anywhere else.",
@@ -57,8 +52,6 @@ export const accountDashboardMessages = {
 		working: "Working…",
 		loadFailed:
 			"We could not load your account settings. Refresh to try again.",
-		reauthRequired:
-			"Confirm your identity below, then retry this action. Your current access may have changed.",
 		retry: "Try again",
 		accountSections: "Account sections",
 	},
@@ -70,7 +63,6 @@ export const accountDashboardMessages = {
 		identityDescription: "La cuenta que utilizas en todas tus organizaciones.",
 		verified: "Correo verificado",
 		organizationsDescription: "Elige dónde trabajar o crea una organización.",
-		organizationDestination: "Ajustes de la organización",
 		createDescription:
 			"Un espacio independiente para tu equipo y tus proyectos.",
 		slugHelp: "Usa entre 2 y 63 letras minúsculas, números o guiones.",
@@ -93,7 +85,7 @@ export const accountDashboardMessages = {
 		notEnabled: "Sin configurar",
 		setupPending: "Pendiente de verificación",
 		verifyDescription:
-			"Introduce un código actual de seis dígitos para terminar la configuración o renovar la verificación de seguridad.",
+			"Introduce un código actual de seis dígitos para terminar la configuración o iniciar sesión.",
 		mfaDisableConfirm:
 			"¿Desactivar el autenticador? Dejará de proteger tus accesos. Tu organización puede seguir exigiendo MFA. Se requiere una clave de acceso verificada para conservar la recuperación.",
 		replaceCodesConfirm:
@@ -103,12 +95,8 @@ export const accountDashboardMessages = {
 		sensitiveHelp:
 			"Mantén esta información privada. Solo se muestra aquí durante esta configuración.",
 		hideCodes: "He guardado los códigos",
-		reauthenticateTitle: "Confirma tu identidad",
-		reauthenticated: "Tu autenticación se ha renovado.",
 		sessionsDescription:
 			"Revisa dónde has iniciado sesión. Cerrar otra sesión no afecta a esta.",
-		sessionsReauthRequired:
-			"Confirma tu identidad para ver y gestionar tus sesiones activas. Los demás ajustes de tu cuenta siguen disponibles.",
 		signedIn: "Inicio de sesión",
 		expires: "Caduca",
 		noOtherSessions: "No tienes sesiones abiertas en otros dispositivos.",
@@ -123,8 +111,6 @@ export const accountDashboardMessages = {
 		working: "Procesando…",
 		loadFailed:
 			"No hemos podido cargar los ajustes de tu cuenta. Actualiza para intentarlo de nuevo.",
-		reauthRequired:
-			"Confirma tu identidad más abajo y vuelve a intentarlo. Tu acceso actual puede haber cambiado.",
 		retry: "Reintentar",
 		accountSections: "Secciones de la cuenta",
 	},
@@ -138,7 +124,6 @@ export const accountDashboardMessages = {
 		verified: "Adresse e-mail vérifiée",
 		organizationsDescription:
 			"Choisissez votre espace de travail ou créez une organisation.",
-		organizationDestination: "Paramètres de l’organisation",
 		createDescription: "Un espace dédié à votre équipe et à vos projets.",
 		slugHelp: "Utilisez entre 2 et 63 lettres minuscules, chiffres ou tirets.",
 		nameInvalid: "Saisissez un nom d’organisation de 80 caractères maximum.",
@@ -159,7 +144,7 @@ export const accountDashboardMessages = {
 		notEnabled: "Non configurée",
 		setupPending: "En attente de vérification",
 		verifyDescription:
-			"Saisissez un code à six chiffres valide pour terminer la configuration ou renouveler votre vérification de sécurité.",
+			"Saisissez un code à six chiffres valide pour terminer la configuration ou la connexion.",
 		mfaDisableConfirm:
 			"Désactiver l’application d’authentification ? Elle ne protégera plus vos connexions. Votre organisation peut toujours exiger l’authentification multifacteur. Une clé d’accès vérifiée est nécessaire pour garder un moyen de récupération.",
 		replaceCodesConfirm:
@@ -170,12 +155,8 @@ export const accountDashboardMessages = {
 		sensitiveHelp:
 			"Gardez ces informations confidentielles. Elles s’affichent uniquement pendant cette configuration.",
 		hideCodes: "J’ai enregistré ces codes",
-		reauthenticateTitle: "Confirmez votre identité",
-		reauthenticated: "Votre authentification a été renouvelée.",
 		sessionsDescription:
 			"Consultez les appareils sur lesquels vous êtes connecté. Fermer une autre session ne change rien à celle-ci.",
-		sessionsReauthRequired:
-			"Confirmez votre identité pour consulter et gérer vos sessions actives. Les autres paramètres de votre compte restent accessibles.",
 		signedIn: "Connexion",
 		expires: "Expiration",
 		noOtherSessions: "Vous n’êtes connecté sur aucun autre appareil.",
@@ -190,8 +171,6 @@ export const accountDashboardMessages = {
 		working: "Opération en cours…",
 		loadFailed:
 			"Impossible de charger les paramètres de votre compte. Actualisez la page pour réessayer.",
-		reauthRequired:
-			"Confirmez votre identité ci-dessous, puis réessayez. Vos accès ont peut-être changé.",
 		retry: "Réessayer",
 		accountSections: "Sections du compte",
 	},
@@ -205,7 +184,6 @@ export const accountDashboardMessages = {
 		verified: "E-Mail-Adresse bestätigt",
 		organizationsDescription:
 			"Wählen Sie, wo Sie arbeiten möchten, oder erstellen Sie eine neue Organisation.",
-		organizationDestination: "Organisationseinstellungen",
 		createDescription:
 			"Ein eigener Arbeitsbereich für Ihr Team und Ihre Projekte.",
 		slugHelp: "Verwenden Sie 2–63 Kleinbuchstaben, Ziffern oder Bindestriche.",
@@ -228,7 +206,7 @@ export const accountDashboardMessages = {
 		notEnabled: "Nicht eingerichtet",
 		setupPending: "Wartet auf Prüfung",
 		verifyDescription:
-			"Geben Sie einen aktuellen sechsstelligen Code ein, um die Einrichtung abzuschließen oder Ihre Identität erneut zu bestätigen.",
+			"Geben Sie einen aktuellen sechsstelligen Code ein, um die Einrichtung oder die Anmeldung abzuschließen.",
 		mfaDisableConfirm:
 			"Authenticator-App deaktivieren? Sie schützt Ihre Anmeldungen anschließend nicht mehr. Ihre Organisation kann weiterhin MFA verlangen. Damit Sie den Zugriff wiederherstellen können, benötigen Sie einen verifizierten Passkey.",
 		replaceCodesConfirm:
@@ -238,12 +216,8 @@ export const accountDashboardMessages = {
 		sensitiveHelp:
 			"Geben Sie diese Informationen nicht weiter. Sie werden hier nur während dieser Einrichtung angezeigt.",
 		hideCodes: "Ich habe diese Codes gespeichert",
-		reauthenticateTitle: "Bestätigen Sie Ihre Identität",
-		reauthenticated: "Ihre Anmeldung wurde erneuert.",
 		sessionsDescription:
 			"Prüfen Sie, wo Sie angemeldet sind. Das Abmelden einer anderen Sitzung wirkt sich nicht auf diese Sitzung aus.",
-		sessionsReauthRequired:
-			"Bestätigen Sie Ihre Identität, um aktive Sitzungen anzuzeigen und zu verwalten. Ihre anderen Kontoeinstellungen stehen weiterhin zur Verfügung.",
 		signedIn: "Angemeldet",
 		expires: "Läuft ab",
 		noOtherSessions: "Sie sind auf keinem anderen Gerät angemeldet.",
@@ -258,8 +232,6 @@ export const accountDashboardMessages = {
 		working: "Wird verarbeitet…",
 		loadFailed:
 			"Ihre Kontoeinstellungen konnten nicht geladen werden. Aktualisieren Sie die Seite und versuchen Sie es erneut.",
-		reauthRequired:
-			"Bestätigen Sie unten Ihre Identität und versuchen Sie es erneut. Ihr Zugriff hat sich möglicherweise geändert.",
 		retry: "Erneut versuchen",
 		accountSections: "Kontobereiche",
 	},

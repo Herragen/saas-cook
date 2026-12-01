@@ -5,10 +5,11 @@ import {
 	webhookInput,
 } from "@saas-cook/api-contracts/inputs/organization-settings";
 import { Button, Input, NativeSelect, NativeSelectOption } from "@saas-cook/ui";
-import { useTranslations } from "next-intl";
-import { useEffect, useState } from "react";
+import { useTimeZone, useTranslations } from "next-intl";
+import { useEffect, useRef, useState } from "react";
 import { DashboardShell } from "../../components/dashboard-shell";
-import { Reload, Status, useOperation } from "../../components/feature-ui";
+import { Status, useOperation } from "../../components/feature-ui";
+import { ReauthenticationDialog } from "../../components/reauthentication-dialog";
 import { api } from "../../lib/api-client";
 
 type Client = ReturnType<typeof api>["organizationSettings"];
@@ -28,7 +29,13 @@ export function OrganizationSettingsPage({
 }) {
 	const op = useOperation();
 	const { locale } = op;
+	const timeZone = useTimeZone();
 	const t = useTranslations("OrganizationSettings");
+	const reauthCopy = useTranslations("FeatureUi.reauthentication");
+	const [reauthentication, setReauthentication] = useState(false);
+	const [verified, setVerified] = useState(false);
+	const opener = useRef<HTMLElement>(null);
+	const [loadFailed, setLoadFailed] = useState(false);
 	const [webhooks, setWebhooks] = useState<Endpoint>(),
 		[integrations, setIntegrations] = useState<Connections>(),
 		[grants, setGrants] = useState<Grants>(),
@@ -46,6 +53,7 @@ export function OrganizationSettingsPage({
 		setWebhooks(results[0]);
 		setIntegrations(results[1]);
 		setGrants(results[2]);
+		setLoadFailed(false);
 	};
 	useEffect(() => {
 		let active = true;
@@ -62,22 +70,54 @@ export function OrganizationSettingsPage({
 					setGrants(g);
 				}
 			})
-			.catch(() => {});
+			.catch(() => {
+				if (active) setLoadFailed(true);
+			});
 		return () => {
 			active = false;
 		};
 	}, [organizationId]);
 
+	function run(work: () => Promise<unknown>) {
+		if (op.busy) return;
+		setVerified(false);
+		const active = document.activeElement;
+		return op.run(work, (failure) => {
+			if ((failure as { message?: string }).message !== "ASSURANCE")
+				return false;
+			opener.current = active instanceof HTMLElement ? active : null;
+			setReauthentication(true);
+			return true;
+		});
+	}
+
 	return (
 		<DashboardShell section="settings" organizationId={organizationId}>
 			<header className="dashboard-page-header">
 				<h1>{t("title")}</h1>
-				<Reload load={() => void op.run(load)} disabled={op.busy} />
 			</header>
-			<p>
-				{t("freshAuthNotice")}{" "}
-				<a href={`/${locale}/account#reauthenticate`}>{t("confirmIdentity")}</a>
-			</p>
+			{loadFailed && (
+				<div>
+					<p role="alert">{t("loadFailed")}</p>
+					<Button
+						variant="secondary"
+						disabled={op.busy}
+						onClick={() => void run(load)}
+					>
+						{t("retry")}
+					</Button>
+				</div>
+			)}
+			<ReauthenticationDialog
+				requirement={reauthentication ? "identity" : null}
+				returnFocus={opener.current}
+				onCancel={() => setReauthentication(false)}
+				onVerified={() => {
+					setReauthentication(false);
+					setVerified(true);
+				}}
+			/>
+			{verified && <p role="status">{reauthCopy("reviewChanges")}</p>}
 			<Status {...op} />
 			{secret && (
 				<section className="feature-card" aria-label={t("secretTitle")}>
@@ -95,7 +135,7 @@ export function OrganizationSettingsPage({
 						e.preventDefault();
 						const form = e.currentTarget,
 							f = new FormData(form);
-						void op.run(async () => {
+						void run(async () => {
 							const r = await api().organizationSettings.createWebhook({
 								organizationId,
 								...webhookInput.parse({
@@ -160,7 +200,7 @@ export function OrganizationSettingsPage({
 											variant="secondary"
 											disabled={op.busy}
 											onClick={() =>
-												void op.run(async () => {
+												void run(async () => {
 													const r =
 														await api().organizationSettings.webhookCommand({
 															organizationId,
@@ -181,7 +221,7 @@ export function OrganizationSettingsPage({
 									variant="secondary"
 									disabled={op.busy}
 									onClick={() =>
-										void op.run(async () =>
+										void run(async () =>
 											setDeliveries(
 												await api().organizationSettings.webhookDeliveries({
 													organizationId,
@@ -222,7 +262,7 @@ export function OrganizationSettingsPage({
 						e.preventDefault();
 						const form = e.currentTarget,
 							f = new FormData(form);
-						void op.run(async () => {
+						void run(async () => {
 							await api().organizationSettings.createIntegration({
 								organizationId,
 								...integrationInput.parse({
@@ -295,7 +335,7 @@ export function OrganizationSettingsPage({
 												variant="secondary"
 												disabled={op.busy}
 												onClick={() =>
-													void op.run(async () => {
+													void run(async () => {
 														await api().organizationSettings.integrationCommand(
 															{
 																organizationId,
@@ -319,7 +359,7 @@ export function OrganizationSettingsPage({
 											e.preventDefault();
 											const form = e.currentTarget,
 												token = String(new FormData(form).get("token"));
-											void op.run(async () => {
+											void run(async () => {
 												await api().organizationSettings.integrationCommand({
 													organizationId,
 													...integrationCommandInput.parse({
@@ -371,7 +411,7 @@ export function OrganizationSettingsPage({
 								disabled={op.busy}
 								variant="secondary"
 								onClick={() =>
-									void op.run(async () => {
+									void run(async () => {
 										await api().organizationSettings.grantAudit({
 											organizationId,
 											membershipId: g.membershipId,
@@ -391,7 +431,7 @@ export function OrganizationSettingsPage({
 				<Button
 					disabled={op.busy}
 					onClick={() =>
-						void op.run(async () =>
+						void run(async () =>
 							setAudit(
 								await api().organizationSettings.audit({ organizationId }),
 							),
@@ -419,7 +459,11 @@ export function OrganizationSettingsPage({
 								<tbody>
 									{audit.items.map((r) => (
 										<tr key={r.id}>
-											<td>{new Date(r.occurredAt).toLocaleString(locale)}</td>
+											<td>
+												{new Date(r.occurredAt).toLocaleString(locale, {
+													timeZone,
+												})}
+											</td>
 											<td>{r.action}</td>
 											<td>{r.actor}</td>
 											<td>{r.targetId}</td>
@@ -432,7 +476,7 @@ export function OrganizationSettingsPage({
 							<Button
 								disabled={op.busy}
 								onClick={() =>
-									void op.run(async () =>
+									void run(async () =>
 										setAudit(
 											await api().organizationSettings.audit({
 												organizationId,

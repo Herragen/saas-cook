@@ -1,7 +1,5 @@
 {
 	"title": "Organization settings",
-	"freshAuthNotice": "Sensitive changes require identity confirmation within the last five minutes.",
-	"confirmIdentity": "Confirm identity",
 	"secretTitle": "New secret",
 	"saveSecret": "Save this secret now. It is shown only once.",
 	"dismiss": "Dismiss",
@@ -39,5 +37,18 @@
 	"target": "Target",
 	"olderEvents": "Older events",
 	"privacy": "Organization export and deletion",
-	"url": "URL"
+	"url": "URL",
+	"identity": "Organization identity",
+	"displayName": "Organization display name",
+	"displayNameInvalid": "Enter a name from 1 to 80 characters.",
+	"saveName": "Save organization name",
+	"branding": "Branding",
+	"primaryColor": "Primary color",
+	"secondaryColor": "Secondary color",
+	"accentColor": "Accent color",
+	"pickColor": "Choose {color}",
+	"invalidBrandColor": "Enter a six-digit hex color, such as #123ABC.",
+	"saveBranding": "Save brand colors",
+	"loadFailed": "Organization settings could not be loaded.",
+	"retry": "Try again"
 }

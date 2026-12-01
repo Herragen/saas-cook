@@ -55,3 +55,19 @@ Failed attempts were retained and repaired: initial sandbox database denial; sta
 Skill SHA-256 values used: evolve-feature `e751fca5c992a8eb5816ad69a6569853ff4991472f7103679269786861f10301`; add-feature `bc024fa1e39539041406b3f5d21c6c31f2d0c30df0a023d5ee7169c19961df16`; dashboard-page `a3438b7546328a3c533269ff2840d86401fcfe229ec662e655f3a9fdf522c09d`; verify-feature `b04e4f07b2a155c895ba16a82dba04c93e45c087e15658b1a0e38e190d223d62`. Workflow reference SHA-256: `7fac71e08c7c7c88060e0b010593cd36bc57e8918cc83ff4c5c48ed08bfbad64`; verification reference: `30b4682074ca3cd9a70617d50ea4e4cd3920a0911a3c29900473974548da9ae6`.
 
 Limits of this evidence: Chromium and Linux arm64 were exercised; Safari/Firefox, Linux amd64, external production deployment, load testing and a formal screen-reader audit were not run. Existing Phase 0 and authorization performance benchmarks were not rerun because those sources/models are unchanged. This work does not install a production database, apply the migration to an ambient deployment, implement a general file module, or complete the Phase 6 deletion/restore journal. No implementation acceptance case remains failing.
+
+## Language and region
+
+Language & region stores the preferred interface language and an IANA display
+time zone for the current verified account. Both preferences save together with
+their own revision and retry semantics. Existing accounts fall back to the
+active route's language and UTC. Saving a language opens that language's Account
+page, and the root URL uses the saved language. Explicitly localized links
+continue to open in the language in their URL.
+
+The time zone applies to dashboard timestamps such as account sessions,
+project updates, organization invitations, activity, and audit entries.
+Date-only fields and business-period calculations retain their existing
+semantics. The preferences are included in personal export and cleared during
+account deletion. Apply `0035_account_language_region` before deploying the
+updated customer application.

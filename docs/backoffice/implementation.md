@@ -136,3 +136,27 @@ clears visible details; missing/wrong scope remains denied by the server. The
 organization ID is read-only in the detail request form. A localized Back to
 organizations link and the sidebar return to the directory; locale changes retain
 the selected detail route. No schema or permission model change is required.
+
+## Local seat capacity command
+
+Use `POST /api/organizations/capacity` on the Backoffice origin with a current
+staff session. Send `organizationId` (UUID), `capacity` (integer from 0 to
+100,000), `caseReference` (a case identifier), and `operationKey` (8–120
+characters). The response contains `ok: true` and `auditReference`. Use the
+same body to retry an uncertain response. A rejected command returns a generic
+403. Customer REST and RPC schemas no longer accept the `capacity` action.
+
+The Backoffice `administrator` role grants organization write access for
+explicitly assigned organizations. Its first action changes local seat capacity.
+For an invite or re-enrollment, list the organizations in
+`adminOrganizationIds` in the dual-signed approval. Each ID must also appear in
+`organizationIds`. Existing staff assignments stay read-only until
+independently approved. Billing-managed capacity continues through provider
+reconciliation.
+
+Drain old customer and Backoffice binaries, apply migration
+`0033_backoffice_seat_capacity`, and run `bun run backoffice:publish` with the
+new release before starting Backoffice. The publication adds the administrator
+relation in a separate operator store. Capacity changes are available after
+the relevant staff assignments are approved. Customer installation readiness
+and existing seat counts carry forward.

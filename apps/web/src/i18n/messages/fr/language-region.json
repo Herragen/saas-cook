@@ -1,0 +1,17 @@
+{
+	"title": "Langue et région",
+	"description": "Choisissez la langue et le fuseau horaire utilisés pour votre compte et votre tableau de bord.",
+	"language": "Langue",
+	"timeZone": "Fuseau horaire",
+	"searchTimeZones": "Rechercher des fuseaux horaires",
+	"showTimeZones": "Afficher les fuseaux horaires",
+	"noTimeZones": "Aucun fuseau horaire ne correspond.",
+	"invalidTimeZone": "Choisissez un fuseau horaire valide.",
+	"save": "Enregistrer les préférences",
+	"saving": "Enregistrement…",
+	"saved": "Préférences enregistrées.",
+	"conflict": "Les préférences ont changé ailleurs. Vérifiez les paramètres et réessayez.",
+	"failed": "Impossible d’enregistrer vos préférences. Réessayez.",
+	"loading": "Chargement des préférences…",
+	"retry": "Réessayer"
+}

@@ -100,6 +100,18 @@ describe("runtime configuration", () => {
 	});
 });
 
+it("validates the web-only initial organization seat capacity", () => {
+	expect(readWebEnv(valid).DEFAULT_SEAT_CAPACITY).toBe(1);
+	const configured = { ...valid, DEFAULT_SEAT_CAPACITY: "5" };
+	expect(readWebEnv(configured).DEFAULT_SEAT_CAPACITY).toBe(5);
+	expect(publicConfig(configured)).not.toHaveProperty("DEFAULT_SEAT_CAPACITY");
+	expect(readWorkerEnv(configured)).not.toHaveProperty("DEFAULT_SEAT_CAPACITY");
+	for (const value of ["0", "-1", "1.5", "unlimited", "100001"])
+		expect(() =>
+			readWebEnv({ ...valid, DEFAULT_SEAT_CAPACITY: value }),
+		).toThrow(/^Invalid runtime configuration/);
+});
+
 it("validates the server-only Project capacity preset", () => {
 	expect(readWebEnv(valid).DEFAULT_PROJECT_CAPACITY).toBe(100);
 	expect(

@@ -9,6 +9,7 @@ export {
 	CardTitle,
 } from "./card";
 export { Checkbox } from "./checkbox";
+export { Combobox } from "./combobox";
 export {
 	Dialog,
 	DialogClose,
@@ -36,6 +37,7 @@ export {
 export { ProjectForm, type ProjectFormValues } from "./project-form";
 export { RadioGroup, RadioGroupItem } from "./radio-group";
 export { SampleForm } from "./sample-form";
+export { Separator } from "./separator";
 export {
 	Table,
 	TableBody,

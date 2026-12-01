@@ -11,13 +11,9 @@ import {
 	useEffect,
 	useState,
 } from "react";
+import { NotificationBell } from "../features/notifications/bell";
 import { dashboardMessages } from "../i18n/dashboard";
-import {
-	type Locale,
-	localeNames,
-	locales,
-	resolveLocale,
-} from "../i18n/locales";
+import { resolveLocale } from "../i18n/locales";
 import { identityClient } from "../lib/identity-client";
 import "./dashboard.css";
 import { UserAvatar } from "./user-avatar";
@@ -133,8 +129,8 @@ function NavigationIcon({
 export function DashboardShell({
 	section,
 	organizationId,
+	organizationName,
 	children,
-	onLocaleChange,
 }: {
 	section:
 		| "account"
@@ -148,8 +144,8 @@ export function DashboardShell({
 		| "data"
 		| "settings";
 	organizationId?: string;
+	organizationName?: string;
 	children: ReactNode;
-	onLocaleChange?: (locale: Locale) => void;
 }) {
 	const { data: session } = identityClient.useSession();
 	const [organizations, setOrganizations] = useState<
@@ -189,9 +185,12 @@ export function DashboardShell({
 	return (
 		<DashboardFrame
 			section={section}
-			onLocaleChange={onLocaleChange}
 			organizationId={organizationId}
-			organizations={organizations}
+			organizations={organizations.map((item) =>
+				item.id === organizationId && organizationName
+					? { ...item, name: organizationName }
+					: item,
+			)}
 			state={state}
 			pendingMfa={pendingMfa}
 			user={session?.user}
@@ -212,7 +211,6 @@ export function DashboardFrame({
 	pendingMfa = false,
 	user,
 	onRetry,
-	onLocaleChange,
 }: {
 	section:
 		| "account"
@@ -237,7 +235,6 @@ export function DashboardFrame({
 		image?: string | null;
 	};
 	onRetry: () => void;
-	onLocaleChange?: (locale: Locale) => void;
 }) {
 	const locale = resolveLocale(useLocale());
 	const copy = dashboardMessages[locale];
@@ -415,46 +412,23 @@ export function DashboardFrame({
 							<div className="dashboard-footer-links">
 								<a href={`/${locale}/help`}>{phase6("help")}</a>
 							</div>
-							<a href={`/${locale}/account`} className="dashboard-user">
-								<UserAvatar user={user} />
-								<span>
-									<strong>{user.name || copy.account}</strong>
-									<small>{user.email}</small>
-								</span>
-							</a>
+							<div className="dashboard-user-row">
+								<a href={`/${locale}/account`} className="dashboard-user">
+									<UserAvatar user={user} />
+									<span>
+										<strong>{user.name || copy.account}</strong>
+										<small>{user.email}</small>
+									</span>
+								</a>
+								{organizationId && !pendingMfa && (
+									<NotificationBell
+										key={`${organizationId}:${user.id ?? user.email}`}
+										organizationId={organizationId}
+									/>
+								)}
+							</div>
 						</>
 					)}
-					<div className="dashboard-preferences">
-						<label className="sr-only" htmlFor="dashboard-language">
-							{copy.language}
-						</label>
-						<NativeSelect
-							id="dashboard-language"
-							value={locale}
-							onChange={(event) => {
-								if (onLocaleChange) {
-									onLocaleChange(resolveLocale(event.target.value));
-									return;
-								}
-								const url = new URL(window.location.href);
-								url.pathname = url.pathname.replace(
-									/^\/[^/]+/,
-									`/${resolveLocale(event.target.value)}`,
-								);
-								window.location.assign(url.href);
-							}}
-						>
-							{locales.map((language) => (
-								<NativeSelectOption
-									key={language}
-									value={language}
-									lang={language}
-								>
-									{localeNames[language]}
-								</NativeSelectOption>
-							))}
-						</NativeSelect>
-					</div>
 				</div>
 			</aside>
 			<div className="dashboard-body">

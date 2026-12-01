@@ -1,4 +1,10 @@
 import { randomUUID } from "node:crypto";
+import {
+	type Locale,
+	languageRegionInput,
+	localeSchema,
+	timeZoneSchema,
+} from "@saas-cook/api-contracts/inputs/common";
 import type { Pool, PoolClient } from "pg";
 import { z } from "zod";
 import {
@@ -22,6 +28,7 @@ export type PersonalSettings = {
 	userId: string;
 	mode: z.infer<typeof mode> | null;
 	themeVersion: number;
+	region: { language: Locale | null; timeZone: string | null; version: number };
 	image: string | null;
 	avatarVersion: string | null;
 };
@@ -82,7 +89,7 @@ export function createPersonalSettings(
 	): Promise<PersonalSettings> {
 		const row = (
 			await client.query(
-				`SELECT u.theme_mode,u.theme_version,u.image,a.version FROM identity."user" u
+				`SELECT u.theme_mode,u.theme_version,u.ui_locale,u.time_zone,u.region_version,u.image,a.version FROM identity."user" u
 LEFT JOIN identity.user_avatar a ON a.user_id=u.id WHERE u.id=$1`,
 				[userId],
 			)
@@ -91,6 +98,11 @@ LEFT JOIN identity.user_avatar a ON a.user_id=u.id WHERE u.id=$1`,
 			userId,
 			mode: mode.nullable().parse(row.theme_mode),
 			themeVersion: row.theme_version,
+			region: {
+				language: localeSchema.nullable().parse(row.ui_locale),
+				timeZone: timeZoneSchema.nullable().parse(row.time_zone),
+				version: row.region_version,
+			},
 			image: row.image,
 			avatarVersion: row.version ?? null,
 		};
@@ -106,9 +118,13 @@ LEFT JOIN identity.user_avatar a ON a.user_id=u.id WHERE u.id=$1`,
 		try {
 			const url = new URL(request.url);
 			const avatar = url.pathname === "/api/auth/avatar";
+			const region = url.pathname === "/api/auth/personal-settings/region";
 			if (request.headers.has("authorization"))
 				return json({ error: "session_required" }, 401);
-			if (!["GET", "POST"].includes(request.method))
+			if (
+				!["GET", "POST"].includes(request.method) ||
+				(region && request.method !== "POST")
+			)
 				return json({ error: "method_not_allowed" }, 405);
 			if (
 				request.method === "POST" &&
@@ -162,7 +178,8 @@ WHERE a.user_id=$1 AND a.version=$2 AND u.image=$3`,
 			const body = upload
 				? null
 				: JSON.parse((await boundedBody(request, 1024)).toString("utf8"));
-			const parsedTheme = !avatar ? themeInput.parse(body) : null;
+			const parsedTheme = !avatar && !region ? themeInput.parse(body) : null;
+			const parsedRegion = region ? languageRegionInput.parse(body) : null;
 			const parsedAvatar = avatar
 				? avatarInput.parse(
 						upload
@@ -186,7 +203,19 @@ WHERE a.user_id=$1 AND a.version=$2 AND u.image=$3`,
 					[actor.userId],
 				);
 				const current = await state(client, actor.userId);
-				if (parsedTheme) {
+				if (parsedRegion) {
+					if (
+						current.region.language === parsedRegion.language &&
+						current.region.timeZone === parsedRegion.timeZone
+					)
+						return json(current);
+					if (current.region.version !== parsedRegion.expectedVersion)
+						return json({ error: "conflict" }, 409);
+					await client.query(
+						'UPDATE identity."user" SET ui_locale=$2,time_zone=$3,region_version=region_version+1,updated_at=now() WHERE id=$1',
+						[actor.userId, parsedRegion.language, parsedRegion.timeZone],
+					);
+				} else if (parsedTheme) {
 					if (current.mode === parsedTheme.mode) return json(current);
 					if (current.themeVersion !== parsedTheme.expectedVersion)
 						return json({ error: "conflict" }, 409);
@@ -240,11 +269,13 @@ ON CONFLICT(user_id) DO UPDATE SET version=EXCLUDED.version,bytes=EXCLUDED.bytes
 					[
 						randomUUID(),
 						actor.userId,
-						parsedTheme
-							? "identity.theme.updated"
-							: bytes
-								? "identity.avatar.updated"
-								: "identity.avatar.removed",
+						parsedRegion
+							? "identity.region.updated"
+							: parsedTheme
+								? "identity.theme.updated"
+								: bytes
+									? "identity.avatar.updated"
+									: "identity.avatar.removed",
 					],
 				);
 				return json(await state(client, actor.userId));

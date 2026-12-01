@@ -15,5 +15,18 @@
 	"Unsubscribe": {
 		"title": "Unsubscribe from optional email",
 		"confirm": "Confirm unsubscribe"
+	},
+	"Feed": {
+		"title": "Notifications",
+		"description": "Updates for this organization.",
+		"loading": "Loading notifications…",
+		"empty": "You have no notifications for this organization.",
+		"loadFailed": "Notifications could not be loaded.",
+		"retry": "Try again",
+		"bulkCompleted": "A data job finished.",
+		"read": "Read",
+		"markRead": "Mark as read",
+		"readFailed": "This notification could not be marked as read.",
+		"close": "Close"
 	}
 }

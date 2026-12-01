@@ -158,6 +158,11 @@
 	color: var(--foreground);
 	text-decoration: underline;
 }
+.dashboard-user-row {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+}
 .dashboard-user {
 	display: flex;
 	align-items: center;
@@ -191,34 +196,6 @@
 	color: var(--muted-foreground);
 	font-size: 11px;
 	margin-top: 2px;
-}
-.dashboard-preferences {
-	display: flex;
-	gap: 8px;
-	border-top: 1px solid var(--border);
-	padding-top: 12px;
-	margin-top: 8px;
-}
-.dashboard-preferences :is(select, button) {
-	min-width: 0;
-	min-height: 36px;
-	font-size: 12px;
-	border: 0;
-	border-radius: var(--control-radius);
-	background: transparent;
-	padding: 6px;
-}
-.dashboard-preferences select {
-	flex: 1;
-	padding-right: 36px;
-}
-.dashboard-preferences [data-slot="native-select-wrapper"] {
-	flex: 1;
-}
-.dashboard-preferences button {
-	display: flex;
-	align-items: center;
-	gap: 6px;
 }
 .dashboard-body {
 	min-width: 0;

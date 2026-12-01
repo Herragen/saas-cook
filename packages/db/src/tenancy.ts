@@ -1,7 +1,12 @@
 import { createHash, randomBytes, randomUUID } from "node:crypto";
 import { channel } from "node:diagnostics_channel";
 import { resourceSlug } from "@saas-cook/api-contracts/inputs/common";
+import {
+	organizationBrandingInput,
+	organizationNameFields,
+} from "@saas-cook/api-contracts/inputs/tenancy";
 import type { Pool, PoolClient } from "pg";
+import type { z } from "zod";
 
 import { commercialFeatures } from "./billing/policy";
 
@@ -56,7 +61,7 @@ export class TenancyError extends Error {
 			| "EXPIRED"
 			| "LAST_OWNER"
 			| "INVALID",
-		message = code,
+		message: string = code,
 	) {
 		super(message);
 		this.name = "TenancyError";
@@ -66,6 +71,10 @@ interface OrganizationRow {
 	id: string;
 	slug: string;
 	name: string;
+	brand_primary_color: string | null;
+	brand_secondary_color: string | null;
+	brand_accent_color: string | null;
+	branding_version: number;
 	status: string;
 	ownership_version: number;
 	require_mfa: boolean;
@@ -255,7 +264,8 @@ function policy(actor: TenantActor, org: OrganizationRow) {
 		throw new TenancyError("DENIED");
 }
 function reauthenticate(actor: TenantActor) {
-	if (!fresh(actor.authenticatedAt)) throw new TenancyError("DENIED");
+	if (!fresh(actor.authenticatedAt))
+		throw new TenancyError("DENIED", "ASSURANCE");
 }
 function control(
 	principal: ControlPrincipal,
@@ -442,7 +452,7 @@ export function createTenancyService(
 			hooks.correlation?.(),
 		);
 	}
-	const defaultCapacity = options.defaultSeatCapacity ?? 5;
+	const defaultCapacity = options.defaultSeatCapacity ?? 1;
 	if (!Number.isInteger(defaultCapacity) || defaultCapacity < 1)
 		throw new TenancyError("INVALID");
 	async function authorized(
@@ -457,6 +467,16 @@ export function createTenancyService(
 		policy(actor, org);
 		await hooks.authorize(client, actor.userId, orgId, permission);
 		return org;
+	}
+	async function originalOrganizationNameHash(
+		client: PoolClient,
+		org: OrganizationRow,
+	) {
+		const { rows } = await client.query<{ original: string }>(
+			"SELECT changes->>'originalNameHash' AS original FROM tenancy.audit_events WHERE organization_id=$1 AND action='organization.renamed' LIMIT 1",
+			[org.id],
+		);
+		return rows[0]?.original ?? hash(org.name);
 	}
 	async function affectedUsers(orgId: string, memberIds: string[]) {
 		return withTenantTransaction(pool, orgId, [], false, async (client) => {
@@ -506,9 +526,16 @@ export function createTenancyService(
 						)
 					).rows[0];
 					if (existing) {
-						if (existing.slug !== input.slug || existing.name !== input.name)
-							throw new TenancyError("CONFLICT");
 						await authorized(client, actor, orgId, "read");
+						const originalNameHash = await originalOrganizationNameHash(
+							client,
+							existing,
+						);
+						if (
+							existing.slug !== input.slug ||
+							originalNameHash !== hash(input.name)
+						)
+							throw new TenancyError("CONFLICT");
 						return organizationDto(existing);
 					}
 					await client.query(
@@ -538,6 +565,129 @@ export function createTenancyService(
 						{},
 					);
 					return organizationDto(await organization(client, orgId));
+				},
+			);
+		},
+		/**
+		 * Changes an active organization's display name under current manager authority.
+		 * @param actor - Current signed-in identity.
+		 * @param orgId - Organization whose name should change.
+		 * @param input - Display name and stable retry key. Reusing a key with a different name conflicts.
+		 * @returns After the name and its audit/outbox event commit atomically.
+		 */
+		async renameOrganization(
+			actor: TenantActor,
+			orgId: string,
+			input: { name: string; operationKey: string },
+		) {
+			validateKey(input.operationKey);
+			const parsed = organizationNameFields.safeParse({ name: input.name });
+			if (!parsed.success) throw new TenancyError("INVALID");
+			const { name } = parsed.data;
+			return withTenantTransaction(
+				pool,
+				orgId,
+				[actor.userId],
+				true,
+				async (client) => {
+					const org = await authorized(client, actor, orgId, "manage");
+					const operationHash = hash(`${actor.userId}:${input.operationKey}`);
+					const nameHash = hash(name);
+					const receipt = await client.query<{ name: string }>(
+						"SELECT changes->>'nameHash' AS name FROM tenancy.audit_events WHERE organization_id=$1 AND action='organization.renamed' AND changes->>'operationHash'=$2",
+						[orgId, operationHash],
+					);
+					if (receipt.rows[0]) {
+						if (receipt.rows[0].name !== nameHash)
+							throw new TenancyError("CONFLICT");
+						return;
+					}
+					const originalNameHash = await originalOrganizationNameHash(
+						client,
+						org,
+					);
+					await client.query(
+						"UPDATE tenancy.organizations SET name=$2 WHERE id=$1",
+						[orgId, name],
+					);
+					await audit(
+						client,
+						orgId,
+						actor.userId,
+						"organization.renamed",
+						orgId,
+						{
+							operationHash,
+							nameHash,
+							originalNameHash,
+						},
+					);
+				},
+			);
+		},
+		/**
+		 * Saves the three organization brand colors under current manage permission.
+		 * @param actor - Verified customer actor.
+		 * @param orgId - Organization whose branding should change.
+		 * @param input - Hex colors, last observed version, and a stable retry key.
+		 * @returns After the colors and audit/outbox event commit. Stale versions and conflicting key reuse fail.
+		 */
+		async setOrganizationBranding(
+			actor: TenantActor,
+			orgId: string,
+			input: z.infer<typeof organizationBrandingInput> & {
+				operationKey: string;
+			},
+		) {
+			validateKey(input.operationKey);
+			const parsed = organizationBrandingInput.safeParse({
+				primaryColor: input.primaryColor,
+				secondaryColor: input.secondaryColor,
+				accentColor: input.accentColor,
+				expectedVersion: input.expectedVersion,
+			});
+			if (!parsed.success) throw new TenancyError("INVALID");
+			const { primaryColor, secondaryColor, accentColor, expectedVersion } =
+				parsed.data;
+			return withTenantTransaction(
+				pool,
+				orgId,
+				[actor.userId],
+				true,
+				async (client) => {
+					const org = await authorized(client, actor, orgId, "manage");
+					const operationHash = hash(
+						JSON.stringify([actor.userId, input.operationKey]),
+					);
+					const inputHash = hash(JSON.stringify(parsed.data));
+					const { rows } = await client.query<{ input_hash: string }>(
+						"SELECT changes->>'inputHash' AS input_hash FROM tenancy.audit_events WHERE organization_id=$1 AND action='organization.branding_changed' AND changes->>'operationHash'=$2",
+						[orgId, operationHash],
+					);
+					if (rows[0]) {
+						if (rows[0].input_hash !== inputHash)
+							throw new TenancyError("CONFLICT");
+						return;
+					}
+					if (org.branding_version !== expectedVersion)
+						throw new TenancyError("CONFLICT");
+					const version = expectedVersion + 1;
+					await client.query(
+						"UPDATE tenancy.organizations SET brand_primary_color=$2,brand_secondary_color=$3,brand_accent_color=$4,branding_version=$5 WHERE id=$1",
+						[orgId, primaryColor, secondaryColor, accentColor, version],
+					);
+					await audit(
+						client,
+						orgId,
+						actor.userId,
+						"organization.branding_changed",
+						orgId,
+						{
+							operationHash,
+							inputHash,
+							version,
+						},
+					);
 				},
 			);
 		},
@@ -642,6 +792,17 @@ export function createTenancyService(
 					if (!own) throw new TenancyError("DENIED");
 					return {
 						organization: organizationDto(org),
+						branding:
+							org.brand_primary_color &&
+							org.brand_secondary_color &&
+							org.brand_accent_color
+								? {
+										primaryColor: org.brand_primary_color,
+										secondaryColor: org.brand_secondary_color,
+										accentColor: org.brand_accent_color,
+										version: org.branding_version,
+									}
+								: null,
 						membership: memberDto(own),
 						members: members.map(memberDto),
 						invitations: (
@@ -1402,27 +1563,28 @@ export function createTenancyService(
 				requiredAuthMethod: null | "passkey";
 			},
 		) {
-			reauthenticate(actor);
 			if (
-				!actor.mfa ||
-				(input.requiredAuthMethod !== null &&
-					input.requiredAuthMethod !== "passkey")
+				input.requiredAuthMethod !== null &&
+				input.requiredAuthMethod !== "passkey"
 			)
-				throw new TenancyError("DENIED");
+				throw new TenancyError("INVALID");
 			return withTenantTransaction(
 				pool,
 				orgId,
 				[actor.userId],
 				true,
 				async (client) => {
-					const org = await authorized(client, actor, orgId, "transfer");
-					reauthenticate(actor);
-					policy(actor, {
-						...org,
-						require_mfa: input.requireMfa,
-						accept_passkey_mfa: input.acceptPasskeyMfa,
-						required_auth_method: input.requiredAuthMethod,
-					});
+					await authorized(client, actor, orgId, "transfer");
+					if (
+						!fresh(actor.authenticatedAt) ||
+						!actor.mfa ||
+						(input.requiredAuthMethod === "passkey" &&
+							actor.method !== "passkey") ||
+						(input.requireMfa &&
+							!input.acceptPasskeyMfa &&
+							actor.method === "passkey")
+					)
+						throw new TenancyError("DENIED", "ASSURANCE");
 					await client.query(
 						"UPDATE tenancy.organizations SET require_mfa=$2,accept_passkey_mfa=$3,required_auth_method=$4 WHERE id=$1",
 						[
@@ -1440,37 +1602,6 @@ export function createTenancyService(
 						"security.policy_changed",
 						orgId,
 						input,
-					);
-				},
-			);
-		},
-		async setLocalCapacity(
-			actor: TenantActor,
-			orgId: string,
-			capacity: number,
-		) {
-			if (!Number.isInteger(capacity) || capacity < 0 || capacity > 100_000)
-				throw new TenancyError("INVALID");
-			return withTenantTransaction(
-				pool,
-				orgId,
-				[actor.userId],
-				true,
-				async (client) => {
-					await authorized(client, actor, orgId, "billing");
-					reauthenticate(actor);
-					const result = await client.query(
-						"UPDATE tenancy.seat_capacities SET capacity=$2,policy_version=policy_version+1 WHERE organization_id=$1 AND occupied<=$2 AND NOT EXISTS(SELECT 1 FROM tenancy.billing_accounts WHERE organization_id=$1) RETURNING organization_id",
-						[orgId, capacity],
-					);
-					if (!result.rowCount) throw new TenancyError("CAPACITY");
-					await audit(
-						client,
-						orgId,
-						actor.userId,
-						"seats.capacity_changed",
-						orgId,
-						{ capacity },
 					);
 				},
 			);

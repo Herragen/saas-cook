@@ -86,7 +86,10 @@ export async function resourceOperation<T>(
 					message: "Invalid input",
 					data: { requestId: context.requestId, issues: [] },
 				});
-			throw failure(code, error.code);
+			throw failure(
+				code,
+				error.message === "ASSURANCE" ? error.message : error.code,
+			);
 		}
 		if (
 			error instanceof Error &&

@@ -10,6 +10,7 @@
 		"./files": "./src/files.ts",
 		"./inputs/common": "./src/inputs/common.ts",
 		"./inputs/data-jobs": "./src/inputs/data-jobs.ts",
+		"./inputs/identity": "./src/inputs/identity.ts",
 		"./inputs/organization-settings": "./src/inputs/organization-settings.ts",
 		"./inputs/privacy": "./src/inputs/privacy.ts",
 		"./inputs/analytics": "./src/inputs/analytics.ts",

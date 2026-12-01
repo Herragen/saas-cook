@@ -41,16 +41,16 @@ describe("restricted Backoffice metadata boundary", () => {
 		await runtime?.close();
 		await f?.cleanup();
 	});
-	function req(cookie = true) {
+	function req(cookie = true, sessionToken = token) {
 		const url = `${f.env.BACKOFFICE_ORIGIN}/api/organizations/lookup`,
 			headers = new Headers(f.headers());
 		if (cookie) {
 			const signature = createHmac("sha256", f.env.BACKOFFICE_AUTH_SECRET)
-				.update(token)
+				.update(sessionToken)
 				.digest("base64");
 			headers.set(
 				"cookie",
-				`backoffice-session=${encodeURIComponent(`${token}.${signature}`)}`,
+				`backoffice-session=${encodeURIComponent(`${sessionToken}.${signature}`)}`,
 			);
 		}
 		return new Request(url, { method: "POST", headers });
@@ -88,6 +88,124 @@ describe("restricted Backoffice metadata boundary", () => {
 			await expect(
 				runtime.lookup(req(), { organizationId: id, caseReference: "TEST-1" }),
 			).rejects.toThrow("Organization unavailable");
+	});
+
+	it("changes local capacity only for independently approved organization administrators", async () => {
+		const input = {
+			organizationId: f.organizationId,
+			capacity: 8,
+			caseReference: "CAPACITY-1",
+			operationKey: randomUUID(),
+		};
+		await expect(runtime.setSeatCapacity(req(), input)).rejects.toThrow();
+		const administrator = randomUUID();
+		const assignment = {
+			operatorId: administrator,
+			email: `${administrator}@example.test`,
+			adminOrganizationIds: [f.organizationId],
+		};
+		await expect(
+			f.manage("invite", {
+				...assignment,
+				adminOrganizationIds: [f.otherOrganizationId],
+			}),
+		).rejects.toThrow();
+		await f.manage("invite", assignment);
+		const sessionToken = randomUUID();
+		await f.migration.query(
+			`UPDATE operator_identity."user" SET status='active' WHERE id=$1`,
+			[administrator],
+		);
+		await f.migration.query(
+			"INSERT INTO operator_identity.session(id,user_id,token,expires_at,epoch,verified) VALUES($1,$2,$3,clock_timestamp()+interval '1 hour',$4,true)",
+			[randomUUID(), administrator, sessionToken, f.epoch],
+		);
+		const adminRequest = () => req(true, sessionToken);
+		await expect(runtime.setSeatCapacity(req(false), input)).rejects.toThrow();
+		await expect(
+			runtime.setSeatCapacity(adminRequest(), {
+				...input,
+				organizationId: f.otherOrganizationId,
+			}),
+		).rejects.toThrow();
+
+		const results = await Promise.all([
+			runtime.setSeatCapacity(adminRequest(), input),
+			runtime.setSeatCapacity(adminRequest(), input),
+		]);
+		expect(results[0]).toEqual(results[1]);
+		expect(results[0].ok).toBe(true);
+		await expect(
+			runtime.setSeatCapacity(adminRequest(), { ...input, capacity: 9 }),
+		).rejects.toThrow();
+		await f.migration.query(
+			"UPDATE tenancy.seat_capacities SET occupied=1 WHERE organization_id=$1",
+			[f.organizationId],
+		);
+		await expect(
+			runtime.setSeatCapacity(adminRequest(), {
+				...input,
+				capacity: 0,
+				operationKey: randomUUID(),
+			}),
+		).rejects.toThrow();
+		await f.migration.query(
+			"INSERT INTO tenancy.billing_accounts(organization_id,environment) VALUES($1,'test')",
+			[f.organizationId],
+		);
+		await expect(
+			runtime.setSeatCapacity(adminRequest(), {
+				...input,
+				operationKey: randomUUID(),
+			}),
+		).rejects.toThrow();
+		await f.migration.query(
+			"UPDATE backoffice.grants SET expires_at=clock_timestamp() WHERE user_id=$1",
+			[administrator],
+		);
+		await expect(
+			runtime.setSeatCapacity(adminRequest(), input),
+		).rejects.toThrow();
+		const { rows } = await f.migration.query(
+			"SELECT capacity,policy_version FROM tenancy.seat_capacities WHERE organization_id=$1",
+			[f.organizationId],
+		);
+		expect(rows[0]).toEqual({ capacity: 8, policy_version: 2 });
+		const audit = await f.migration.query(
+			"SELECT actor_id, target_id, seat_capacity FROM backoffice.audit_events WHERE id=$1",
+			[results[0].auditReference],
+		);
+		expect(audit.rows).toEqual([
+			{
+				actor_id: administrator,
+				target_id: f.organizationId,
+				seat_capacity: 8,
+			},
+		]);
+		const outbox = await f.migration.query(
+			"SELECT type FROM tenancy.outbox_events WHERE id=$1",
+			[results[0].auditReference],
+		);
+		expect(outbox.rows).toEqual([{ type: "seats.capacity_changed" }]);
+
+		const web = new Pool({ connectionString: f.env.DATABASE_URL });
+		try {
+			const { rows } = await web.query(
+				"SELECT has_column_privilege('tenancy.seat_capacities','capacity','UPDATE') AS allowed",
+			);
+			expect(rows[0].allowed).toBe(false);
+			await expect(
+				web.query("SELECT backoffice.set_seat_capacity($1,$2,$3,$4,$5)", [
+					f.organizationId,
+					50,
+					randomUUID(),
+					"TEST-1",
+					randomUUID(),
+				]),
+			).rejects.toMatchObject({ code: "42501" });
+		} finally {
+			await web.end();
+		}
 	});
 
 	it("keeps admission durable across failures and source-header changes", async () => {
@@ -190,10 +308,11 @@ describe("restricted Backoffice metadata boundary", () => {
 			}),
 		).rejects.toThrow();
 		await f.migration.query(
-			"UPDATE backoffice.grants SET expires_at=clock_timestamp()+interval '1 hour'",
+			"UPDATE backoffice.grants SET expires_at=clock_timestamp()+interval '1 hour' WHERE user_id=$1",
+			[f.operatorId],
 		);
 		await f.migration.query(
-			"REVOKE INSERT ON backoffice.audit_events FROM saas_cook_bo_query",
+			"REVOKE INSERT(id,actor_id,action,target_id,case_reference,outcome,epoch) ON backoffice.audit_events FROM saas_cook_bo_query",
 		);
 		try {
 			await expect(
@@ -204,7 +323,7 @@ describe("restricted Backoffice metadata boundary", () => {
 			).rejects.toThrow();
 		} finally {
 			await f.migration.query(
-				"GRANT INSERT ON backoffice.audit_events TO saas_cook_bo_query",
+				"GRANT INSERT(id,actor_id,action,target_id,case_reference,outcome,epoch) ON backoffice.audit_events TO saas_cook_bo_query",
 			);
 		}
 		await f.control.query(
@@ -262,7 +381,8 @@ describe("restricted Backoffice metadata boundary", () => {
 				).rows[0].n,
 			).toBe(0);
 			await f.migration.query(
-				"UPDATE backoffice.grants SET expires_at=clock_timestamp()+interval '1 hour'",
+				"UPDATE backoffice.grants SET expires_at=clock_timestamp()+interval '1 hour' WHERE user_id=$1",
+				[f.operatorId],
 			);
 			let entered: () => void = () => {};
 			const started = new Promise<void>((r) => {

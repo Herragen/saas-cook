@@ -5,13 +5,17 @@ import {
 	type Locale,
 	resolveLocale,
 } from "@saas-cook/api-contracts/inputs/common";
+import {
+	accountSessionInventory,
+	revokeAccountSessionInput,
+} from "@saas-cook/api-contracts/inputs/identity";
 import { identitySchema } from "@saas-cook/db/schema";
 import { enqueueIdentityEmail } from "@saas-cook/email";
 import { logEvent } from "@saas-cook/observability";
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
-import { APIError } from "better-auth/api";
-import { hashPassword } from "better-auth/crypto";
+import { APIError, createAuthMiddleware } from "better-auth/api";
+import { hashPassword, verifyPassword } from "better-auth/crypto";
 import { magicLink, twoFactor } from "better-auth/plugins";
 import { drizzle } from "drizzle-orm/node-postgres";
 import type { Pool, PoolClient } from "pg";
@@ -99,14 +103,31 @@ export function safeDestination(value: string, origin: string) {
 	}
 	throw new Error("Unsafe destination");
 }
+class FreshAssuranceError extends Error {
+	constructor(readonly mfa: boolean) {
+		super("Fresh permitted authentication required");
+	}
+}
+
+/**
+ * Checks the verified session's five-minute authentication window.
+ * @param session - Current server-verified identity and authentication time.
+ * @param options - Require MFA for the action or supply a clock for verification.
+ * @throws FreshAssuranceError when the authentication is stale or lacks required MFA.
+ */
 export function requireFreshAssurance(
 	session: SessionIdentity,
 	options: { mfa?: boolean; now?: Date } = {},
 ) {
 	const age =
 		(options.now ?? new Date()).getTime() - session.authenticatedAt.getTime();
-	if (age < 0 || age > 300000 || (options.mfa && !session.mfa))
-		throw new Error("Fresh permitted authentication required");
+	if (
+		!Number.isFinite(age) ||
+		age < 0 ||
+		age > 300000 ||
+		(options.mfa && !session.mfa)
+	)
+		throw new FreshAssuranceError(options.mfa === true);
 }
 /** Compatibility constructor: runtime mounting additionally requires independent recovery readiness. */
 export function createIdentityAdapter(
@@ -263,7 +284,8 @@ SELECT id FROM identity.rate_limit WHERE last_request<$1 ORDER BY last_request F
 		session: {
 			expiresIn: 86400 * 7,
 			updateAge: 3600,
-			freshAge: 300,
+			// Sensitive routes check verified authentication time at the app boundary.
+			freshAge: 0,
 			cookieCache: { enabled: false },
 			additionalFields: {
 				authenticationMethod: {
@@ -385,9 +407,32 @@ SELECT id FROM identity.rate_limit WHERE last_request<$1 ORDER BY last_request F
 			},
 		],
 	});
-	function providerFor(database: PoolClient) {
+	function providerFor(database: PoolClient, verifiedEnrollmentUser?: string) {
 		return betterAuth({
 			...auth.options,
+			...(verifiedEnrollmentUser && {
+				hooks: {
+					before: createAuthMiddleware(async (ctx) => {
+						if (ctx.path !== "/two-factor/enable") return;
+						const adapter = ctx.context.internalAdapter;
+						// A verified passkey supplies proof of identity for this enrollment.
+						// Keep the provider's setup and encryption, scoped to this user and route.
+						return {
+							context: {
+								context: {
+									internalAdapter: {
+										...adapter,
+										findCredentialAccount: (userId: string) =>
+											userId === verifiedEnrollmentUser
+												? Promise.resolve(null)
+												: adapter.findCredentialAccount(userId),
+									},
+								},
+							},
+						};
+					}),
+				},
+			}),
 			rateLimit: {
 				...auth.options.rateLimit,
 				customStorage: providerRateLimit(database),
@@ -798,7 +843,11 @@ CASE WHEN pg_input_is_valid(value,'jsonb') THEN value::jsonb->>'userId'=$1 OR va
 	): Promise<Response> {
 		const url = new URL(request.url);
 		if (
-			["/api/auth/personal-settings", "/api/auth/avatar"].includes(url.pathname)
+			[
+				"/api/auth/personal-settings",
+				"/api/auth/personal-settings/region",
+				"/api/auth/avatar",
+			].includes(url.pathname)
 		)
 			return personalSettings.handle(request);
 		const route = url.pathname.replace(/^\/api\/auth/, "");
@@ -1047,12 +1096,21 @@ CASE WHEN pg_input_is_valid(value,'jsonb') THEN value::jsonb->>'userId'=$1 OR va
 					}
 					return new Response(result.body, { status: result.status, headers });
 				}
-				if (!allowed.has(route) && route !== "/revoke-passkey")
+				const passwordConfirmation = route === "/reauthenticate/password";
+				if (
+					!allowed.has(route) &&
+					route !== "/revoke-passkey" &&
+					!passwordConfirmation
+				)
 					return json({ error: "Not found" }, 404);
+				const passkeyConfirmation =
+					route === "/passkey/verify-authentication" &&
+					request.headers.get("x-saas-cook-reauthenticate") === "1";
 				const anonymous =
-					route === "/sign-in/email" ||
-					route === "/passkey/generate-authenticate-options" ||
-					route === "/passkey/verify-authentication";
+					!passkeyConfirmation &&
+					(route === "/sign-in/email" ||
+						route === "/passkey/generate-authenticate-options" ||
+						route === "/passkey/verify-authentication");
 				let passwordUser: string | undefined;
 				if (route === "/sign-in/email") {
 					const parsed = z
@@ -1111,6 +1169,31 @@ CASE WHEN pg_input_is_valid(value,'jsonb') THEN value::jsonb->>'userId'=$1 OR va
 				}
 				if (!anonymous && !actor)
 					return json({ error: "Authentication required" }, 401);
+				const revokeSession = route === "/revoke-session";
+				const revocation = revokeSession
+					? revokeAccountSessionInput.safeParse(body)
+					: undefined;
+				if (revocation) {
+					if (request.method !== "POST")
+						return json({ error: "Method not allowed" }, 405);
+					if (!revocation.success) return json({ error: "Invalid input" }, 400);
+					if (actor && !(await throttle(`revoke-session:${actor.userId}`, 60)))
+						return json({ error: "Try again later" }, 429);
+				}
+				if (
+					passwordConfirmation &&
+					(!actor ||
+						request.method !== "POST" ||
+						actor.twoFactorEnabled ||
+						actor.mfa)
+				)
+					return json({ error: "Use a security factor" }, 403);
+				if (
+					passwordConfirmation &&
+					actor &&
+					!(await throttle(`password-confirmation:${actor.userId}`, 5))
+				)
+					return json({ error: "Try again later" }, 429);
 				stage = "assurance";
 				if (
 					actor &&
@@ -1158,7 +1241,11 @@ CASE WHEN pg_input_is_valid(value,'jsonb') THEN value::jsonb->>'userId'=$1 OR va
 								)
 							).rows[0]?.user_id
 						: undefined;
-				if (route === "/passkey/verify-authentication" && !credentialUser)
+				if (
+					route === "/passkey/verify-authentication" &&
+					(!credentialUser ||
+						(passkeyConfirmation && credentialUser !== actor?.userId))
+				)
 					return json({ error: "Authentication failed" }, 401);
 				const lockedUser = actor?.userId ?? credentialUser ?? passwordUser;
 				stage = "fence";
@@ -1167,18 +1254,21 @@ CASE WHEN pg_input_is_valid(value,'jsonb') THEN value::jsonb->>'userId'=$1 OR va
 				try {
 					if (guard) {
 						await guard.query("BEGIN");
-						const exclusive = [
-							"/sign-out",
-							"/revoke-session",
-							"/revoke-sessions",
-							"/revoke-other-sessions",
-							"/passkey/verify-registration",
-							"/two-factor/enable",
-							"/two-factor/disable",
-							"/two-factor/generate-backup-codes",
-							"/two-factor/verify-totp",
-							"/two-factor/verify-backup-code",
-						].includes(route);
+						const exclusive =
+							passwordConfirmation ||
+							passkeyConfirmation ||
+							[
+								"/sign-out",
+								"/revoke-session",
+								"/revoke-sessions",
+								"/revoke-other-sessions",
+								"/passkey/verify-registration",
+								"/two-factor/enable",
+								"/two-factor/disable",
+								"/two-factor/generate-backup-codes",
+								"/two-factor/verify-totp",
+								"/two-factor/verify-backup-code",
+							].includes(route);
 						await guard.query(
 							exclusive
 								? "SELECT pg_advisory_xact_lock(hashtextextended('user:'||$1,0))"
@@ -1210,6 +1300,14 @@ CASE WHEN pg_input_is_valid(value,'jsonb') THEN value::jsonb->>'userId'=$1 OR va
 							if (route === "/sign-in/email") await hashPassword(body.password);
 							throw new Error("Identity unavailable");
 						}
+						if (
+							actor &&
+							(passwordConfirmation ||
+								passkeyConfirmation ||
+								revokeSession ||
+								route === "/list-sessions")
+						)
+							await assertCurrent(actor);
 						if (actor && credentialMutation) {
 							await assertCurrent(actor);
 							requireFreshAssurance(actor, {
@@ -1249,9 +1347,60 @@ CASE WHEN pg_input_is_valid(value,'jsonb') THEN value::jsonb->>'userId'=$1 OR va
 					}
 					// Bind every provider query to this already-fenced transaction. A session
 					// trigger must not reacquire its user lock on a second pooled connection.
-					const provider = guard ? providerFor(guard) : auth;
+					const verifiedEnrollmentUser =
+						route === "/two-factor/enable" &&
+						actor?.method === "passkey" &&
+						actor.userVerified &&
+						actor.mfa &&
+						body?.password === undefined
+							? actor.userId
+							: undefined;
+					const provider = guard
+						? providerFor(guard, verifiedEnrollmentUser)
+						: auth;
 					stage = "provider";
-					result = await provider.handler(request);
+					if (passwordConfirmation && guard && actor) {
+						const password = z
+							.string()
+							.min(1)
+							.max(128)
+							.safeParse(body.password);
+						const { rows } = await guard.query<{ password: string }>(
+							"SELECT password FROM identity.account WHERE user_id=$1 AND account_id=$1 AND provider_id='credential' AND password IS NOT NULL",
+							[actor.userId],
+						);
+						const hash = rows[0]?.password;
+						if (
+							!password.success ||
+							!hash ||
+							!(await verifyPassword({ hash, password: password.data }))
+						)
+							result = json({ error: "Verification failed" }, 400);
+						else {
+							// Use the same clock as the assurance check after confirmation.
+							await guard.query(
+								"UPDATE identity.session SET authentication_method='password',authenticated_at=$2,user_verified=false WHERE id=$1",
+								[actor.sessionId, new Date()],
+							);
+							result = json({ status: true });
+						}
+					} else if (revocation?.success && guard && actor) {
+						await guard.query(
+							"DELETE FROM identity.session WHERE id=$1 AND user_id=$2",
+							[revocation.data.sessionId, actor.userId],
+						);
+						result = json({ status: true });
+					} else result = await provider.handler(request);
+					if (passkeyConfirmation && guard && actor && result.ok) {
+						// The provider has issued a replacement. Revoke the old session
+						// in the same transaction before returning the new cookie.
+						const previous = await guard.query(
+							"DELETE FROM identity.session WHERE id=$1 AND user_id=$2 AND expires_at>clock_timestamp()",
+							[actor.sessionId, actor.userId],
+						);
+						if (previous.rowCount !== 1)
+							throw new Error("Session no longer active");
+					}
 					if (route === "/sign-in/email" && !result.ok)
 						result = json({ error: "Invalid email or password" }, 401);
 					if (
@@ -1277,6 +1426,30 @@ CASE WHEN pg_input_is_valid(value,'jsonb') THEN value::jsonb->>'userId'=$1 OR va
 				const headers = new Headers(result.headers);
 				for (const [key, value] of Object.entries(protectedHeaders))
 					headers.set(key, value);
+				if (
+					result.ok &&
+					headers.get("content-type")?.startsWith("application/json")
+				) {
+					const payload = await result.json();
+					headers.delete("content-length");
+					if (route === "/list-sessions")
+						return Response.json(accountSessionInventory.parse(payload), {
+							status: result.status,
+							headers,
+						});
+					// Browser authentication uses the signed HttpOnly cookie. Provider
+					// sign-in and session responses can also include raw session tokens.
+					if (
+						payload &&
+						typeof payload === "object" &&
+						!Array.isArray(payload)
+					) {
+						delete payload.token;
+						if (payload.session && typeof payload.session === "object")
+							delete payload.session.token;
+					}
+					return Response.json(payload, { status: result.status, headers });
+				}
 				return new Response(result.body, { status: result.status, headers });
 			});
 		} catch (error) {
@@ -1306,6 +1479,14 @@ CASE WHEN pg_input_is_valid(value,'jsonb') THEN value::jsonb->>'userId'=$1 OR va
 						? "type_error"
 						: "internal";
 			failure.diagnostic = `${stage}.${cause}`;
+			if (error instanceof FreshAssuranceError)
+				return json(
+					{
+						code: error.mfa ? "MFA_REQUIRED" : "ASSURANCE",
+						error: "Fresh permitted authentication required",
+					},
+					403,
+				);
 			if (stage === "readiness")
 				return json({ error: "Identity unavailable" }, 503);
 			if (route === "/sign-in/email")

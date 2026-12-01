@@ -2,6 +2,7 @@ import { createHmac, randomUUID } from "node:crypto";
 import { expect, type Page, test } from "@playwright/test";
 import { createSmtpTransport, deliverIdentityEmails } from "@saas-cook/email";
 import { Pool } from "pg";
+import { seedSeatCapacity } from "./dashboard-helpers";
 
 const password = "Browser test password 2026!";
 const mailpit = process.env.MAILPIT_HTTP_URL ?? "http://127.0.0.1:8026";
@@ -217,6 +218,23 @@ function authenticatorCode(uri: string) {
 		.padStart(6, "0");
 }
 
+async function ageSessionAssurance(page: Page) {
+	const { session } = await (
+		await page.request.get("/api/auth/get-session")
+	).json();
+	const identityPool = new Pool({
+		connectionString: process.env.IDENTITY_DATABASE_URL,
+	});
+	try {
+		await identityPool.query(
+			"UPDATE identity.session SET authenticated_at=now()-interval '6 minutes' WHERE id=$1",
+			[session.id],
+		);
+	} finally {
+		await identityPool.end();
+	}
+}
+
 async function passwordSignIn(
 	page: Page,
 	email: string,
@@ -235,10 +253,39 @@ test("password registration, sign-in, localized reset, and preserved MFA recover
 	const newPassword = "Replacement browser password 2026!";
 	await signUp(page, email);
 	await page.getByRole("tab", { name: "Security", exact: true }).click();
-	await page.getByLabel("Current password", { exact: true }).fill(password);
-	await page
-		.getByRole("button", { name: "Set up authenticator", exact: true })
-		.click();
+	const startSetup = page.getByRole("button", {
+		name: "Set up authenticator",
+		exact: true,
+	});
+	await expect(
+		page.getByLabel("Current password", { exact: true }),
+	).toHaveCount(0);
+	await startSetup.click();
+	const enrollment = page.getByRole("dialog", {
+		name: "Confirm your identity",
+	});
+	await expect(enrollment).toBeVisible();
+	await expect(page.locator("code")).toHaveCount(0);
+	await enrollment.getByRole("button", { name: "Cancel", exact: true }).click();
+	await expect(startSetup).toBeFocused();
+	await expect(page.locator("code")).toHaveCount(0);
+	await startSetup.click();
+	await enrollment.getByRole("button", { name: "Use your password" }).click();
+	const confirmationPassword = enrollment.getByLabel("Password", {
+		exact: true,
+	});
+	await confirmationPassword.fill("Wrong browser password 2026!");
+	await confirmationPassword.press("Enter");
+	await expect(enrollment.getByRole("alert")).toContainText(
+		"Verification failed",
+	);
+	await expect(page.locator("code")).toHaveCount(0);
+	await confirmationPassword.fill(password);
+	await confirmationPassword.press("Enter");
+	await expect(enrollment).not.toBeVisible();
+	await expect(
+		page.getByRole("heading", { name: "Authenticator app" }),
+	).toBeFocused();
 	await expect(page.locator("code")).toContainText("otpauth://");
 	const uri = await page.locator("code").innerText();
 	const recoveryCodes = (await page.locator("pre").innerText())
@@ -251,9 +298,16 @@ test("password registration, sign-in, localized reset, and preserved MFA recover
 	await expect(
 		page.getByRole("button", { name: "Disable authenticator", exact: true }),
 	).toBeVisible();
+	await expect(
+		page.getByLabel("Verification code", { exact: true }),
+	).toHaveCount(0);
+	await expect(
+		page.getByText("Use a recovery code", { exact: true }),
+	).toHaveCount(0);
 	await page
 		.getByRole("tab", { name: "Account identity", exact: true })
 		.click();
+	await page.getByRole("tab", { name: "Sessions", exact: true }).click();
 	await page.getByRole("button", { name: "Sign out", exact: true }).click();
 	await passwordSignIn(page, email, password);
 	await expect(page.getByRole("main").getByRole("alert")).toContainText(
@@ -274,6 +328,55 @@ test("password registration, sign-in, localized reset, and preserved MFA recover
 	await expect(
 		page.getByRole("heading", { name: "Organizations", exact: true }),
 	).toBeVisible();
+
+	const origin = new URL(page.url()).origin;
+	const created = await page.request.post("/api/v1/organizations", {
+		headers: { Origin: origin },
+		data: {
+			name: "MFA policy test",
+			slug: `mfa-${randomUUID()}`,
+			operationKey: randomUUID(),
+		},
+	});
+	expect(created.status()).toBe(200);
+	const { id: orgId } = await created.json();
+	const endpoint = `/api/v1/organizations/${orgId}`;
+	await page.goto(`/en/organizations/${orgId}#security`);
+	await page
+		.getByLabel("Require MFA for every member", { exact: true })
+		.check();
+	await ageSessionAssurance(page);
+	await page
+		.getByRole("button", { name: "Save security policy", exact: true })
+		.click();
+	const confirmChange = page.getByRole("button", {
+		name: "Confirm change",
+		exact: true,
+	});
+	await confirmChange.click();
+	const factor = page.getByRole("dialog", { name: "Confirm your identity" });
+	await expect(factor.getByLabel("Authenticator code")).toBeFocused();
+	await factor.getByRole("button", { name: "Use a recovery code" }).click();
+	await factor.getByLabel("Recovery code", { exact: true }).fill("invalid");
+	await factor.getByRole("button", { name: "Verify", exact: true }).click();
+	await expect(factor.getByRole("alert")).toContainText("Verification failed");
+	await factor
+		.getByLabel("Recovery code", { exact: true })
+		.fill(recoveryCodes.at(-1) as string);
+	await factor.getByRole("button", { name: "Verify", exact: true }).click();
+	await expect(factor).not.toBeVisible();
+	await expect(confirmChange).toBeFocused();
+	expect(
+		(await (await page.request.get(endpoint)).json()).organization
+			.securityPolicy.requireMfa,
+	).toBe(false);
+	await confirmChange.click();
+	await expect(page.getByRole("status")).toContainText("Saved");
+	expect(
+		(await (await page.request.get(endpoint)).json()).organization
+			.securityPolicy.requireMfa,
+	).toBe(true);
+	await page.goto("/en/account#organizations");
 
 	const resetContext = await browser.newContext();
 	const reset = await resetContext.newPage();
@@ -418,6 +521,9 @@ test("real registration, scanner confirmation, two memberships, per-tab isolatio
 	const link = await signUp(page, email);
 	await page.getByRole("tab", { name: "Organizations", exact: true }).click();
 	await page
+		.getByRole("button", { name: "New organization", exact: true })
+		.click();
+	await page
 		.getByLabel("Organization name", { exact: true })
 		.fill(`North ${id}`);
 	await page.getByLabel("URL name", { exact: true }).fill(`north-${id}`);
@@ -444,6 +550,9 @@ test("real registration, scanner confirmation, two memberships, per-tab isolatio
 	await page.getByRole("link", { name: "Account", exact: true }).click();
 	await page.getByRole("tab", { name: "Organizations", exact: true }).click();
 	await page
+		.getByRole("button", { name: "New organization", exact: true })
+		.click();
+	await page
 		.getByLabel("Organization name", { exact: true })
 		.fill(`South ${id}`);
 	await page.getByLabel("URL name", { exact: true }).fill(`south-${id}`);
@@ -453,6 +562,38 @@ test("real registration, scanner confirmation, two memberships, per-tab isolatio
 	await expect(
 		page.getByRole("heading", { name: `South ${id}`, exact: true }),
 	).toBeVisible();
+	const directory = await context.newPage();
+	try {
+		await directory.goto("/en/account#organizations");
+		const search = directory.getByRole("searchbox", {
+			name: "Search organizations",
+		});
+		const northRow = directory.getByRole("link", {
+			name: new RegExp(`North ${id}`),
+		});
+		const southRow = directory.getByRole("link", {
+			name: new RegExp(`South ${id}`),
+		});
+		await expect(northRow).toBeVisible();
+		await expect(southRow).toBeVisible();
+		await search.fill(`  NORTH ${id}  `);
+		await expect(northRow).toBeVisible();
+		await expect(southRow).toHaveCount(0);
+		await search.fill(`south-${id}`);
+		await expect(southRow).toBeVisible();
+		await expect(northRow).toHaveCount(0);
+		await search.fill("no-matching-organization");
+		await expect(directory.getByRole("status")).toContainText(
+			"No matching organizations",
+		);
+		await directory.getByRole("button", { name: "Clear search" }).click();
+		await expect(search).toHaveValue("");
+		await expect(northRow).toBeVisible();
+		await expect(southRow).toBeVisible();
+	} finally {
+		await directory.close();
+	}
+
 	const northTab = await context.newPage();
 	await northTab.goto(north);
 	await expect(
@@ -516,6 +657,7 @@ test("real browser WebAuthn enrollment and passwordless sign-in", async ({
 	await page
 		.getByRole("tab", { name: "Account identity", exact: true })
 		.click();
+	await page.getByRole("tab", { name: "Sessions", exact: true }).click();
 	await page.getByRole("button", { name: "Sign out", exact: true }).click();
 	await expect(
 		page.getByRole("heading", {
@@ -529,6 +671,46 @@ test("real browser WebAuthn enrollment and passwordless sign-in", async ({
 	await expect(
 		page.getByRole("heading", { name: "Your account", exact: true }),
 	).toBeVisible();
+	await page.getByRole("tab", { name: "Privacy", exact: true }).click();
+	const { session: previousSession } = await (
+		await page.request.get("/api/auth/get-session")
+	).json();
+	await ageSessionAssurance(page);
+	await page
+		.getByRole("button", { name: "Check ownership", exact: true })
+		.click();
+	const challenge = page.getByRole("dialog", { name: "Confirm your identity" });
+	await challenge
+		.getByRole("button", { name: "Use a passkey", exact: true })
+		.click();
+	await expect(challenge).not.toBeVisible();
+	await expect(
+		page.getByText("No ownership blockers.", { exact: false }),
+	).toBeVisible();
+	const { session: verifiedSession } = await (
+		await page.request.get("/api/auth/get-session")
+	).json();
+	expect(verifiedSession.id).not.toBe(previousSession.id);
+	const activeSessions = await page.request.get("/api/auth/list-sessions");
+	expect(activeSessions.ok()).toBe(true);
+	expect(await activeSessions.json()).toMatchObject([
+		{ id: verifiedSession.id },
+	]);
+	await page.getByRole("tab", { name: "Security", exact: true }).click();
+	await expect(
+		page.getByLabel("Current password", { exact: true }),
+	).toHaveCount(0);
+	await page.getByRole("button", { name: "Set up authenticator" }).click();
+	await expect(challenge).toBeVisible();
+	await expect(page.locator("code")).toHaveCount(0);
+	await challenge
+		.getByRole("button", { name: "Use a passkey", exact: true })
+		.click();
+	await expect(challenge).not.toBeVisible();
+	await expect(page.locator("code")).toContainText("otpauth://");
+	await page
+		.getByRole("tab", { name: "Account identity", exact: true })
+		.click();
 	await page.setViewportSize({ width: 390, height: 844 });
 	await page.screenshot({
 		path: testInfo.outputPath("account-mobile.png"),
@@ -558,6 +740,9 @@ for (const outgoingRole of ["member", "inactive"] as const) {
 				.getByRole("tab", { name: "Organizations", exact: true })
 				.click();
 			await page
+				.getByRole("button", { name: "New organization", exact: true })
+				.click();
+			await page
 				.getByLabel("Organization name", { exact: true })
 				.fill(`Transfer ${id}`);
 			await page.getByLabel("URL name", { exact: true }).fill(`transfer-${id}`);
@@ -572,6 +757,8 @@ for (const outgoingRole of ["member", "inactive"] as const) {
 			const origin = new URL(page.url()).origin;
 			const endpoint = `${origin}/api/v1/organizations/${organizationId}`;
 			expect((await page.request.get(endpoint)).status()).toBe(200);
+			if (!organizationId) throw new Error("Organization ID missing");
+			await seedSeatCapacity(organizationId, 5);
 			expect(
 				(await recipient.request.get(`${endpoint}/summary`)).status(),
 			).toBe(403);
@@ -822,6 +1009,7 @@ for (const outgoingRole of ["member", "inactive"] as const) {
 				.getByRole("dialog")
 				.getByRole("button", { name: "Confirm change", exact: true })
 				.click();
+			await expect(recipient.getByRole("dialog")).not.toBeVisible();
 			await expect(team).toHaveCount(0);
 			expect(
 				(await (await recipient.request.get(endpoint)).json()).teams,
@@ -840,6 +1028,9 @@ test("Project dashboard detects conflicts, filters archives and hides deleted pr
 	await signUp(page, `browser-project-${id}@example.test`);
 	await page.getByRole("tab", { name: "Organizations", exact: true }).click();
 	await page
+		.getByRole("button", { name: "New organization", exact: true })
+		.click();
+	await page
 		.getByLabel("Organization name", { exact: true })
 		.fill(`Projects ${id}`);
 	await page.getByLabel("URL name", { exact: true }).fill(`projects-${id}`);
@@ -857,7 +1048,7 @@ test("Project dashboard detects conflicts, filters archives and hides deleted pr
 		page.getByText("Loading projects…", { exact: true }),
 	).toHaveCount(0);
 	await page.getByRole("button", { name: "New project", exact: true }).click();
-	const editor = page.getByRole("region", { name: "New project", exact: true });
+	const editor = page.getByRole("dialog", { name: "New project", exact: true });
 	await editor
 		.getByRole("button", { name: "Create project", exact: true })
 		.click();
@@ -969,7 +1160,7 @@ test("Project dashboard detects conflicts, filters archives and hides deleted pr
 	).toBeVisible();
 	await page.getByLabel("Search projects", { exact: true }).fill("Website");
 	await expect(card).toBeVisible();
-	await page.getByLabel("Language", { exact: true }).selectOption("es");
+	await page.goto(page.url().replace("/en/", "/es/"));
 	await expect(
 		page.getByRole("heading", { name: "Proyectos", exact: true }),
 	).toBeVisible();

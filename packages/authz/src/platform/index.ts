@@ -3,17 +3,20 @@ import type { Pool, PoolClient } from "pg";
 import { assertBinding, getPublication } from "../control";
 import { fgaRequest } from "../fga";
 
-/** Separate immutable model: only exact organization metadata readers; no customer relation. */
+/** Separate immutable model: only exact organization reader and administrator scopes; no customer relation. */
 export const operatorModel = {
 	schema_version: "1.1",
 	type_definitions: [
 		{ type: "operator" },
 		{
 			type: "organization",
-			relations: { reader: { this: {} } },
+			relations: { reader: { this: {} }, administrator: { this: {} } },
 			metadata: {
 				relations: {
 					reader: { directly_related_user_types: [{ type: "operator" }] },
+					administrator: {
+						directly_related_user_types: [{ type: "operator" }],
+					},
 				},
 			},
 		},
@@ -116,6 +119,7 @@ export async function checkOperator(
 		organizationId: string;
 		installationId: string;
 		environment: string;
+		permission?: "reader" | "administrator";
 	},
 ) {
 	const namespace = createHash("sha256")
@@ -129,13 +133,14 @@ export async function checkOperator(
 		.digest("hex");
 	const user = `operator:${namespace}`,
 		object = `organization:${namespace}`;
+	const relation = input.permission ?? "reader";
 	const response = await fgaRequest<{ allowed?: boolean }>(
 		fgaUrl,
 		`/stores/${publication.storeId}/check`,
 		{
 			authorization_model_id: publication.modelId,
-			tuple_key: { user, relation: "reader", object },
-			contextual_tuples: { tuple_keys: [{ user, relation: "reader", object }] },
+			tuple_key: { user, relation, object },
+			contextual_tuples: { tuple_keys: [{ user, relation, object }] },
 			consistency: "HIGHER_CONSISTENCY",
 		},
 		"POST",

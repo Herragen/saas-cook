@@ -11,7 +11,10 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { Pool } from "pg";
 import { expect, it } from "vitest";
-import { dropTestDatabase } from "../../../testing/src/database";
+import {
+	captureMigrationRows,
+	dropTestDatabase,
+} from "../../../testing/src/database";
 import { runMigrations } from "../migrate";
 
 it("upgrades the populated 0009 predecessor for Phase 5 without changing identity, Project, history or readiness; replays safely", async () => {
@@ -95,9 +98,11 @@ it("upgrades the populated 0009 predecessor for Phase 5 without changing identit
 			"INSERT INTO tenancy.seat_capacities(organization_id,capacity,occupied) VALUES($1,7,1)",
 			[org],
 		);
-		const identities = (
-			await migrator.query('SELECT * FROM identity."user" ORDER BY id')
-		).rows;
+		const identities = await captureMigrationRows(
+			migrator,
+			'identity."user"',
+			"id",
+		);
 		const memberships = (
 			await migrator.query("SELECT * FROM tenancy.memberships ORDER BY user_id")
 		).rows;
@@ -109,18 +114,17 @@ it("upgrades the populated 0009 predecessor for Phase 5 without changing identit
 			"authorization_revisions",
 			"seat_capacities",
 		];
+		const databasePool = migrator;
 		const before = await Promise.all(
-			tables.map((table) => migrator?.query(`SELECT * FROM tenancy.${table}`)),
+			tables.map((table) =>
+				captureMigrationRows(databasePool, `tenancy.${table}`),
+			),
 		);
 		await runMigrations({ databaseUrl: url.href });
 		await runMigrations({ databaseUrl: url.href });
-		for (let i = 0; i < tables.length; i++)
-			expect(
-				(await migrator.query(`SELECT * FROM tenancy.${tables[i]}`)).rows,
-			).toEqual(before[i]?.rows);
-		expect(
-			(await migrator.query('SELECT * FROM identity."user" ORDER BY id')).rows,
-		).toEqual(identities);
+		for (const snapshot of before)
+			expect(await snapshot.read()).toEqual(snapshot.rows);
+		expect(await identities.read()).toEqual(identities.rows);
 		const upgraded = (
 			await migrator.query("SELECT * FROM tenancy.memberships ORDER BY user_id")
 		).rows;

@@ -3,10 +3,10 @@ import { publicConfig } from "@saas-cook/config/client";
 import { readDashboardFeatures } from "@saas-cook/config/server";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { NextIntlClientProvider } from "next-intl";
 import { getMessages, setRequestLocale } from "next-intl/server";
 import type { ReactNode } from "react";
 import { DashboardBrand } from "../../components/dashboard-shell";
+import { PersonalIntlProvider } from "../../components/personal-intl-provider";
 import { ThemeDocument } from "../../components/theme-document";
 import { isLocale } from "../../i18n/locales";
 
@@ -29,10 +29,9 @@ export default async function LocaleLayout({
 	setRequestLocale(locale);
 	return (
 		<ThemeDocument locale={locale}>
-			<NextIntlClientProvider
+			<PersonalIntlProvider
 				locale={locale}
 				messages={await getMessages({ locale })}
-				timeZone="UTC"
 			>
 				<DashboardBrand
 					name={publicConfig(process.env).appName}
@@ -40,7 +39,7 @@ export default async function LocaleLayout({
 				>
 					{children}
 				</DashboardBrand>
-			</NextIntlClientProvider>
+			</PersonalIntlProvider>
 		</ThemeDocument>
 	);
 }
