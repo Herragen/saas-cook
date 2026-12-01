@@ -57,7 +57,7 @@ export class TenancyError extends Error {
 			| "EXPIRED"
 			| "LAST_OWNER"
 			| "INVALID",
-		message = code,
+		message: string = code,
 	) {
 		super(message);
 		this.name = "TenancyError";
@@ -256,7 +256,8 @@ function policy(actor: TenantActor, org: OrganizationRow) {
 		throw new TenancyError("DENIED");
 }
 function reauthenticate(actor: TenantActor) {
-	if (!fresh(actor.authenticatedAt)) throw new TenancyError("DENIED");
+	if (!fresh(actor.authenticatedAt))
+		throw new TenancyError("DENIED", "ASSURANCE");
 }
 function control(
 	principal: ControlPrincipal,
@@ -1477,27 +1478,28 @@ export function createTenancyService(
 				requiredAuthMethod: null | "passkey";
 			},
 		) {
-			reauthenticate(actor);
 			if (
-				!actor.mfa ||
-				(input.requiredAuthMethod !== null &&
-					input.requiredAuthMethod !== "passkey")
+				input.requiredAuthMethod !== null &&
+				input.requiredAuthMethod !== "passkey"
 			)
-				throw new TenancyError("DENIED");
+				throw new TenancyError("INVALID");
 			return withTenantTransaction(
 				pool,
 				orgId,
 				[actor.userId],
 				true,
 				async (client) => {
-					const org = await authorized(client, actor, orgId, "transfer");
-					reauthenticate(actor);
-					policy(actor, {
-						...org,
-						require_mfa: input.requireMfa,
-						accept_passkey_mfa: input.acceptPasskeyMfa,
-						required_auth_method: input.requiredAuthMethod,
-					});
+					await authorized(client, actor, orgId, "transfer");
+					if (
+						!fresh(actor.authenticatedAt) ||
+						!actor.mfa ||
+						(input.requiredAuthMethod === "passkey" &&
+							actor.method !== "passkey") ||
+						(input.requireMfa &&
+							!input.acceptPasskeyMfa &&
+							actor.method === "passkey")
+					)
+						throw new TenancyError("DENIED", "ASSURANCE");
 					await client.query(
 						"UPDATE tenancy.organizations SET require_mfa=$2,accept_passkey_mfa=$3,required_auth_method=$4 WHERE id=$1",
 						[

@@ -85,14 +85,10 @@ export const accountMessages = {
 		lastOwnerDenied:
 			"The final owner cannot be deactivated. Transfer ownership first.",
 		conflict: "This record changed. Refresh before trying again.",
-		policyAssurance:
-			"Changing organization security requires recent MFA. Authenticate on your account page first.",
 		requireMfa: "Require MFA for every member",
 		acceptPasskeyMfa: "Accept verified passkeys as MFA",
 		passkeyOnly: "Require passkey authentication",
 		savePolicy: "Save security policy",
-		seatCapacity: "Local seat capacity",
-		saveCapacity: "Save capacity",
 		recover: "Recover account access",
 		recoveryHelp:
 			"Recovery starts with an email link. If you enrolled an authenticator, use its code or a saved recovery code to complete sign-in. Existing passkeys require a verified factor before replacement.",
@@ -126,8 +122,7 @@ export const accountMessages = {
 		slug: "URL name",
 		open: "Open",
 		loading: "Loading…",
-		failed:
-			"This action could not be completed. Check your access, reauthenticate if needed, and try again.",
+		failed: "Couldn’t complete the action. Try again.",
 		unavailable:
 			"Account services are temporarily unavailable. Please try again shortly.",
 		saved: "Saved.",
@@ -280,14 +275,10 @@ export const accountMessages = {
 			"No puedes desactivar al último propietario. Transfiere primero la propiedad.",
 		conflict:
 			"El registro ha cambiado. Actualiza antes de intentarlo de nuevo.",
-		policyAssurance:
-			"Cambiar la seguridad requiere MFA reciente. Autentícate primero en tu cuenta.",
 		requireMfa: "Exigir MFA a cada miembro",
 		acceptPasskeyMfa: "Aceptar claves de acceso verificadas como MFA",
 		passkeyOnly: "Exigir autenticación con clave de acceso",
 		savePolicy: "Guardar política de seguridad",
-		seatCapacity: "Capacidad local de plazas",
-		saveCapacity: "Guardar capacidad",
 		recover: "Recuperar acceso",
 		recoveryHelp:
 			"La recuperación empieza con un enlace por correo. Si configuraste un autenticador, usa su código o un código de recuperación guardado para completar el acceso. Reemplazar claves existentes requiere un factor verificado.",
@@ -321,8 +312,7 @@ export const accountMessages = {
 		slug: "Nombre para la URL",
 		open: "Abrir",
 		loading: "Cargando…",
-		failed:
-			"No se pudo completar la acción. Comprueba tu acceso, vuelve a identificarte si es necesario e inténtalo de nuevo.",
+		failed: "No se pudo completar la acción. Inténtalo de nuevo.",
 		unavailable:
 			"Los servicios de cuenta no están disponibles temporalmente. Inténtalo de nuevo en unos momentos.",
 		saved: "Guardado.",
@@ -474,15 +464,11 @@ export const accountMessages = {
 		lastOwnerDenied:
 			"Le dernier propriétaire ne peut pas être désactivé. Transférez d’abord la propriété.",
 		conflict: "Cet élément a changé. Actualisez la page avant de réessayer.",
-		policyAssurance:
-			"La modification des règles de sécurité de l’organisation exige une authentification multifacteur récente. Authentifiez-vous d’abord sur la page de votre compte.",
 		requireMfa: "Exiger l’authentification multifacteur pour chaque membre",
 		acceptPasskeyMfa:
 			"Accepter les clés d’accès vérifiées comme authentification multifacteur",
 		passkeyOnly: "Exiger une authentification par clé d’accès",
 		savePolicy: "Enregistrer les règles de sécurité",
-		seatCapacity: "Capacité locale en places",
-		saveCapacity: "Enregistrer la capacité",
 		recover: "Récupérer l’accès au compte",
 		recoveryHelp:
 			"La récupération commence par un lien reçu par e-mail. Si vous avez configuré une application d’authentification, utilisez son code ou un code de récupération enregistré pour terminer la connexion. Un facteur vérifié est requis pour remplacer des clés d’accès existantes.",
@@ -515,8 +501,7 @@ export const accountMessages = {
 		slug: "Identifiant URL",
 		open: "Ouvrir",
 		loading: "Chargement…",
-		failed:
-			"Cette action n’a pas pu aboutir. Vérifiez vos accès, authentifiez-vous à nouveau si nécessaire, puis réessayez.",
+		failed: "Impossible de terminer l’action. Réessayez.",
 		unavailable:
 			"Les services de compte sont temporairement indisponibles. Réessayez dans quelques instants.",
 		saved: "Enregistré.",
@@ -675,14 +660,10 @@ export const accountMessages = {
 			"Der letzte Inhaber kann nicht deaktiviert werden. Übertragen Sie zuerst die Inhaberschaft.",
 		conflict:
 			"Dieser Eintrag wurde geändert. Aktualisieren Sie ihn, bevor Sie es erneut versuchen.",
-		policyAssurance:
-			"Zum Ändern der Sicherheitseinstellungen der Organisation ist eine aktuelle Mehr-Faktor-Authentifizierung (MFA) erforderlich. Authentifizieren Sie sich zuerst auf Ihrer Kontoseite.",
 		requireMfa: "MFA für alle Mitglieder verlangen",
 		acceptPasskeyMfa: "Verifizierte Passkeys als MFA anerkennen",
 		passkeyOnly: "Anmeldung per Passkey verlangen",
 		savePolicy: "Sicherheitsrichtlinie speichern",
-		seatCapacity: "Lokale Kapazität für Mitgliedsplätze",
-		saveCapacity: "Kapazität speichern",
 		recover: "Kontozugriff wiederherstellen",
 		recoveryHelp:
 			"Die Wiederherstellung beginnt mit einem E-Mail-Link. Wenn Sie eine Authenticator-App eingerichtet haben, schließen Sie die Anmeldung mit einem App-Code oder einem gespeicherten Wiederherstellungscode ab. Zum Ersetzen vorhandener Passkeys ist ein verifizierter Faktor erforderlich.",
@@ -717,7 +698,7 @@ export const accountMessages = {
 		open: "Öffnen",
 		loading: "Wird geladen…",
 		failed:
-			"Diese Aktion konnte nicht abgeschlossen werden. Prüfen Sie Ihren Zugriff, authentifizieren Sie sich bei Bedarf erneut und versuchen Sie es noch einmal.",
+			"Die Aktion konnte nicht abgeschlossen werden. Versuchen Sie es erneut.",
 		unavailable:
 			"Die Kontodienste sind vorübergehend nicht verfügbar. Versuchen Sie es in Kürze erneut.",
 		saved: "Gespeichert.",

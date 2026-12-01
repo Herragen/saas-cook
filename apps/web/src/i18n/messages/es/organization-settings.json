@@ -1,7 +1,5 @@
 {
 	"title": "Configuración de la organización",
-	"freshAuthNotice": "Los cambios sensibles requieren haber confirmado tu identidad en los últimos cinco minutos.",
-	"confirmIdentity": "Confirmar identidad",
 	"secretTitle": "Secreto nuevo",
 	"saveSecret": "Guarda este secreto ahora. Solo se muestra una vez.",
 	"dismiss": "Cerrar",

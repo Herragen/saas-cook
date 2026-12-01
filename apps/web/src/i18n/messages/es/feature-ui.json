@@ -1,6 +1,35 @@
 {
 	"completed": "Operación completada.",
-	"failed": "No se pudo completar. Comprueba tus permisos, confirma tu identidad e inténtalo de nuevo.",
+	"failed": "No se pudo completar la acción. Inténtalo de nuevo.",
 	"working": "Procesando…",
-	"refresh": "Actualizar"
+	"refresh": "Actualizar",
+	"reauthentication": {
+		"title": "Confirma tu identidad",
+		"identityRequired": "Verifica tu identidad para continuar con esta acción delicada.",
+		"mfaRequired": "Este cambio requiere una autenticación multifactor reciente. Usa un factor de seguridad para continuar.",
+		"passkeyRequired": "Esta política requiere una verificación reciente mediante clave de acceso.",
+		"code": "Código de autenticación",
+		"recoveryCode": "Código de recuperación",
+		"verify": "Verificar",
+		"useAuthenticator": "Usar un código de autenticación",
+		"useRecovery": "Usar un código de recuperación",
+		"password": "Contraseña",
+		"usePassword": "Usar tu contraseña",
+		"passkey": "Usar una clave de acceso",
+		"email": "Enviar un enlace de acceso",
+		"emailSent": "Abre el enlace de acceso en otra pestaña de este navegador. Confirma allí el inicio de sesión y vuelve aquí.",
+		"emailContinue": "Continuar tras confirmar",
+		"cancel": "Cancelar",
+		"working": "Verificando…",
+		"failed": "No se pudo verificar tu identidad. Revisa tus credenciales o elige otro método.",
+		"expired": "Tu sesión ha caducado. Inicia sesión de nuevo para continuar.",
+		"rateLimited": "Demasiados intentos. Espera y vuelve a intentarlo.",
+		"reviewChanges": "Identidad confirmada. Revisa y confirma tus cambios.",
+		"reviewDeletion": "Identidad confirmada. Revisa y confirma la eliminación cuando quieras continuar.",
+		"authenticatorUnavailable": "Esta política requiere un código de autenticación o de recuperación. Configura un autenticador en la sección Seguridad de tu cuenta."
+	},
+	"sessions": {
+		"signOutAll": "Cerrar todas las sesiones",
+		"confirmAll": "¿Quieres cerrar la sesión en todos los dispositivos, incluido este?"
+	}
 }

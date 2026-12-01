@@ -30,6 +30,7 @@ import { PrivacySettings } from "../features/privacy/page";
 import { resolveLocale } from "../i18n/locales";
 import { organizationDashboardCopy } from "../i18n/organization-dashboard";
 import { DashboardShell } from "./dashboard-shell";
+import { ReauthenticationDialog } from "./reauthentication-dialog";
 import "./organization-dashboard.css";
 
 type CommandInput = OrganizationCommand extends infer Command
@@ -51,7 +52,6 @@ type Feedback = {
 	scope: string;
 	message: string;
 	failed?: boolean;
-	reauth?: boolean;
 };
 type Run = (scope: string, value: CommandInput) => Promise<boolean>;
 type Confirm = (
@@ -83,7 +83,6 @@ function Notice({
 	feedback: Feedback | null;
 	scope: string;
 }) {
-	const { copy, locale } = useCopy();
 	if (!feedback || feedback.scope !== scope) return null;
 	return (
 		<div
@@ -92,18 +91,6 @@ function Notice({
 			<p role="status" aria-live="polite">
 				{feedback.message}
 			</p>
-			{feedback.reauth && (
-				<>
-					<p>{copy.verifyHint}</p>
-					<a
-						href={`/${locale}/account#security`}
-						target="_blank"
-						rel="noreferrer"
-					>
-						{copy.verifyAccount} ↗
-					</a>
-				</>
-			)}
 		</div>
 	);
 }
@@ -119,7 +106,7 @@ export function ConfirmDialog({
 	busy: boolean;
 	feedback: Feedback | null;
 	onCancel: () => void;
-	onConfirm: () => void;
+	onConfirm: (opener: HTMLButtonElement) => void;
 }) {
 	const { t, copy } = useCopy();
 	return (
@@ -152,7 +139,10 @@ export function ConfirmDialog({
 							>
 								{t("cancel")}
 							</Button>
-							<Button disabled={busy} onClick={onConfirm}>
+							<Button
+								disabled={busy}
+								onClick={(event) => onConfirm(event.currentTarget)}
+							>
 								{busy ? copy.working : copy.confirmChange}
 							</Button>
 						</div>
@@ -628,102 +618,85 @@ function SecurityPolicy({
 	busy: boolean;
 	confirm: Confirm;
 }) {
-	const { t, copy, locale } = useCopy();
+	const { t, copy } = useCopy();
 	const policy = summary.organization.securityPolicy;
-	return (
+	return editable ? (
+		<form
+			className="org-policy-form"
+			onSubmit={(event) => {
+				event.preventDefault();
+				const data = new FormData(event.currentTarget);
+				confirm(
+					"security",
+					{
+						action: "securityPolicy",
+						requireMfa: data.has("requireMfa"),
+						acceptPasskeyMfa: data.has("acceptPasskeyMfa"),
+						requiredAuthMethod: data.has("passkeyOnly") ? "passkey" : null,
+					},
+					copy.confirmPolicy,
+					t("savePolicy"),
+				);
+			}}
+		>
+			<label className="org-policy-row" htmlFor="policy-requireMfa">
+				<span>{t("requireMfa")}</span>
+				<Checkbox
+					id="policy-requireMfa"
+					name="requireMfa"
+					disabled={busy}
+					defaultChecked={policy?.requireMfa}
+				/>
+			</label>
+			<label className="org-policy-row" htmlFor="policy-acceptPasskeyMfa">
+				<span>{t("acceptPasskeyMfa")}</span>
+				<Checkbox
+					id="policy-acceptPasskeyMfa"
+					name="acceptPasskeyMfa"
+					disabled={busy}
+					defaultChecked={policy?.acceptPasskeyMfa}
+				/>
+			</label>
+			<label className="org-policy-row" htmlFor="policy-passkeyOnly">
+				<span>{t("passkeyOnly")}</span>
+				<Checkbox
+					id="policy-passkeyOnly"
+					name="passkeyOnly"
+					disabled={busy}
+					defaultChecked={policy?.requiredAuthMethod === "passkey"}
+				/>
+			</label>
+			<Button type="submit" disabled={busy}>
+				{t("savePolicy")}
+			</Button>
+		</form>
+	) : (
 		<>
-			{editable ? (
-				<>
-					<p className="dashboard-description">{t("policyAssurance")}</p>
-					<a
-						className="org-inline-link"
-						href={`/${locale}/account#security`}
-						target="_blank"
-						rel="noreferrer"
-					>
-						{copy.verifyAccount} ↗
-					</a>
-					<form
-						className="org-policy-form"
-						onSubmit={(event) => {
-							event.preventDefault();
-							const data = new FormData(event.currentTarget);
-							confirm(
-								"security",
-								{
-									action: "securityPolicy",
-									requireMfa: data.has("requireMfa"),
-									acceptPasskeyMfa: data.has("acceptPasskeyMfa"),
-									requiredAuthMethod: data.has("passkeyOnly")
-										? "passkey"
-										: null,
-								},
-								copy.confirmPolicy,
-								t("savePolicy"),
-							);
-						}}
-					>
-						<label className="org-policy-row" htmlFor="policy-requireMfa">
-							<span>{t("requireMfa")}</span>
-							<Checkbox
-								id="policy-requireMfa"
-								name="requireMfa"
-								disabled={busy}
-								defaultChecked={policy?.requireMfa}
-							/>
-						</label>
-						<label className="org-policy-row" htmlFor="policy-acceptPasskeyMfa">
-							<span>{t("acceptPasskeyMfa")}</span>
-							<Checkbox
-								id="policy-acceptPasskeyMfa"
-								name="acceptPasskeyMfa"
-								disabled={busy}
-								defaultChecked={policy?.acceptPasskeyMfa}
-							/>
-						</label>
-						<label className="org-policy-row" htmlFor="policy-passkeyOnly">
-							<span>{t("passkeyOnly")}</span>
-							<Checkbox
-								id="policy-passkeyOnly"
-								name="passkeyOnly"
-								disabled={busy}
-								defaultChecked={policy?.requiredAuthMethod === "passkey"}
-							/>
-						</label>
-						<Button type="submit" disabled={busy}>
-							{t("savePolicy")}
-						</Button>
-					</form>
-				</>
-			) : (
-				<>
-					<p className="dashboard-description">{copy.ownerOnly}</p>
-					<dl className="org-policy-readonly">
-						<div>
-							<dt>{t("requireMfa")}</dt>
-							<dd className="dashboard-badge">
-								{policy?.requireMfa ? copy.policyEnabled : copy.policyOptional}
-							</dd>
-						</div>
-						<div>
-							<dt>{t("acceptPasskeyMfa")}</dt>
-							<dd className="dashboard-badge">
-								{policy?.acceptPasskeyMfa
-									? copy.policyAccepted
-									: copy.policyNotAccepted}
-							</dd>
-						</div>
-						<div>
-							<dt>{t("passkeyOnly")}</dt>
-							<dd className="dashboard-badge">
-								{policy?.requiredAuthMethod === "passkey"
-									? copy.policyEnabled
-									: copy.policyOptional}
-							</dd>
-						</div>
-					</dl>
-				</>
-			)}
+			<p className="dashboard-description">{copy.ownerOnly}</p>
+			<dl className="org-policy-readonly">
+				<div>
+					<dt>{t("requireMfa")}</dt>
+					<dd className="dashboard-badge">
+						{policy?.requireMfa ? copy.policyEnabled : copy.policyOptional}
+					</dd>
+				</div>
+				<div>
+					<dt>{t("acceptPasskeyMfa")}</dt>
+					<dd className="dashboard-badge">
+						{policy?.acceptPasskeyMfa
+							? copy.policyAccepted
+							: copy.policyNotAccepted}
+					</dd>
+				</div>
+				<div>
+					<dt>{t("passkeyOnly")}</dt>
+					<dd className="dashboard-badge">
+						{policy?.requiredAuthMethod === "passkey"
+							? copy.policyEnabled
+							: copy.policyOptional}
+					</dd>
+				</div>
+			</dl>
 		</>
 	);
 }
@@ -744,6 +717,12 @@ export function Organization({ organizationId }: { organizationId: string }) {
 	const [memberFilter, setMemberFilter] = useState("");
 	const [teamFilter, setTeamFilter] = useState("");
 	const [confirmation, setConfirmation] = useState<Confirmation | null>(null);
+	const [reauthentication, setReauthentication] = useState<{
+		scope: string;
+		requirement: "identity" | "mfa" | "passkey" | "authenticator";
+	} | null>(null);
+	const confirmationAction = useRef<HTMLElement>(null);
+	const securityCopy = useTranslations("FeatureUi.reauthentication");
 	const [acceptance, setAcceptance] = useState<{
 		kind: "invite" | "transfer";
 		value: string;
@@ -827,6 +806,7 @@ export function Organization({ organizationId }: { organizationId: string }) {
 			operationKey = crypto.randomUUID();
 			operationKeys.current.set(submission, operationKey);
 		}
+		const opener = document.activeElement;
 		try {
 			await createApiClient(
 				`${window.location.origin}/api/rpc`,
@@ -854,8 +834,23 @@ export function Organization({ organizationId }: { organizationId: string }) {
 		} catch (error) {
 			if (!mounted.current) return false;
 			const failure = error as { code?: string; message?: string };
-			const reauth =
-				failure.code === "UNAUTHORIZED" || failure.message === "ASSURANCE";
+			if (failure.message === "ASSURANCE") {
+				if (!confirmation)
+					confirmationAction.current =
+						opener instanceof HTMLElement ? opener : null;
+				setReauthentication({
+					scope,
+					requirement:
+						value.action !== "securityPolicy"
+							? "identity"
+							: value.requiredAuthMethod === "passkey"
+								? "passkey"
+								: value.requireMfa && !value.acceptPasskeyMfa
+									? "authenticator"
+									: "mfa",
+				});
+				return false;
+			}
 			const message =
 				failure.message === "CAPACITY"
 					? t("capacityDenied")
@@ -863,26 +858,15 @@ export function Organization({ organizationId }: { organizationId: string }) {
 						? t("lastOwnerDenied")
 						: failure.message === "EXPIRED"
 							? copy.expiredLink
-							: reauth
-								? t("reauthenticate")
-								: failure.code === "CONFLICT"
-									? t("conflict")
-									: failure.code === "FORBIDDEN"
-										? t("permission")
-										: copy.unavailable;
+							: failure.code === "CONFLICT"
+								? t("conflict")
+								: failure.code === "FORBIDDEN"
+									? t("permission")
+									: copy.unavailable;
 			setFeedback({
 				scope,
 				message,
 				failed: true,
-				reauth:
-					reauth ||
-					([
-						"securityPolicy",
-						"startTransfer",
-						"acceptTransfer",
-						"acceptInvitation",
-					].includes(value.action) &&
-						failure.code === "FORBIDDEN"),
 			});
 			return false;
 		} finally {
@@ -1539,8 +1523,22 @@ export function Organization({ organizationId }: { organizationId: string }) {
 					busy={busy}
 					feedback={feedback}
 					onCancel={() => setConfirmation(null)}
-					onConfirm={() => {
+					onConfirm={(opener) => {
+						confirmationAction.current = opener;
 						if (confirmation) void run(confirmation.scope, confirmation.value);
+					}}
+				/>
+				<ReauthenticationDialog
+					requirement={reauthentication?.requirement ?? null}
+					returnFocus={confirmationAction.current}
+					onCancel={() => setReauthentication(null)}
+					onVerified={() => {
+						setReauthentication(null);
+						if (reauthentication)
+							setFeedback({
+								scope: reauthentication.scope,
+								message: securityCopy("reviewChanges"),
+							});
 					}}
 				/>
 			</div>

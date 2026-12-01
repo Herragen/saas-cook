@@ -14,15 +14,18 @@ export function useOperation() {
 	const t = useTranslations("FeatureUi");
 	const [busy, setBusy] = useState(false),
 		[message, setMessage] = useState("");
-	async function run(work: () => Promise<unknown>) {
+	async function run(
+		work: () => Promise<unknown>,
+		onFailure?: (error: unknown) => boolean,
+	) {
 		if (busy) return;
 		setBusy(true);
 		setMessage("");
 		try {
 			await work();
 			setMessage(t("completed"));
-		} catch {
-			setMessage(t("failed"));
+		} catch (error) {
+			if (!onFailure?.(error)) setMessage(t("failed"));
 		} finally {
 			setBusy(false);
 		}

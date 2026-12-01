@@ -48,7 +48,9 @@ async function execute<T>(
 					: error.code === "CONFLICT"
 						? "CONFLICT"
 						: "FORBIDDEN";
-			throw new ORPCError(code, { message: error.code });
+			throw new ORPCError(code, {
+				message: error.message === "ASSURANCE" ? error.message : error.code,
+			});
 		}
 		if (
 			error instanceof Error &&

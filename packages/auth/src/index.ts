@@ -11,7 +11,7 @@ import { logEvent } from "@saas-cook/observability";
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { APIError } from "better-auth/api";
-import { hashPassword } from "better-auth/crypto";
+import { hashPassword, verifyPassword } from "better-auth/crypto";
 import { magicLink, twoFactor } from "better-auth/plugins";
 import { drizzle } from "drizzle-orm/node-postgres";
 import type { Pool, PoolClient } from "pg";
@@ -99,14 +99,31 @@ export function safeDestination(value: string, origin: string) {
 	}
 	throw new Error("Unsafe destination");
 }
+class FreshAssuranceError extends Error {
+	constructor(readonly mfa: boolean) {
+		super("Fresh permitted authentication required");
+	}
+}
+
+/**
+ * Checks the verified session's five-minute authentication window.
+ * @param session - Current server-verified identity and authentication time.
+ * @param options - Require MFA for the action or supply a clock for verification.
+ * @throws FreshAssuranceError when the authentication is stale or lacks required MFA.
+ */
 export function requireFreshAssurance(
 	session: SessionIdentity,
 	options: { mfa?: boolean; now?: Date } = {},
 ) {
 	const age =
 		(options.now ?? new Date()).getTime() - session.authenticatedAt.getTime();
-	if (age < 0 || age > 300000 || (options.mfa && !session.mfa))
-		throw new Error("Fresh permitted authentication required");
+	if (
+		!Number.isFinite(age) ||
+		age < 0 ||
+		age > 300000 ||
+		(options.mfa && !session.mfa)
+	)
+		throw new FreshAssuranceError(options.mfa === true);
 }
 /** Compatibility constructor: runtime mounting additionally requires independent recovery readiness. */
 export function createIdentityAdapter(
@@ -263,7 +280,9 @@ SELECT id FROM identity.rate_limit WHERE last_request<$1 ORDER BY last_request F
 		session: {
 			expiresIn: 86400 * 7,
 			updateAge: 3600,
-			freshAge: 300,
+			// The allowlisted session inventory and passkey enrollment use verified
+			// authentication time so an in-place challenge can refresh the same session.
+			freshAge: 0,
 			cookieCache: { enabled: false },
 			additionalFields: {
 				authenticationMethod: {
@@ -1047,12 +1066,21 @@ CASE WHEN pg_input_is_valid(value,'jsonb') THEN value::jsonb->>'userId'=$1 OR va
 					}
 					return new Response(result.body, { status: result.status, headers });
 				}
-				if (!allowed.has(route) && route !== "/revoke-passkey")
+				const passwordConfirmation = route === "/reauthenticate/password";
+				if (
+					!allowed.has(route) &&
+					route !== "/revoke-passkey" &&
+					!passwordConfirmation
+				)
 					return json({ error: "Not found" }, 404);
+				const passkeyConfirmation =
+					route === "/passkey/verify-authentication" &&
+					request.headers.get("x-saas-cook-reauthenticate") === "1";
 				const anonymous =
-					route === "/sign-in/email" ||
-					route === "/passkey/generate-authenticate-options" ||
-					route === "/passkey/verify-authentication";
+					!passkeyConfirmation &&
+					(route === "/sign-in/email" ||
+						route === "/passkey/generate-authenticate-options" ||
+						route === "/passkey/verify-authentication");
 				let passwordUser: string | undefined;
 				if (route === "/sign-in/email") {
 					const parsed = z
@@ -1111,7 +1139,22 @@ CASE WHEN pg_input_is_valid(value,'jsonb') THEN value::jsonb->>'userId'=$1 OR va
 				}
 				if (!anonymous && !actor)
 					return json({ error: "Authentication required" }, 401);
+				if (
+					passwordConfirmation &&
+					(!actor ||
+						request.method !== "POST" ||
+						actor.twoFactorEnabled ||
+						actor.mfa)
+				)
+					return json({ error: "Use a security factor" }, 403);
+				if (
+					passwordConfirmation &&
+					actor &&
+					!(await throttle(`password-confirmation:${actor.userId}`, 5))
+				)
+					return json({ error: "Try again later" }, 429);
 				stage = "assurance";
+				if (route === "/list-sessions" && actor) requireFreshAssurance(actor);
 				if (
 					actor &&
 					[
@@ -1158,7 +1201,11 @@ CASE WHEN pg_input_is_valid(value,'jsonb') THEN value::jsonb->>'userId'=$1 OR va
 								)
 							).rows[0]?.user_id
 						: undefined;
-				if (route === "/passkey/verify-authentication" && !credentialUser)
+				if (
+					route === "/passkey/verify-authentication" &&
+					(!credentialUser ||
+						(passkeyConfirmation && credentialUser !== actor?.userId))
+				)
 					return json({ error: "Authentication failed" }, 401);
 				const lockedUser = actor?.userId ?? credentialUser ?? passwordUser;
 				stage = "fence";
@@ -1167,18 +1214,21 @@ CASE WHEN pg_input_is_valid(value,'jsonb') THEN value::jsonb->>'userId'=$1 OR va
 				try {
 					if (guard) {
 						await guard.query("BEGIN");
-						const exclusive = [
-							"/sign-out",
-							"/revoke-session",
-							"/revoke-sessions",
-							"/revoke-other-sessions",
-							"/passkey/verify-registration",
-							"/two-factor/enable",
-							"/two-factor/disable",
-							"/two-factor/generate-backup-codes",
-							"/two-factor/verify-totp",
-							"/two-factor/verify-backup-code",
-						].includes(route);
+						const exclusive =
+							passwordConfirmation ||
+							passkeyConfirmation ||
+							[
+								"/sign-out",
+								"/revoke-session",
+								"/revoke-sessions",
+								"/revoke-other-sessions",
+								"/passkey/verify-registration",
+								"/two-factor/enable",
+								"/two-factor/disable",
+								"/two-factor/generate-backup-codes",
+								"/two-factor/verify-totp",
+								"/two-factor/verify-backup-code",
+							].includes(route);
 						await guard.query(
 							exclusive
 								? "SELECT pg_advisory_xact_lock(hashtextextended('user:'||$1,0))"
@@ -1210,6 +1260,15 @@ CASE WHEN pg_input_is_valid(value,'jsonb') THEN value::jsonb->>'userId'=$1 OR va
 							if (route === "/sign-in/email") await hashPassword(body.password);
 							throw new Error("Identity unavailable");
 						}
+						if (
+							actor &&
+							(passwordConfirmation ||
+								passkeyConfirmation ||
+								route === "/list-sessions")
+						)
+							await assertCurrent(actor);
+						if (actor && route === "/list-sessions")
+							requireFreshAssurance(actor);
 						if (actor && credentialMutation) {
 							await assertCurrent(actor);
 							requireFreshAssurance(actor, {
@@ -1251,7 +1310,31 @@ CASE WHEN pg_input_is_valid(value,'jsonb') THEN value::jsonb->>'userId'=$1 OR va
 					// trigger must not reacquire its user lock on a second pooled connection.
 					const provider = guard ? providerFor(guard) : auth;
 					stage = "provider";
-					result = await provider.handler(request);
+					if (passwordConfirmation && guard && actor) {
+						const password = z
+							.string()
+							.min(1)
+							.max(128)
+							.safeParse(body.password);
+						const { rows } = await guard.query<{ password: string }>(
+							"SELECT password FROM identity.account WHERE user_id=$1 AND account_id=$1 AND provider_id='credential' AND password IS NOT NULL",
+							[actor.userId],
+						);
+						const hash = rows[0]?.password;
+						if (
+							!password.success ||
+							!hash ||
+							!(await verifyPassword({ hash, password: password.data }))
+						)
+							result = json({ error: "Verification failed" }, 400);
+						else {
+							await guard.query(
+								"UPDATE identity.session SET authentication_method='password',authenticated_at=clock_timestamp(),user_verified=false WHERE id=$1",
+								[actor.sessionId],
+							);
+							result = json({ status: true });
+						}
+					} else result = await provider.handler(request);
 					if (route === "/sign-in/email" && !result.ok)
 						result = json({ error: "Invalid email or password" }, 401);
 					if (
@@ -1306,6 +1389,19 @@ CASE WHEN pg_input_is_valid(value,'jsonb') THEN value::jsonb->>'userId'=$1 OR va
 						? "type_error"
 						: "internal";
 			failure.diagnostic = `${stage}.${cause}`;
+			if (error instanceof FreshAssuranceError)
+				return json(
+					{
+						code:
+							route === "/list-sessions"
+								? "SESSION_NOT_FRESH"
+								: error.mfa
+									? "MFA_REQUIRED"
+									: "ASSURANCE",
+						error: "Fresh permitted authentication required",
+					},
+					403,
+				);
 			if (stage === "readiness")
 				return json({ error: "Identity unavailable" }, 503);
 			if (route === "/sign-in/email")

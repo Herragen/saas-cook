@@ -1,7 +1,5 @@
 {
 	"title": "Paramètres de l’organisation",
-	"freshAuthNotice": "Les modifications sensibles nécessitent une confirmation d’identité datant de moins de cinq minutes.",
-	"confirmIdentity": "Confirmer votre identité",
 	"secretTitle": "Nouveau secret",
 	"saveSecret": "Enregistrez ce secret maintenant. Il ne s’affiche qu’une fois.",
 	"dismiss": "Fermer",

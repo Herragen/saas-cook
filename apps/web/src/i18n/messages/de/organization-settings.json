@@ -1,7 +1,5 @@
 {
 	"title": "Organisationseinstellungen",
-	"freshAuthNotice": "Bei sensiblen Änderungen müssen Sie Ihre Identität innerhalb der letzten fünf Minuten bestätigt haben.",
-	"confirmIdentity": "Identität bestätigen",
 	"secretTitle": "Neuer geheimer Schlüssel",
 	"saveSecret": "Speichern Sie den geheimen Schlüssel jetzt. Er wird nur einmal angezeigt.",
 	"dismiss": "Schließen",

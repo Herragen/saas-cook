@@ -1,7 +1,5 @@
 {
 	"title": "Organization settings",
-	"freshAuthNotice": "Sensitive changes require identity confirmation within the last five minutes.",
-	"confirmIdentity": "Confirm identity",
 	"secretTitle": "New secret",
 	"saveSecret": "Save this secret now. It is shown only once.",
 	"dismiss": "Dismiss",

@@ -95,7 +95,7 @@
 			"steps": {
 				"export": "Download the data and files you need first. For your account, open Account and select Privacy. For an organization, open Organization settings and select Privacy.",
 				"ownership": "For account deletion, select Check ownership. Resolve every Needs successor or deletion item: complete a transfer to an active verified successor, retain another current owner, or complete the organization’s separate deletion first. A pending transfer nomination is not enough.",
-				"identity": "Use Confirm your identity before continuing to open account reauthentication. Sensitive deletion steps require a recent identity confirmation. Return to the privacy page after completing it.",
+				"identity": "If a deletion step requires recent verification, confirm your identity in the dialog to continue.",
 				"prepare": "Choose Prepare deletion request. Preparing does not start deletion. Review the request, or choose Cancel request while it is still awaiting confirmation.",
 				"receipt": "Save the Deletion status link before you confirm. It contains a receipt that can show this request’s progress after account access ends. Open that saved link and choose Check status to view updates.",
 				"confirm": "Read and select the explicit consent checkbox, then choose Confirm deletion only when you are ready. Confirmation revokes access and starts irreversible deletion. Shared organizations and their subscriptions continue when only your personal account is deleted."

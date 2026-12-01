@@ -1,6 +1,35 @@
 {
 	"completed": "Opération terminée.",
-	"failed": "Impossible de terminer l’opération. Vérifiez vos accès, confirmez votre identité et réessayez.",
+	"failed": "Impossible de terminer l’action. Réessayez.",
 	"working": "Opération en cours…",
-	"refresh": "Actualiser"
+	"refresh": "Actualiser",
+	"reauthentication": {
+		"title": "Confirmez votre identité",
+		"identityRequired": "Vérifiez votre identité pour poursuivre cette action sensible.",
+		"mfaRequired": "Cette modification nécessite une authentification multifacteur récente. Vérifiez votre identité avec un facteur de sécurité.",
+		"passkeyRequired": "Cette politique nécessite une vérification récente avec une clé d’accès.",
+		"code": "Code d’authentification",
+		"recoveryCode": "Code de récupération",
+		"verify": "Vérifier",
+		"useAuthenticator": "Utiliser un code d’authentification",
+		"useRecovery": "Utiliser un code de récupération",
+		"password": "Mot de passe",
+		"usePassword": "Utiliser votre mot de passe",
+		"passkey": "Utiliser une clé d’accès",
+		"email": "Envoyer un lien de connexion",
+		"emailSent": "Ouvrez le lien de connexion dans un autre onglet de ce navigateur. Confirmez la connexion, puis revenez ici.",
+		"emailContinue": "Continuer après confirmation",
+		"cancel": "Annuler",
+		"working": "Vérification…",
+		"failed": "La vérification a échoué. Vérifiez vos identifiants ou choisissez une autre méthode.",
+		"expired": "Votre session a expiré. Reconnectez-vous pour continuer.",
+		"rateLimited": "Trop de tentatives. Patientez et réessayez.",
+		"reviewChanges": "Identité confirmée. Vérifiez et confirmez vos modifications.",
+		"reviewDeletion": "Identité confirmée. Vérifiez et confirmez la suppression quand vous êtes prêt.",
+		"authenticatorUnavailable": "Cette politique exige un code d’authentification ou de récupération. Configurez un authentificateur dans la section Sécurité du compte."
+	},
+	"sessions": {
+		"signOutAll": "Fermer toutes les sessions",
+		"confirmAll": "Vous déconnecter de tous les appareils, y compris celui-ci ?"
+	}
 }

@@ -57,8 +57,6 @@ export const accountDashboardMessages = {
 		working: "Working…",
 		loadFailed:
 			"We could not load your account settings. Refresh to try again.",
-		reauthRequired:
-			"Confirm your identity below, then retry this action. Your current access may have changed.",
 		retry: "Try again",
 		accountSections: "Account sections",
 	},
@@ -123,8 +121,6 @@ export const accountDashboardMessages = {
 		working: "Procesando…",
 		loadFailed:
 			"No hemos podido cargar los ajustes de tu cuenta. Actualiza para intentarlo de nuevo.",
-		reauthRequired:
-			"Confirma tu identidad más abajo y vuelve a intentarlo. Tu acceso actual puede haber cambiado.",
 		retry: "Reintentar",
 		accountSections: "Secciones de la cuenta",
 	},
@@ -190,8 +186,6 @@ export const accountDashboardMessages = {
 		working: "Opération en cours…",
 		loadFailed:
 			"Impossible de charger les paramètres de votre compte. Actualisez la page pour réessayer.",
-		reauthRequired:
-			"Confirmez votre identité ci-dessous, puis réessayez. Vos accès ont peut-être changé.",
 		retry: "Réessayer",
 		accountSections: "Sections du compte",
 	},
@@ -258,8 +252,6 @@ export const accountDashboardMessages = {
 		working: "Wird verarbeitet…",
 		loadFailed:
 			"Ihre Kontoeinstellungen konnten nicht geladen werden. Aktualisieren Sie die Seite und versuchen Sie es erneut.",
-		reauthRequired:
-			"Bestätigen Sie unten Ihre Identität und versuchen Sie es erneut. Ihr Zugriff hat sich möglicherweise geändert.",
 		retry: "Erneut versuchen",
 		accountSections: "Kontobereiche",
 	},

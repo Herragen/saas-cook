@@ -79,14 +79,10 @@ const dto = (r: DeletionRow) => ({
 	backupExpiry: "not-confirmed" as const,
 });
 function fresh(a: TenantActor) {
-	if (
-		"kind" in a ||
-		!a.assertCurrent ||
-		!Number.isFinite(a.authenticatedAt.getTime()) ||
-		a.authenticatedAt.getTime() > Date.now() ||
-		Date.now() - a.authenticatedAt.getTime() > 300000
-	)
-		throw new ResourceError("DENIED");
+	if ("kind" in a || !a.assertCurrent) throw new ResourceError("DENIED");
+	const age = Date.now() - a.authenticatedAt.getTime();
+	if (!Number.isFinite(age) || age < 0 || age > 300000)
+		throw new ResourceError("DENIED", "ASSURANCE");
 }
 async function transaction<T>(
 	pool: Pool,

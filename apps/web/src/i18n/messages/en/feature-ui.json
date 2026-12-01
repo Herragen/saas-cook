@@ -1,6 +1,35 @@
 {
 	"completed": "Operation completed.",
-	"failed": "Could not complete. Check your access, confirm your identity, and try again.",
+	"failed": "Couldn’t complete the action. Try again.",
 	"working": "Working…",
-	"refresh": "Refresh"
+	"refresh": "Refresh",
+	"reauthentication": {
+		"title": "Confirm your identity",
+		"identityRequired": "Verify your identity to continue with this sensitive action.",
+		"mfaRequired": "This change requires recent multi-factor authentication. Verify with a security factor to continue.",
+		"passkeyRequired": "This policy requires recent verification with a passkey.",
+		"code": "Authenticator code",
+		"recoveryCode": "Recovery code",
+		"verify": "Verify",
+		"useAuthenticator": "Use an authenticator code",
+		"useRecovery": "Use a recovery code",
+		"password": "Password",
+		"usePassword": "Use your password",
+		"passkey": "Use a passkey",
+		"email": "Send a sign-in link",
+		"emailSent": "Open the sign-in link in another tab in this browser. Confirm the sign-in there, then return here.",
+		"emailContinue": "Continue after confirming",
+		"cancel": "Cancel",
+		"working": "Verifying…",
+		"failed": "Verification failed. Check your credentials or choose another method.",
+		"expired": "Your session expired. Sign in again to continue.",
+		"rateLimited": "Too many attempts. Wait and try again.",
+		"reviewChanges": "Identity confirmed. Review and confirm your changes.",
+		"reviewDeletion": "Identity confirmed. Review and confirm deletion when you’re ready.",
+		"authenticatorUnavailable": "This policy requires an authenticator or recovery code. Set up an authenticator in Account Security to continue."
+	},
+	"sessions": {
+		"signOutAll": "Sign out of all sessions",
+		"confirmAll": "Sign out on every device, including this one?"
+	}
 }

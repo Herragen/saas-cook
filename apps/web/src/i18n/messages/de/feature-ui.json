@@ -1,6 +1,35 @@
 {
 	"completed": "Vorgang abgeschlossen.",
-	"failed": "Der Vorgang konnte nicht abgeschlossen werden. Prüfen Sie Ihren Zugriff, bestätigen Sie Ihre Identität und versuchen Sie es erneut.",
+	"failed": "Die Aktion konnte nicht abgeschlossen werden. Versuchen Sie es erneut.",
 	"working": "Wird verarbeitet…",
-	"refresh": "Aktualisieren"
+	"refresh": "Aktualisieren",
+	"reauthentication": {
+		"title": "Identität bestätigen",
+		"identityRequired": "Bestätigen Sie Ihre Identität, um mit dieser sensiblen Aktion fortzufahren.",
+		"mfaRequired": "Diese Änderung erfordert eine kürzlich erfolgte Mehrfaktor-Authentifizierung. Bestätigen Sie Ihre Identität mit einem Sicherheitsfaktor.",
+		"passkeyRequired": "Diese Richtlinie erfordert eine kürzlich erfolgte Überprüfung mit einem Passkey.",
+		"code": "Authenticator-Code",
+		"recoveryCode": "Wiederherstellungscode",
+		"verify": "Bestätigen",
+		"useAuthenticator": "Authenticator-Code verwenden",
+		"useRecovery": "Wiederherstellungscode verwenden",
+		"password": "Passwort",
+		"usePassword": "Eigenes Passwort verwenden",
+		"passkey": "Passkey verwenden",
+		"email": "Anmeldelink senden",
+		"emailSent": "Öffnen Sie den Anmeldelink in einem anderen Tab dieses Browsers. Bestätigen Sie dort die Anmeldung und kehren Sie hierher zurück.",
+		"emailContinue": "Nach der Bestätigung fortfahren",
+		"cancel": "Abbrechen",
+		"working": "Überprüfung läuft…",
+		"failed": "Überprüfung fehlgeschlagen. Prüfen Sie Ihre Anmeldedaten oder wählen Sie eine andere Methode.",
+		"expired": "Ihre Sitzung ist abgelaufen. Melden Sie sich erneut an.",
+		"rateLimited": "Zu viele Versuche. Warten Sie und versuchen Sie es erneut.",
+		"reviewChanges": "Identität bestätigt. Prüfen und bestätigen Sie Ihre Änderungen.",
+		"reviewDeletion": "Identität bestätigt. Prüfen und bestätigen Sie die Löschung, sobald Sie bereit sind.",
+		"authenticatorUnavailable": "Diese Richtlinie erfordert einen Authenticator- oder Wiederherstellungscode. Richten Sie in den Sicherheitseinstellungen Ihres Kontos einen Authenticator ein."
+	},
+	"sessions": {
+		"signOutAll": "Alle Sitzungen abmelden",
+		"confirmAll": "Auf allen Geräten abmelden, einschließlich dieses Geräts?"
+	}
 }

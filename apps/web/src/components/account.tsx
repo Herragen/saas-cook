@@ -18,6 +18,7 @@ import {
 	AppearanceSettings,
 	ProfilePictureControls,
 } from "./personal-settings";
+import { ReauthenticationDialog } from "./reauthentication-dialog";
 import { SignIn } from "./sign-in";
 import { UserAvatar } from "./user-avatar";
 import "./account-dashboard.css";
@@ -32,7 +33,6 @@ type Notice = {
 	scope: string;
 	text: string;
 	kind: "success" | "error";
-	reauthenticate?: boolean;
 };
 type AccountSection =
 	| "identity"
@@ -44,6 +44,8 @@ type AccountSection =
 export function Account() {
 	const t = useTranslations("Account");
 	const navigation = useTranslations("Navigation");
+	const sessionCopy = useTranslations("FeatureUi.sessions");
+	const reauthCopy = useTranslations("FeatureUi.reauthentication");
 	const locale = useLocale();
 	const copy = accountDashboardMessages[resolveLocale(locale)];
 	const { data: session, isPending, refetch } = identityClient.useSession();
@@ -57,10 +59,7 @@ export function Account() {
 	);
 	const [section, setSection] = useState<AccountSection>("identity");
 	const activeSection =
-		pendingMfa &&
-		(section === "organizations" ||
-			section === "privacy" ||
-			section === "sessions")
+		pendingMfa && (section === "organizations" || section === "privacy")
 			? "security"
 			: section;
 	const tabs = [
@@ -72,7 +71,7 @@ export function Account() {
 				]
 			: []),
 		{ id: "security", label: t("security") },
-		...(!pendingMfa ? [{ id: "sessions", label: t("sessions") } as const] : []),
+		{ id: "sessions", label: t("sessions") },
 	] satisfies Array<{ id: AccountSection; label: string }>;
 	useEffect(() => {
 		function readSection() {
@@ -110,6 +109,12 @@ export function Account() {
 		null,
 	);
 	const [notice, setNotice] = useState<Notice | null>(null);
+	const [challenge, setChallenge] = useState<{
+		scope: string;
+		requirement: "identity" | "mfa";
+	} | null>(null);
+	const challengeOpener = useRef<HTMLElement>(null);
+	const sessionsTitle = useRef<HTMLHeadingElement>(null);
 	const [busyScope, setBusyScope] = useState<string | null>(null);
 	const busy = busyScope !== null;
 	const [loading, setLoading] = useState(true);
@@ -201,6 +206,7 @@ export function Account() {
 		previousAccount.current = accountId;
 		setMfaSetup(null);
 		setNotice(null);
+		setChallenge(null);
 		setOrganizations([]);
 		setKeys([]);
 		setSessions([]);
@@ -217,6 +223,7 @@ export function Account() {
 	) {
 		if (submitting.current) return false;
 		const expectedIdentity = identity.current;
+		const opener = document.activeElement;
 		const isCurrent = () =>
 			mounted.current && identity.current === expectedIdentity;
 		submitting.current = true;
@@ -232,34 +239,35 @@ export function Account() {
 					? error.status
 					: (error as { status?: number }).status;
 			const code = (error as { code?: string }).code;
-			const reauthenticate =
-				status === 401 ||
-				status === 403 ||
-				code === "UNAUTHORIZED" ||
-				code === "FORBIDDEN";
+			if (isCurrent() && (code === "ASSURANCE" || code === "MFA_REQUIRED")) {
+				challengeOpener.current = opener instanceof HTMLElement ? opener : null;
+				setChallenge({
+					scope,
+					requirement: code === "MFA_REQUIRED" ? "mfa" : "identity",
+				});
+				return false;
+			}
 			const unavailable = status === 503 || code === "SERVICE_UNAVAILABLE";
 			const conflict = status === 409 || code === "CONFLICT";
 			const verificationFailed =
-				status === 400 && (scope === "verify" || scope === "recovery");
+				(status === 400 || status === 401) &&
+				(scope === "verify" || scope === "recovery");
 			const capacity = error instanceof Error && error.message === "CAPACITY";
 			if (isCurrent())
 				setNotice({
 					scope,
 					kind: "error",
-					reauthenticate,
 					text: unavailable
 						? t("unavailable")
-						: reauthenticate
-							? copy.reauthRequired
-							: conflict && scope === "organizations"
-								? copy.organizationConflict
-								: status === 429
-									? t("tooManyRequests")
-									: verificationFailed
-										? copy.verificationFailed
-										: capacity
-											? t("capacityDenied")
-											: t("failed"),
+						: conflict && scope === "organizations"
+							? copy.organizationConflict
+							: status === 429
+								? t("tooManyRequests")
+								: verificationFailed
+									? copy.verificationFailed
+									: capacity
+										? t("capacityDenied")
+										: t("failed"),
 				});
 			return false;
 		} finally {
@@ -271,6 +279,16 @@ export function Account() {
 		const result = await identityClient.signIn.passkey();
 		if (result.error) throw new IdentityRequestError(result.error.status);
 		await refetch();
+	}
+	async function signOut(all: boolean) {
+		if (all && !window.confirm(sessionCopy("confirmAll"))) return;
+		await perform("sessions", async () => {
+			const result = all
+				? await identityClient.revokeSessions()
+				: await identityClient.signOut();
+			if (result.error) throw new IdentityRequestError(result.error.status);
+			window.location.assign(`/${locale}/account`);
+		});
 	}
 	function feedback(scope: string) {
 		if (busyScope === scope)
@@ -287,11 +305,6 @@ export function Account() {
 				aria-atomic="true"
 			>
 				{notice.text}
-				{notice.reauthenticate && (
-					<a className="ml-2" href="#reauthenticate">
-						{copy.reauthenticateTitle}
-					</a>
-				)}
 			</div>
 		);
 	}
@@ -391,26 +404,6 @@ export function Account() {
 						{session.user.emailVerified && (
 							<span className="dashboard-badge">{copy.verified}</span>
 						)}
-						<Button
-							className="dashboard-secondary"
-							disabled={busy}
-							onClick={() =>
-								void perform("identity", async (isCurrent) => {
-									const result = await identityClient.signOut();
-									if (result.error)
-										throw new IdentityRequestError(result.error.status);
-									if (!isCurrent()) return;
-									refreshGeneration.current += 1;
-									setOrganizations([]);
-									setKeys([]);
-									setSessions([]);
-									setMfaSetup(null);
-									await refetch();
-								})
-							}
-						>
-							{t("signOut")}
-						</Button>
 					</div>
 					{!pendingMfa && <ProfilePictureControls key={currentIdentity} />}
 					{feedback("identity")}
@@ -575,7 +568,7 @@ export function Account() {
 							aria-labelledby="account-tab-privacy"
 							hidden={activeSection !== "privacy"}
 						>
-							<PrivacySettings key={currentIdentity} />
+							<PrivacySettings key={accountId} />
 						</div>
 					</>
 				)}
@@ -642,7 +635,12 @@ export function Account() {
 												name: String(data.get("name")),
 											});
 											if (result.error)
-												throw new IdentityRequestError(result.error.status);
+												throw new IdentityRequestError(
+													result.error.status,
+													"code" in result.error
+														? result.error.code
+														: undefined,
+												);
 											if (!isCurrent()) return;
 											form.reset();
 											if (!isCurrent()) return;
@@ -958,114 +956,173 @@ export function Account() {
 						</div>
 					</div>
 				</div>
-				{!pendingMfa && (
-					<div
-						className="dashboard-section"
-						id="sessions"
-						role="tabpanel"
-						aria-labelledby="account-tab-sessions"
-						hidden={activeSection !== "sessions"}
-					>
-						<div className="account-section-intro">
-							<div>
-								<h2 id="sessions-title">{t("sessions")}</h2>
-								<p>{copy.sessionsDescription}</p>
-							</div>
+				<div
+					className="dashboard-section"
+					id="sessions"
+					role="tabpanel"
+					aria-labelledby="account-tab-sessions"
+					hidden={activeSection !== "sessions"}
+				>
+					<div className="account-section-intro">
+						<div>
+							<h2 id="sessions-title" tabIndex={-1} ref={sessionsTitle}>
+								{t("sessions")}
+							</h2>
+							<p>{copy.sessionsDescription}</p>
 						</div>
-						{sessionReauthRequired && (
-							<div className="dashboard-notice" role="status">
-								<p>{copy.sessionsReauthRequired}</p>
-								<a className="mt-3 inline-block" href="#reauthenticate">
-									{copy.reauthenticateTitle}
-								</a>
-							</div>
-						)}
-						<ul className="account-session-list">
-							{[...sessions]
-								.sort(
-									(a, b) =>
-										Number(b.id === session.session.id) -
-										Number(a.id === session.session.id),
-								)
-								.map((active) => (
-									<li key={active.id}>
-										<div>
-											<strong>
-												{active.id === session.session.id
-													? t("currentSession")
-													: t("otherSession")}
-											</strong>
-											<p>
-												{copy.signedIn} · {date(active.createdAt)}
-												<br />
-												{copy.expires} · {date(active.expiresAt)}
-											</p>
-										</div>
-										{active.id === session.session.id ? (
-											<span className="dashboard-badge">
-												{t("currentSession")}
-											</span>
-										) : (
-											<Button
-												className="dashboard-secondary dashboard-danger"
-												disabled={busy}
-												onClick={() => {
-													if (!window.confirm(copy.sessionRevokeConfirm))
-														return;
-													void perform("sessions", async (isCurrent) => {
-														const result = await identityClient.revokeSession({
-															token: active.token,
-														});
-														if (result.error)
-															throw new IdentityRequestError(
-																result.error.status,
-															);
-														if (!isCurrent()) return;
-														await refresh();
-													});
-												}}
-											>
-												{t("revokeSession")}
-											</Button>
-										)}
-									</li>
-								))}
-						</ul>
-						{!loading &&
-							!loadFailed &&
-							!sessionReauthRequired &&
-							sessions.length === 0 && (
-								<p className="account-setting-description">{copy.noSessions}</p>
-							)}
-						{!loading &&
-							!loadFailed &&
-							sessions.length > 0 &&
-							!sessions.some((item) => item.id !== session.session.id) && (
-								<p className="account-setting-description mt-4">
-									{copy.noOtherSessions}
-								</p>
-							)}
-						{sessions.some((item) => item.id !== session.session.id) && (
+					</div>
+					<div className="flex flex-wrap gap-3">
+						<Button
+							className="dashboard-secondary"
+							disabled={busy}
+							onClick={() => void signOut(false)}
+						>
+							{t("signOut")}
+						</Button>
+						{!pendingMfa && (
 							<Button
-								className="dashboard-secondary dashboard-danger mt-5"
+								className="dashboard-secondary dashboard-danger"
 								disabled={busy}
-								onClick={() => {
-									if (!window.confirm(copy.sessionsRevokeConfirm)) return;
-									void perform("sessions", async (isCurrent) => {
-										const result = await identityClient.revokeOtherSessions();
-										if (result.error)
-											throw new IdentityRequestError(result.error.status);
-										if (!isCurrent()) return;
-										await refresh();
-									});
-								}}
+								onClick={() => void signOut(true)}
 							>
-								{t("revokeOthers")}
+								{sessionCopy("signOutAll")}
 							</Button>
 						)}
-						{feedback("sessions")}
 					</div>
-				)}
+					{!pendingMfa && (
+						<>
+							{sessionReauthRequired && (
+								<div className="dashboard-notice" role="status">
+									<p>{copy.sessionsReauthRequired}</p>
+									<Button
+										variant="secondary"
+										className="mt-3"
+										onClick={(event) => {
+											challengeOpener.current = event.currentTarget;
+											setChallenge({
+												scope: "sessionInventory",
+												requirement: "identity",
+											});
+										}}
+									>
+										{copy.reauthenticateTitle}
+									</Button>
+								</div>
+							)}
+							<ul className="account-session-list">
+								{[...sessions]
+									.sort(
+										(a, b) =>
+											Number(b.id === session.session.id) -
+											Number(a.id === session.session.id),
+									)
+									.map((active) => (
+										<li key={active.id}>
+											<div>
+												<strong>
+													{active.id === session.session.id
+														? t("currentSession")
+														: t("otherSession")}
+												</strong>
+												<p>
+													{copy.signedIn} · {date(active.createdAt)}
+													<br />
+													{copy.expires} · {date(active.expiresAt)}
+												</p>
+											</div>
+											{active.id === session.session.id ? (
+												<span className="dashboard-badge">
+													{t("currentSession")}
+												</span>
+											) : (
+												<Button
+													className="dashboard-secondary dashboard-danger"
+													disabled={busy}
+													onClick={() => {
+														if (!window.confirm(copy.sessionRevokeConfirm))
+															return;
+														void perform("sessions", async (isCurrent) => {
+															const result = await identityClient.revokeSession(
+																{
+																	token: active.token,
+																},
+															);
+															if (result.error)
+																throw new IdentityRequestError(
+																	result.error.status,
+																);
+															if (!isCurrent()) return;
+															await refresh();
+														});
+													}}
+												>
+													{t("revokeSession")}
+												</Button>
+											)}
+										</li>
+									))}
+							</ul>
+							{!loading &&
+								!loadFailed &&
+								!sessionReauthRequired &&
+								sessions.length === 0 && (
+									<p className="account-setting-description">
+										{copy.noSessions}
+									</p>
+								)}
+							{!loading &&
+								!loadFailed &&
+								sessions.length > 0 &&
+								!sessions.some((item) => item.id !== session.session.id) && (
+									<p className="account-setting-description mt-4">
+										{copy.noOtherSessions}
+									</p>
+								)}
+							{sessions.some((item) => item.id !== session.session.id) && (
+								<Button
+									className="dashboard-secondary dashboard-danger mt-5"
+									disabled={busy}
+									onClick={() => {
+										if (!window.confirm(copy.sessionsRevokeConfirm)) return;
+										void perform("sessions", async (isCurrent) => {
+											const result = await identityClient.revokeOtherSessions();
+											if (result.error)
+												throw new IdentityRequestError(
+													result.error.status,
+													"code" in result.error
+														? result.error.code
+														: undefined,
+												);
+											if (!isCurrent()) return;
+											await refresh();
+										});
+									}}
+								>
+									{t("revokeOthers")}
+								</Button>
+							)}
+						</>
+					)}
+					{feedback("sessions")}
+				</div>
+				<ReauthenticationDialog
+					requirement={challenge?.requirement ?? null}
+					returnFocus={challengeOpener.current}
+					onCancel={() => setChallenge(null)}
+					onVerified={() => {
+						setChallenge(null);
+						if (!challenge) return;
+						if (challenge.scope === "sessionInventory") {
+							challengeOpener.current = sessionsTitle.current;
+							void refresh();
+						} else
+							setNotice({
+								scope: challenge.scope,
+								text: reauthCopy("reviewChanges"),
+								kind: "success",
+							});
+					}}
+				/>
 			</div>
 		</DashboardShell>
 	);

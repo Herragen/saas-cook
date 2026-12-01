@@ -4,6 +4,7 @@ import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
 import { useDashboardFeatures } from "../../components/dashboard-shell";
 import { Status, useOperation } from "../../components/feature-ui";
+import { ReauthenticationDialog } from "../../components/reauthentication-dialog";
 import { api } from "../../lib/api-client";
 import { download } from "../../lib/download";
 import { NotificationPreferences } from "../notifications/preferences";
@@ -30,6 +31,14 @@ export function PrivacySettings({
 	const { locale } = op;
 	const features = useDashboardFeatures();
 	const t = useTranslations("Privacy");
+	const tReauth = useTranslations("FeatureUi.reauthentication");
+	const [challenge, setChallenge] = useState<{
+		opener: HTMLElement;
+		resume?: () => Promise<unknown>;
+	} | null>(null);
+	const [verified, setVerified] = useState(false);
+	const prepareKey = useRef<string>(null);
+	const challengeOpener = useRef<HTMLElement>(null);
 	const showAnalytics = !organizationId || showOrganizationAnalytics;
 	const [obligations, setObligations] =
 			useState<Awaited<ReturnType<Client["previewDeletion"]>>>(),
@@ -79,6 +88,21 @@ export function PrivacySettings({
 		if (op.busy) return;
 		setOperationArea(area);
 		return op.run(work);
+	}
+	function runDeletion(
+		opener: HTMLElement,
+		work: () => Promise<unknown>,
+		resume = true,
+	) {
+		if (op.busy) return;
+		setOperationArea("deletion");
+		setVerified(false);
+		return op.run(work, (error) => {
+			if ((error as { message?: string }).message !== "ASSURANCE") return false;
+			challengeOpener.current = opener;
+			setChallenge({ opener, resume: resume ? work : undefined });
+			return true;
+		});
 	}
 	function operationStatus(area: typeof operationArea) {
 		return (
@@ -217,20 +241,8 @@ export function PrivacySettings({
 				</div>
 				{!request ? (
 					<>
-						<ol className="privacy-steps">
-							<li>
-								<div>
-									<h3>{t("identityTitle")}</h3>
-									<p>{t("identityDescription")}</p>
-								</div>
-								<a
-									className="privacy-link"
-									href={`/${locale}/account#reauthenticate`}
-								>
-									{t("confirmIdentity")}
-								</a>
-							</li>
-							{!organizationId && (
+						{!organizationId && (
+							<ol className="privacy-steps">
 								<li>
 									<div className="privacy-setting-row">
 										<div>
@@ -240,8 +252,8 @@ export function PrivacySettings({
 										<Button
 											variant="secondary"
 											disabled={op.busy}
-											onClick={() =>
-												void run("deletion", async () =>
+											onClick={(event) =>
+												void runDeletion(event.currentTarget, async () =>
 													setObligations(
 														await api().privacy.previewDeletion({}),
 													),
@@ -287,8 +299,8 @@ export function PrivacySettings({
 										</div>
 									)}
 								</li>
-							)}
-						</ol>
+							</ol>
+						)}
 						<div className="privacy-action-footer">
 							<p id="privacy-prepare-hint">
 								{!organizationId && !obligations
@@ -304,17 +316,19 @@ export function PrivacySettings({
 								disabled={
 									op.busy || (!organizationId && (!obligations || blocked))
 								}
-								onClick={() =>
-									void run("deletion", async () =>
-										setRequest(
-											await api().privacy.requestDeletion({
-												kind: organizationId ? "organization" : "account",
-												organizationId,
-												operationKey: crypto.randomUUID(),
-											}),
-										),
-									)
-								}
+								onClick={(event) => {
+									prepareKey.current ??= crypto.randomUUID();
+									const operationKey = prepareKey.current;
+									void runDeletion(event.currentTarget, async () => {
+										const prepared = await api().privacy.requestDeletion({
+											kind: organizationId ? "organization" : "account",
+											organizationId,
+											operationKey,
+										});
+										prepareKey.current = null;
+										setRequest(prepared);
+									});
+								}}
 							>
 								{t("prepareDeletion")}
 							</Button>
@@ -351,8 +365,8 @@ export function PrivacySettings({
 							<Button
 								variant="secondary"
 								disabled={op.busy}
-								onClick={() =>
-									void run("deletion", async () => {
+								onClick={(event) =>
+									void runDeletion(event.currentTarget, async () => {
 										await api().privacy.cancelDeletion({ id: request.id });
 										setRequest(undefined);
 										setConsent(false);
@@ -364,13 +378,17 @@ export function PrivacySettings({
 							<Button
 								variant="destructive"
 								disabled={op.busy || !consent}
-								onClick={() =>
-									void run("deletion", async () => {
-										await api().privacy.confirmDeletion({ id: request.id });
-										window.location.assign(
-											`/${locale}/deletion#${request.id}.${request.receipt}`,
-										);
-									})
+								onClick={(event) =>
+									void runDeletion(
+										event.currentTarget,
+										async () => {
+											await api().privacy.confirmDeletion({ id: request.id });
+											window.location.assign(
+												`/${locale}/deletion#${request.id}.${request.receipt}`,
+											);
+										},
+										false,
+									)
 								}
 							>
 								{t("confirmDeletion")}
@@ -378,8 +396,21 @@ export function PrivacySettings({
 						</div>
 					</section>
 				)}
+				{verified && <p role="status">{tReauth("reviewDeletion")}</p>}
 				{operationStatus("deletion")}
 			</section>
+			<ReauthenticationDialog
+				requirement={challenge ? "identity" : null}
+				returnFocus={challengeOpener.current}
+				onCancel={() => setChallenge(null)}
+				onVerified={() => {
+					setChallenge(null);
+					if (!challenge) return;
+					if (challenge.resume)
+						void runDeletion(challenge.opener, challenge.resume);
+					else setVerified(true);
+				}}
+			/>
 		</div>
 	);
 }
