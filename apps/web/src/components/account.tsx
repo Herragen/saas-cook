@@ -142,10 +142,11 @@ export function Account() {
 	const [notice, setNotice] = useState<Notice | null>(null);
 	const [challenge, setChallenge] = useState<{
 		scope: string;
-		requirement: "identity" | "mfa";
+		requirement: "identity" | "mfa" | "passkey";
 	} | null>(null);
 	const challengeOpener = useRef<HTMLElement>(null);
 	const sessionsTitle = useRef<HTMLHeadingElement>(null);
+	const authenticatorTitle = useRef<HTMLHeadingElement>(null);
 	const previousAccountSection = useRef<AccountSection>("identity");
 	const [busyScope, setBusyScope] = useState<string | null>(null);
 	const busy = busyScope !== null;
@@ -750,7 +751,9 @@ export function Account() {
 					)}
 					<div className="account-security-row">
 						<div>
-							<h3>{t("mfa")}</h3>
+							<h3 ref={authenticatorTitle} tabIndex={-1}>
+								{t("mfa")}
+							</h3>
 							<p className="account-setting-description">
 								{copy.mfaDescription}
 							</p>
@@ -763,7 +766,23 @@ export function Account() {
 							</span>
 						</div>
 						<div className="account-security-content">
-							{!pendingMfa && (
+							{!pendingMfa && !session.user.twoFactorEnabled && (
+								<Button
+									className="dashboard-secondary"
+									disabled={busy || Boolean(mfaSetup?.totpURI)}
+									onClick={(event) => {
+										challengeOpener.current = event.currentTarget;
+										setNotice(null);
+										setChallenge({
+											scope: "authenticatorSetup",
+											requirement: keys.length > 0 ? "passkey" : "identity",
+										});
+									}}
+								>
+									{t("enableMfa")}
+								</Button>
+							)}
+							{!pendingMfa && session.user.twoFactorEnabled && (
 								<form
 									className="space-y-3"
 									aria-busy={busyScope === "mfa"}
@@ -774,8 +793,7 @@ export function Account() {
 										const intent =
 											(
 												event.nativeEvent as SubmitEvent
-											).submitter?.getAttribute("value") ??
-											(session.user.twoFactorEnabled ? "codes" : "enable");
+											).submitter?.getAttribute("value") ?? "codes";
 										if (
 											intent === "disable" &&
 											!window.confirm(copy.mfaDisableConfirm)
@@ -786,18 +804,10 @@ export function Account() {
 											!window.confirm(copy.replaceCodesConfirm)
 										)
 											return;
-										if (intent === "enable" && mfaSetup?.totpURI) return;
 										const password = String(data.get("password") ?? "");
 										void perform("mfa", async (isCurrent) => {
 											const body = password ? { password } : {};
-											if (intent === "enable") {
-												const result = await identityRequest(
-													"two-factor/enable",
-													body,
-												);
-												if (!isCurrent()) return;
-												setMfaSetup(result);
-											} else if (intent === "codes") {
+											if (intent === "codes") {
 												const result = await identityRequest(
 													"two-factor/generate-backup-codes",
 													body,
@@ -833,41 +843,26 @@ export function Account() {
 									>
 										{t("mfaPasswordHelp")}
 									</p>
-									{session.user.twoFactorEnabled && (
-										<p className="account-setting-description">
-											{t("mfaDisableHelp")}
-										</p>
-									)}
+									<p className="account-setting-description">
+										{t("mfaDisableHelp")}
+									</p>
 									<div className="flex flex-wrap gap-3">
-										{!session.user.twoFactorEnabled ? (
-											<Button
-												className="dashboard-secondary"
-												disabled={busy || Boolean(mfaSetup?.totpURI)}
-												type="submit"
-												value="enable"
-											>
-												{t("enableMfa")}
-											</Button>
-										) : (
-											<>
-												<Button
-													className="dashboard-secondary"
-													disabled={busy}
-													type="submit"
-													value="codes"
-												>
-													{t("newRecoveryCodes")}
-												</Button>
-												<Button
-													className="dashboard-secondary dashboard-danger"
-													disabled={busy}
-													type="submit"
-													value="disable"
-												>
-													{t("disableMfa")}
-												</Button>
-											</>
-										)}
+										<Button
+											className="dashboard-secondary"
+											disabled={busy}
+											type="submit"
+											value="codes"
+										>
+											{t("newRecoveryCodes")}
+										</Button>
+										<Button
+											className="dashboard-secondary dashboard-danger"
+											disabled={busy}
+											type="submit"
+											value="disable"
+										>
+											{t("disableMfa")}
+										</Button>
 									</div>
 								</form>
 							)}
@@ -1134,6 +1129,23 @@ export function Account() {
 				<ReauthenticationDialog
 					requirement={challenge?.requirement ?? null}
 					returnFocus={challengeOpener.current}
+					finishAuthenticatorSetup={
+						challenge?.scope === "authenticatorSetup"
+							? async (password) => {
+									const setup = await identityRequest(
+										"two-factor/enable",
+										password ? { password } : {},
+									);
+									if (
+										mounted.current &&
+										previousAccount.current === accountId
+									) {
+										setMfaSetup(setup);
+										challengeOpener.current = authenticatorTitle.current;
+									}
+								}
+							: undefined
+					}
 					onCancel={() => {
 						if (challenge?.scope === "sessionInventory") {
 							const previous = previousAccountSection.current;
@@ -1146,7 +1158,7 @@ export function Account() {
 					}}
 					onVerified={() => {
 						setChallenge(null);
-						if (!challenge) return;
+						if (!challenge || challenge.scope === "authenticatorSetup") return;
 						if (challenge.scope === "sessionInventory") {
 							challengeOpener.current = sessionsTitle.current;
 							void refresh();

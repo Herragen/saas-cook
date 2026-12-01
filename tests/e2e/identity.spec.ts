@@ -253,10 +253,39 @@ test("password registration, sign-in, localized reset, and preserved MFA recover
 	const newPassword = "Replacement browser password 2026!";
 	await signUp(page, email);
 	await page.getByRole("tab", { name: "Security", exact: true }).click();
-	await page.getByLabel("Current password", { exact: true }).fill(password);
-	await page
-		.getByRole("button", { name: "Set up authenticator", exact: true })
-		.click();
+	const startSetup = page.getByRole("button", {
+		name: "Set up authenticator",
+		exact: true,
+	});
+	await expect(
+		page.getByLabel("Current password", { exact: true }),
+	).toHaveCount(0);
+	await startSetup.click();
+	const enrollment = page.getByRole("dialog", {
+		name: "Confirm your identity",
+	});
+	await expect(enrollment).toBeVisible();
+	await expect(page.locator("code")).toHaveCount(0);
+	await enrollment.getByRole("button", { name: "Cancel", exact: true }).click();
+	await expect(startSetup).toBeFocused();
+	await expect(page.locator("code")).toHaveCount(0);
+	await startSetup.click();
+	await enrollment.getByRole("button", { name: "Use your password" }).click();
+	const confirmationPassword = enrollment.getByLabel("Password", {
+		exact: true,
+	});
+	await confirmationPassword.fill("Wrong browser password 2026!");
+	await confirmationPassword.press("Enter");
+	await expect(enrollment.getByRole("alert")).toContainText(
+		"Verification failed",
+	);
+	await expect(page.locator("code")).toHaveCount(0);
+	await confirmationPassword.fill(password);
+	await confirmationPassword.press("Enter");
+	await expect(enrollment).not.toBeVisible();
+	await expect(
+		page.getByRole("heading", { name: "Authenticator app" }),
+	).toBeFocused();
 	await expect(page.locator("code")).toContainText("otpauth://");
 	const uri = await page.locator("code").innerText();
 	const recoveryCodes = (await page.locator("pre").innerText())
@@ -655,6 +684,18 @@ test("real browser WebAuthn enrollment and passwordless sign-in", async ({
 	await expect(
 		page.getByText("No ownership blockers.", { exact: false }),
 	).toBeVisible();
+	await page.getByRole("tab", { name: "Security", exact: true }).click();
+	await expect(
+		page.getByLabel("Current password", { exact: true }),
+	).toHaveCount(0);
+	await page.getByRole("button", { name: "Set up authenticator" }).click();
+	await expect(challenge).toBeVisible();
+	await expect(page.locator("code")).toHaveCount(0);
+	await challenge
+		.getByRole("button", { name: "Use a passkey", exact: true })
+		.click();
+	await expect(challenge).not.toBeVisible();
+	await expect(page.locator("code")).toContainText("otpauth://");
 	await page
 		.getByRole("tab", { name: "Account identity", exact: true })
 		.click();

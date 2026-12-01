@@ -59,18 +59,20 @@ function VerificationMethod({
 
 /**
  * Runs the selected identity challenge in a modal and returns control to the pending form.
- * @param props - Required assurance, original action to refocus, and callbacks for cancel or verification.
+ * @param props - Required assurance, original action to refocus, and callbacks for cancel or verification. Authenticator setup can complete inside the dialog using the same password entry when the provider requires it.
  * @returns A keyboard-accessible dialog, or nothing when no challenge is pending.
  * Callers must submit protected operations through their normal server-side checks.
  */
 export function ReauthenticationDialog({
 	requirement,
 	returnFocus,
+	finishAuthenticatorSetup,
 	onCancel,
 	onVerified,
 }: {
 	requirement: Requirement | null;
 	returnFocus?: HTMLElement | null;
+	finishAuthenticatorSetup?: (confirmedPassword?: string) => Promise<void>;
 	onCancel: () => void;
 	onVerified: () => void;
 }) {
@@ -109,13 +111,23 @@ export function ReauthenticationDialog({
 		else onCancel();
 	}
 
-	async function verify(work: () => Promise<unknown>, emailOnly = false) {
+	async function verify(
+		work: () => Promise<unknown>,
+		{
+			emailOnly = false,
+			confirmedPassword,
+		}: {
+			emailOnly?: boolean;
+			confirmedPassword?: string;
+		} = {},
+	) {
 		if (busy || !data) return;
 		setBusy(true);
 		setError("");
 		try {
 			await work();
 			if (!emailOnly) {
+				await finishAuthenticatorSetup?.(confirmedPassword);
 				await refetch();
 				close(true);
 			}
@@ -142,22 +154,28 @@ export function ReauthenticationDialog({
 		const form = event.currentTarget;
 		const values = Object.fromEntries(new FormData(form));
 		form.reset();
-		void verify(() => identityRequest(path, values));
+		void verify(() => identityRequest(path, values), {
+			confirmedPassword:
+				typeof values.password === "string" ? values.password : undefined,
+		});
 	}
 
 	function sendEmail() {
 		if (!data) return;
-		void verify(async () => {
-			emailStarted.current = {
-				sessionId: data.session.id,
-				userId: data.user.id,
-			};
-			await identityRequest("sign-in/magic-link", {
-				email: data.user.email,
-				locale,
-			});
-			setEmailSent(true);
-		}, true);
+		void verify(
+			async () => {
+				emailStarted.current = {
+					sessionId: data.session.id,
+					userId: data.user.id,
+				};
+				await identityRequest("sign-in/magic-link", {
+					email: data.user.email,
+					locale,
+				});
+				setEmailSent(true);
+			},
+			{ emailOnly: true },
+		);
 	}
 
 	function continueAfterEmail() {

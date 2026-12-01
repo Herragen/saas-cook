@@ -10,7 +10,7 @@ import { enqueueIdentityEmail } from "@saas-cook/email";
 import { logEvent } from "@saas-cook/observability";
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
-import { APIError } from "better-auth/api";
+import { APIError, createAuthMiddleware } from "better-auth/api";
 import { hashPassword, verifyPassword } from "better-auth/crypto";
 import { magicLink, twoFactor } from "better-auth/plugins";
 import { drizzle } from "drizzle-orm/node-postgres";
@@ -404,9 +404,32 @@ SELECT id FROM identity.rate_limit WHERE last_request<$1 ORDER BY last_request F
 			},
 		],
 	});
-	function providerFor(database: PoolClient) {
+	function providerFor(database: PoolClient, verifiedEnrollmentUser?: string) {
 		return betterAuth({
 			...auth.options,
+			...(verifiedEnrollmentUser && {
+				hooks: {
+					before: createAuthMiddleware(async (ctx) => {
+						if (ctx.path !== "/two-factor/enable") return;
+						const adapter = ctx.context.internalAdapter;
+						// A verified passkey supplies proof of identity for this enrollment.
+						// Keep the provider's setup and encryption, scoped to this user and route.
+						return {
+							context: {
+								context: {
+									internalAdapter: {
+										...adapter,
+										findCredentialAccount: (userId: string) =>
+											userId === verifiedEnrollmentUser
+												? Promise.resolve(null)
+												: adapter.findCredentialAccount(userId),
+									},
+								},
+							},
+						};
+					}),
+				},
+			}),
 			rateLimit: {
 				...auth.options.rateLimit,
 				customStorage: providerRateLimit(database),
@@ -1312,7 +1335,17 @@ CASE WHEN pg_input_is_valid(value,'jsonb') THEN value::jsonb->>'userId'=$1 OR va
 					}
 					// Bind every provider query to this already-fenced transaction. A session
 					// trigger must not reacquire its user lock on a second pooled connection.
-					const provider = guard ? providerFor(guard) : auth;
+					const verifiedEnrollmentUser =
+						route === "/two-factor/enable" &&
+						actor?.method === "passkey" &&
+						actor.userVerified &&
+						actor.mfa &&
+						body?.password === undefined
+							? actor.userId
+							: undefined;
+					const provider = guard
+						? providerFor(guard, verifiedEnrollmentUser)
+						: auth;
 					stage = "provider";
 					if (passwordConfirmation && guard && actor) {
 						const password = z
