@@ -29,6 +29,7 @@
 		"authenticatorUnavailable": "This policy requires an authenticator or recovery code. Set up an authenticator in Account Security to continue."
 	},
 	"sessions": {
+		"verifyToView": "Verify to view sessions",
 		"signOutAll": "Sign out of all sessions",
 		"confirmAll": "Sign out on every device, including this one?"
 	}

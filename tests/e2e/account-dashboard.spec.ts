@@ -1,7 +1,27 @@
 import { randomUUID } from "node:crypto";
-import { expect, test } from "@playwright/test";
+import { expect, type Page, test } from "@playwright/test";
 import { Pool } from "pg";
 import { dashboardSignUp } from "./dashboard-helpers";
+
+async function ageSessionAssurance(page: Page) {
+	const current = await page.request.get("/api/auth/get-session");
+	expect(current.ok()).toBe(true);
+	const { session } = await current.json();
+	const connectionString = process.env.IDENTITY_DATABASE_URL;
+	if (!connectionString)
+		throw new Error("An isolated identity database is required");
+	const identity = new Pool({ connectionString, max: 1 });
+	try {
+		const aged = await identity.query(
+			"UPDATE identity.session SET authenticated_at=now()-interval '6 minutes' WHERE id=$1",
+			[session.id],
+		);
+		expect(aged.rowCount).toBe(1);
+	} finally {
+		await identity.end();
+	}
+	return session.id as string;
+}
 
 test("an older sign-in keeps account settings available and opens verification where fresh assurance is needed", async ({
 	page,
@@ -19,23 +39,7 @@ test("an older sign-in keeps account settings available and opens verification w
 		},
 	});
 	expect(created.status()).toBe(200);
-	const current = await page.request.get("/api/auth/get-session");
-	expect(current.status()).toBe(200);
-	const { session } = await current.json();
-	const connectionString = process.env.IDENTITY_DATABASE_URL;
-	if (!connectionString)
-		throw new Error("An isolated identity database is required");
-	const identity = new Pool({ connectionString, max: 1 });
-	try {
-		// Age the verified authentication on this synthetic session.
-		const aged = await identity.query(
-			"UPDATE identity.session SET authenticated_at=now()-interval '6 minutes' WHERE id=$1",
-			[session.id],
-		);
-		expect(aged.rowCount).toBe(1);
-	} finally {
-		await identity.end();
-	}
+	const sessionId = await ageSessionAssurance(page);
 	const restricted = await page.request.get("/api/auth/list-sessions");
 	expect(restricted.status()).toBe(403);
 	expect((await restricted.json()).code).toBe("SESSION_NOT_FRESH");
@@ -78,13 +82,24 @@ test("an older sign-in keeps account settings available and opens verification w
 			await expect(name).toHaveValue("Draft passkey");
 			await expect(page.getByRole("main").getByRole("alert")).toHaveCount(0);
 		}
-		await page
-			.getByRole("tab", {
-				name: locale === "en" ? "Sessions" : "Sesiones",
-				exact: true,
-			})
-			.click();
+		const sessionsTab = page.getByRole("tab", {
+			name: locale === "en" ? "Sessions" : "Sesiones",
+			exact: true,
+		});
+		await sessionsTab.click();
+		const sessions = page.getByRole("tabpanel");
+		const verify = sessions.getByRole("button", {
+			name:
+				locale === "en"
+					? "Verify to view sessions"
+					: "Verifica tu identidad para ver las sesiones",
+			exact: true,
+		});
 		const challenge = page.getByRole("dialog", { name: challengeTitle });
+		await expect(verify).toBeVisible();
+		await expect(challenge).toBeHidden();
+		await expect(sessions.getByRole("listitem")).toHaveCount(0);
+		await verify.click();
 		await expect(challenge).toBeVisible();
 		await challenge.screenshot({
 			animations: "disabled",
@@ -92,11 +107,12 @@ test("an older sign-in keeps account settings available and opens verification w
 		});
 		await page.keyboard.press("Escape");
 		await expect(challenge).not.toBeVisible();
-		await expect(securityTab).toBeFocused();
-		await expect(securityTab).toHaveAttribute("aria-selected", "true");
-		await expect(page).toHaveURL(/#security$/);
+		await expect(verify).toBeFocused();
+		await expect(sessionsTab).toHaveAttribute("aria-selected", "true");
+		await expect(page).toHaveURL(/#sessions$/);
 	}
 	await page.goto("/en/account#sessions");
+	await page.getByRole("button", { name: "Verify to view sessions" }).click();
 	const challenge = page.getByRole("dialog", { name: "Confirm your identity" });
 	await challenge.getByRole("button", { name: "Use your password" }).click();
 	const password = challenge.getByLabel("Password", { exact: true });
@@ -128,11 +144,11 @@ test("an older sign-in keeps account settings available and opens verification w
 	await page.emulateMedia({ colorScheme: null });
 	await expect(panel.getByRole("listitem")).toHaveCount(1);
 	await expect(
-		panel.getByRole("button", { name: "Confirm your identity" }),
+		panel.getByRole("button", { name: "Verify to view sessions" }),
 	).toHaveCount(0);
 	expect(
 		(await (await page.request.get("/api/auth/get-session")).json()).session.id,
-	).toBe(session.id);
+	).toBe(sessionId);
 	await expect(page.getByRole("main").getByRole("alert")).toHaveCount(0);
 	await page.screenshot({
 		path: testInfo.outputPath("account-settings-recovered.png"),
@@ -503,6 +519,13 @@ test("session revocation confirms consequences, keeps the current session and si
 		}
 
 		await signBackIn(other);
+		await ageSessionAssurance(page);
+		await page.reload();
+		const verify = sessions.getByRole("button", {
+			name: "Verify to view sessions",
+		});
+		await expect(verify).toBeVisible();
+		await expect(sessions.getByRole("listitem")).toHaveCount(0);
 		await sessions
 			.getByRole("button", { name: "Sign out", exact: true })
 			.click();
@@ -519,8 +542,10 @@ test("session revocation confirms consequences, keeps the current session and si
 		).toBeVisible();
 
 		await signBackIn(page);
+		await ageSessionAssurance(page);
 		await page.getByRole("tab", { name: "Sessions", exact: true }).click();
-		await expect(sessions.getByRole("listitem")).toHaveCount(2);
+		await expect(verify).toBeVisible();
+		await expect(sessions.getByRole("listitem")).toHaveCount(0);
 		page.once("dialog", async (dialog) => {
 			expect(dialog.message()).toContain("including this one");
 			await dialog.accept();

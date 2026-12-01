@@ -1365,9 +1365,10 @@ CASE WHEN pg_input_is_valid(value,'jsonb') THEN value::jsonb->>'userId'=$1 OR va
 						)
 							result = json({ error: "Verification failed" }, 400);
 						else {
+							// Use the same clock as the assurance check after confirmation.
 							await guard.query(
-								"UPDATE identity.session SET authentication_method='password',authenticated_at=clock_timestamp(),user_verified=false WHERE id=$1",
-								[actor.sessionId],
+								"UPDATE identity.session SET authentication_method='password',authenticated_at=$2,user_verified=false WHERE id=$1",
+								[actor.sessionId, new Date()],
 							);
 							result = json({ status: true });
 						}

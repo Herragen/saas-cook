@@ -148,7 +148,6 @@ export function Account() {
 	const challengeOpener = useRef<HTMLElement>(null);
 	const sessionsTitle = useRef<HTMLHeadingElement>(null);
 	const authenticatorTitle = useRef<HTMLHeadingElement>(null);
-	const previousAccountSection = useRef<AccountSection>("identity");
 	const [busyScope, setBusyScope] = useState<string | null>(null);
 	const busy = busyScope !== null;
 	const [loading, setLoading] = useState(true);
@@ -254,16 +253,6 @@ export function Account() {
 		resetOrganization();
 		resetSlugSuggestion();
 	}, [accountId, resetOrganization, resetSlugSuggestion]);
-
-	useEffect(() => {
-		if (activeSection !== "sessions") {
-			previousAccountSection.current = activeSection;
-			return;
-		}
-		if (!sessionReauthRequired) return;
-		challengeOpener.current = sessionsTitle.current;
-		setChallenge({ scope: "sessionInventory", requirement: "identity" });
-	}, [activeSection, sessionReauthRequired]);
 
 	async function perform(
 		scope: string,
@@ -1022,7 +1011,22 @@ export function Account() {
 							</Button>
 						)}
 					</div>
-					{!pendingMfa && (
+					{!pendingMfa && sessionReauthRequired && (
+						<Button
+							className="dashboard-secondary mt-5"
+							disabled={busy}
+							onClick={(event) => {
+								challengeOpener.current = event.currentTarget;
+								setChallenge({
+									scope: "sessionInventory",
+									requirement: "identity",
+								});
+							}}
+						>
+							{sessionCopy("verifyToView")}
+						</Button>
+					)}
+					{!pendingMfa && !sessionReauthRequired && (
 						<>
 							<ul className="account-session-list">
 								{[...sessions]
@@ -1087,14 +1091,9 @@ export function Account() {
 										</li>
 									))}
 							</ul>
-							{!loading &&
-								!loadFailed &&
-								!sessionReauthRequired &&
-								sessions.length === 0 && (
-									<p className="account-setting-description">
-										{copy.noSessions}
-									</p>
-								)}
+							{!loading && !loadFailed && sessions.length === 0 && (
+								<p className="account-setting-description">{copy.noSessions}</p>
+							)}
 							{!loading &&
 								!loadFailed &&
 								sessions.length > 0 &&
@@ -1150,16 +1149,7 @@ export function Account() {
 								}
 							: undefined
 					}
-					onCancel={() => {
-						if (challenge?.scope === "sessionInventory") {
-							const previous = previousAccountSection.current;
-							challengeOpener.current = document.getElementById(
-								`account-tab-${previous}`,
-							);
-							selectSection(previous);
-						}
-						setChallenge(null);
-					}}
+					onCancel={() => setChallenge(null)}
 					onVerified={() => {
 						setChallenge(null);
 						if (!challenge || challenge.scope === "authenticatorSetup") return;
