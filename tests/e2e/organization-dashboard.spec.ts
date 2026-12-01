@@ -56,16 +56,42 @@ test("organization tabs, retry keys, sensitive denial, and localized member acce
 		capacity: 1,
 	});
 	await seedSeatCapacity(organizationId, 5);
-	await page
-		.getByLabel("Organization display name")
-		.fill(`Renamed studio ${id}`);
-	await page.getByRole("button", { name: "Save organization name" }).click();
+	const membersTab = page.getByRole("tab", { name: "Members", exact: true });
+	const identityTab = page.getByRole("tab", {
+		name: "Organization identity",
+		exact: true,
+	});
+	const identity = page.getByRole("tabpanel", {
+		name: "Organization identity",
+	});
+	await expect(page.getByLabel("Organization display name")).toBeHidden();
+	await membersTab.focus();
+	await page.keyboard.press("ArrowLeft");
+	await expect(identityTab).toBeFocused();
+	await expect(identityTab).toHaveAttribute("aria-selected", "true");
+	await expect(page).toHaveURL(/#identity$/);
+	const displayName = identity.getByLabel("Organization display name");
+	await expect(displayName).toHaveValue(`Studio ${id}`);
+	await displayName.fill(" ");
+	await identity
+		.getByRole("button", { name: "Save organization name" })
+		.click();
+	await expect(identity.getByRole("alert")).toContainText("Enter a name");
+	await displayName.fill(`Renamed studio ${id}`);
+	await identity
+		.getByRole("button", { name: "Save organization name" })
+		.click();
+	await expect(identity.getByRole("status")).toContainText(/saved/i);
 	await expect(
 		page.getByRole("heading", { name: `Renamed studio ${id}`, exact: true }),
 	).toBeVisible();
 	await expect(
 		page.locator("#dashboard-organization option:checked"),
 	).toHaveText(`Renamed studio ${id}`);
+	await page.reload();
+	await expect(identityTab).toHaveAttribute("aria-selected", "true");
+	await expect(displayName).toHaveValue(`Renamed studio ${id}`);
+	await membersTab.click();
 	await expect(page.getByText("1/5", { exact: true })).toBeVisible();
 	expect(new URL(page.url()).pathname).toBe(originalPath);
 	const renamed = await (await page.request.get(endpoint)).json();
@@ -245,6 +271,27 @@ test("organization tabs, retry keys, sensitive denial, and localized member acce
 			200,
 		);
 		expect((await member.request.get(endpoint)).status()).toBe(403);
+		await member.goto(new URL("#identity", member.url()).href);
+		await expect(
+			member.getByRole("tab", { name: "Miembros", selected: true }),
+		).toBeVisible();
+		await expect(
+			member.getByLabel("Nombre visible de la organización"),
+		).toHaveCount(0);
+		expect(
+			(
+				await member.request.post(`${endpoint}/commands`, {
+					headers: { Origin: origin },
+					data: {
+						command: {
+							action: "rename",
+							name: "Unauthorized",
+							operationKey: randomUUID(),
+						},
+					},
+				})
+			).status(),
+		).toBe(403);
 		await member.screenshot({
 			path: testInfo.outputPath("organization-spanish-member.png"),
 			fullPage: true,

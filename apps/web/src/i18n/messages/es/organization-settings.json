@@ -38,6 +38,7 @@
 	"olderEvents": "Más antiguos",
 	"privacy": "Exportación y eliminación de la organización",
 	"url": "URL",
+	"identity": "Identidad de la organización",
 	"displayName": "Nombre visible de la organización",
 	"displayNameInvalid": "Introduce un nombre de 1 a 80 caracteres.",
 	"saveName": "Guardar el nombre de la organización",

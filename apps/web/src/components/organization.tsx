@@ -39,6 +39,7 @@ type CommandInput = OrganizationCommand extends infer Command
 		: never
 	: never;
 const sections = [
+	"identity",
 	"members",
 	"invitations",
 	"teams",
@@ -260,7 +261,12 @@ function CreateTeamForm({ busy, run }: { busy: boolean; run: Run }) {
 	);
 }
 
-function RenameOrganizationForm({
+/**
+ * Edits the current organization display name using the shared rename schema.
+ * @param props - The saved name, pending state and existing organization command callback.
+ * @returns The localized display-name form with inline validation.
+ */
+export function RenameOrganizationForm({
 	name,
 	busy,
 	run,
@@ -284,6 +290,7 @@ function RenameOrganizationForm({
 		<form
 			className="org-inline-form"
 			noValidate
+			aria-busy={busy}
 			onSubmit={handleSubmit(async (value) => {
 				await run("rename", { action: "rename", ...value });
 			})}
@@ -705,6 +712,7 @@ export function Organization({ organizationId }: { organizationId: string }) {
 	const { locale, t, copy } = useCopy();
 	const projects = useTranslations("Projects");
 	const navigation = useTranslations("Navigation");
+	const settings = useTranslations("OrganizationSettings");
 	const [snapshot, setSnapshot] = useState<OrganizationSnapshotDto | null>(
 		null,
 	);
@@ -884,7 +892,11 @@ export function Organization({ organizationId }: { organizationId: string }) {
 		setConfirmation({ scope, value, description, title });
 	};
 	const isOwner = summary?.membership.role === "owner";
+	const canRename = Boolean(
+		snapshot && summary && ["owner", "admin"].includes(summary.membership.role),
+	);
 	const tabs: { id: Section; label: string }[] = [
+		{ id: "identity", label: settings("identity") },
 		{ id: "members", label: t("members") },
 		{ id: "invitations", label: t("invitations") },
 		{ id: "teams", label: t("teams") },
@@ -893,7 +905,7 @@ export function Organization({ organizationId }: { organizationId: string }) {
 		{ id: "privacy", label: navigation("privacy") },
 	];
 	const availableTabs = snapshot
-		? tabs
+		? tabs.filter(({ id }) => id !== "identity" || canRename)
 		: tabs.filter(({ id }) => id === "members" || id === "privacy");
 	const activeSection = availableTabs.some(({ id }) => id === section)
 		? section
@@ -1149,12 +1161,31 @@ export function Organization({ organizationId }: { organizationId: string }) {
 				)}
 				{snapshot && (
 					<>
+						{canRename && (
+							<section
+								className="org-panel"
+								id="org-panel-identity"
+								role="tabpanel"
+								aria-labelledby="org-tab-identity"
+								hidden={activeSection !== "identity"}
+							>
+								<div className="dashboard-section-heading">
+									<h2>{settings("identity")}</h2>
+								</div>
+								<RenameOrganizationForm
+									name={snapshot.organization.name}
+									busy={busy}
+									run={run}
+								/>
+								{notice("rename")}
+							</section>
+						)}
 						<section
 							className="org-panel"
 							id="org-panel-members"
 							role="tabpanel"
 							aria-labelledby="org-tab-members"
-							hidden={section !== "members"}
+							hidden={activeSection !== "members"}
 						>
 							<div className="dashboard-section-heading">
 								<h2>{t("members")}</h2>
@@ -1162,17 +1193,6 @@ export function Organization({ organizationId }: { organizationId: string }) {
 									{copy.membersDescription}
 								</p>
 							</div>
-							{summary &&
-								["owner", "admin"].includes(summary.membership.role) && (
-									<>
-										<RenameOrganizationForm
-											name={snapshot.organization.name}
-											busy={busy}
-											run={run}
-										/>
-										{notice("rename")}
-									</>
-								)}
 							<div className="org-seats">
 								<div>
 									<span>{copy.seatUsage}</span>

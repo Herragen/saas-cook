@@ -5,7 +5,12 @@ import { useState } from "react";
 import { localeMessages } from "../i18n/catalogs";
 import { resolveLocale } from "../i18n/locales";
 import { organizationDashboardCopy } from "../i18n/organization-dashboard";
-import { ConfirmDialog, MemberRow, TeamCard } from "./organization";
+import {
+	ConfirmDialog,
+	MemberRow,
+	RenameOrganizationForm,
+	TeamCard,
+} from "./organization";
 import "./dashboard.css";
 
 const membership = {
@@ -43,7 +48,7 @@ const initial: OrganizationSnapshotDto = {
 	seats: { occupied: 2, capacity: 5 },
 };
 
-function OrganizationExample({
+function MemberTeamExample({
 	mode,
 }: {
 	mode: "members" | "team" | "empty-team";
@@ -157,6 +162,43 @@ function OrganizationExample({
 	);
 }
 
+function IdentityExample({ busy }: { busy: boolean }) {
+	const t = useTranslations("OrganizationSettings");
+	const account = useTranslations("Account");
+	const [name, setName] = useState(initial.organization.name);
+	const [saved, setSaved] = useState(false);
+	const run: Parameters<typeof RenameOrganizationForm>[0]["run"] = async (
+		_scope,
+		command,
+	) => {
+		if (command.action !== "rename") return false;
+		setName(command.name);
+		setSaved(true);
+		return true;
+	};
+	return (
+		<div className="dashboard-shell" style={{ display: "block" }}>
+			<div className="org-page" style={{ padding: 24 }}>
+				<div className="dashboard-section-heading">
+					<h2>{t("identity")}</h2>
+				</div>
+				<RenameOrganizationForm name={name} busy={busy} run={run} />
+				{saved && <p role="status">{account("saved")}</p>}
+			</div>
+		</div>
+	);
+}
+
+function OrganizationExample({
+	mode,
+}: {
+	mode: "members" | "team" | "empty-team" | "identity" | "saving-identity";
+}) {
+	if (mode === "identity" || mode === "saving-identity")
+		return <IdentityExample busy={mode === "saving-identity"} />;
+	return <MemberTeamExample mode={mode} />;
+}
+
 const meta = {
 	title: "Dashboard/Organization interactions",
 	component: OrganizationExample,
@@ -189,4 +231,11 @@ export const SpanishMembers: Story = {
 export const DarkTeam: Story = {
 	args: { mode: "team" },
 	globals: { mode: "dark" },
+};
+
+export const OrganizationIdentity: Story = {
+	args: { mode: "identity" },
+};
+export const SavingOrganizationIdentity: Story = {
+	args: { mode: "saving-identity" },
 };

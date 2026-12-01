@@ -38,6 +38,7 @@
 	"olderEvents": "Ältere Ereignisse",
 	"privacy": "Organisationsdaten exportieren und Organisation löschen",
 	"url": "URL",
+	"identity": "Organisationsidentität",
 	"displayName": "Anzeigename der Organisation",
 	"displayNameInvalid": "Geben Sie einen Namen mit 1 bis 80 Zeichen ein.",
 	"saveName": "Organisationsnamen speichern",
