@@ -110,15 +110,12 @@
 	outline-offset: 5px;
 	border-radius: var(--control-radius);
 }
-#org-panel-members > .dashboard-section-heading {
-	margin-bottom: 8px;
-}
 .org-seats {
 	display: flex;
 	justify-content: space-between;
 	align-items: center;
 	gap: 24px;
-	padding: 4px 0 20px;
+	padding: 0 0 20px;
 	border-bottom: 1px solid var(--border);
 }
 .org-seats > div > span {
