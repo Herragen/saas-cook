@@ -1372,6 +1372,16 @@ CASE WHEN pg_input_is_valid(value,'jsonb') THEN value::jsonb->>'userId'=$1 OR va
 							result = json({ status: true });
 						}
 					} else result = await provider.handler(request);
+					if (passkeyConfirmation && guard && actor && result.ok) {
+						// The provider has issued a replacement. Revoke the old session
+						// in the same transaction before returning the new cookie.
+						const previous = await guard.query(
+							"DELETE FROM identity.session WHERE id=$1 AND user_id=$2 AND expires_at>clock_timestamp()",
+							[actor.sessionId, actor.userId],
+						);
+						if (previous.rowCount !== 1)
+							throw new Error("Session no longer active");
+					}
 					if (route === "/sign-in/email" && !result.ok)
 						result = json({ error: "Invalid email or password" }, 401);
 					if (

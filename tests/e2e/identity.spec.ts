@@ -672,6 +672,9 @@ test("real browser WebAuthn enrollment and passwordless sign-in", async ({
 		page.getByRole("heading", { name: "Your account", exact: true }),
 	).toBeVisible();
 	await page.getByRole("tab", { name: "Privacy", exact: true }).click();
+	const { session: previousSession } = await (
+		await page.request.get("/api/auth/get-session")
+	).json();
 	await ageSessionAssurance(page);
 	await page
 		.getByRole("button", { name: "Check ownership", exact: true })
@@ -684,6 +687,15 @@ test("real browser WebAuthn enrollment and passwordless sign-in", async ({
 	await expect(
 		page.getByText("No ownership blockers.", { exact: false }),
 	).toBeVisible();
+	const { session: verifiedSession } = await (
+		await page.request.get("/api/auth/get-session")
+	).json();
+	expect(verifiedSession.id).not.toBe(previousSession.id);
+	const activeSessions = await page.request.get("/api/auth/list-sessions");
+	expect(activeSessions.ok()).toBe(true);
+	expect(await activeSessions.json()).toMatchObject([
+		{ id: verifiedSession.id },
+	]);
 	await page.getByRole("tab", { name: "Security", exact: true }).click();
 	await expect(
 		page.getByLabel("Current password", { exact: true }),

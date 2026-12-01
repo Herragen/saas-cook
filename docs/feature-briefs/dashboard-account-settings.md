@@ -8,4 +8,6 @@ Account Sessions offers current-session sign-out and all-session revocation thro
 
 Account credential changes and organization settings use the dialog when the server requires recent authentication. Session inventory uses the latest verified authentication on the current session, so completing the challenge can unlock the list in place. Other failures use retry feedback without requesting identity verification.
 
+Passkey confirmation replaces the current session. The new session and revocation of the previous session commit together under the exclusive user lifecycle fence before the browser receives the replacement cookie.
+
 Organization identity also stores a branding palette with primary, secondary, and accent colors. Owners and administrators edit the palette under the current organization manage permission. All three fields require six-digit hex colors and are saved together. Existing organizations start with an unset palette. The palette is available in the managed organization snapshot for use by future branding surfaces. A version check prevents overwriting a newer palette, and an identical command retry keeps the original result.
