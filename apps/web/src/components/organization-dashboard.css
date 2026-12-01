@@ -175,6 +175,35 @@
 	gap: 7px;
 	min-width: 0;
 }
+.org-branding {
+	border-top: 1px solid var(--border);
+	margin-top: 24px;
+	padding-top: 20px;
+}
+.org-branding-form {
+	display: grid;
+	gap: 16px;
+	margin-top: 12px;
+	justify-items: start;
+}
+.org-branding-colors {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr));
+	gap: 16px;
+	width: 100%;
+	max-width: 680px;
+}
+.org-brand-color {
+	display: flex;
+	gap: 8px;
+}
+.org-brand-color input[type="color"] {
+	width: 44px;
+	flex-shrink: 0;
+	padding: 4px;
+	cursor: pointer;
+}
+
 .org-form-grow {
 	flex: 1 1 240px;
 }

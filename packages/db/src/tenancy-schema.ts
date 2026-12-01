@@ -28,6 +28,10 @@ export const organizations = tenancy
 			id: uuid().primaryKey().notNull(),
 			slug: text().notNull(),
 			name: text().notNull(),
+			brandPrimaryColor: text("brand_primary_color"),
+			brandSecondaryColor: text("brand_secondary_color"),
+			brandAccentColor: text("brand_accent_color"),
+			brandingVersion: integer("branding_version").default(0).notNull(),
 			status: text().default("active").notNull(),
 			ownershipVersion: integer("ownership_version").default(1).notNull(),
 			requireMfa: boolean("require_mfa").default(false).notNull(),
@@ -60,6 +64,12 @@ export const organizations = tenancy
 			check(
 				"organizations_name_check",
 				sql`(length(name) >= 1) AND (length(name) <= 120)`,
+			),
+			check(
+				"organizations_branding_check",
+				sql`(${table.brandingVersion} = 0 AND num_nonnulls(${table.brandPrimaryColor}, ${table.brandSecondaryColor}, ${table.brandAccentColor}) = 0) OR
+					(${table.brandingVersion} > 0 AND num_nonnulls(${table.brandPrimaryColor}, ${table.brandSecondaryColor}, ${table.brandAccentColor}) = 3 AND
+					${table.brandPrimaryColor} ~ '^#[0-9a-f]{6}$' AND ${table.brandSecondaryColor} ~ '^#[0-9a-f]{6}$' AND ${table.brandAccentColor} ~ '^#[0-9a-f]{6}$')`,
 			),
 			check(
 				"organizations_status_check",

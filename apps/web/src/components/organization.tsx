@@ -8,6 +8,7 @@ import type {
 } from "@saas-cook/api-contracts";
 import {
 	invitationFields,
+	organizationBrandingFields,
 	organizationNameFields,
 	teamFields,
 } from "@saas-cook/api-contracts/inputs/tenancy";
@@ -24,7 +25,7 @@ import {
 } from "@saas-cook/ui";
 import { useLocale, useTranslations } from "next-intl";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import type { z } from "zod";
 import { PrivacySettings } from "../features/privacy/page";
 import { resolveLocale } from "../i18n/locales";
@@ -318,6 +319,108 @@ export function RenameOrganizationForm({
 			</div>
 			<Button type="submit" className="dashboard-secondary" disabled={busy}>
 				{t("saveName")}
+			</Button>
+		</form>
+	);
+}
+
+const colorFields = ["primaryColor", "secondaryColor", "accentColor"] as const;
+
+/**
+ * Edits the saved organization palette with hex inputs and native color pickers.
+ * @param props - The last saved palette, pending state, and organization command callback.
+ * @returns The localized branding form. All three colors are saved together.
+ */
+export function OrganizationBrandingForm({
+	branding,
+	busy,
+	run,
+}: {
+	branding: OrganizationSnapshotDto["branding"];
+	busy: boolean;
+	run: Run;
+}) {
+	const t = useTranslations("OrganizationSettings");
+	const {
+		primaryColor = "",
+		secondaryColor = "",
+		accentColor = "",
+		version = 0,
+	} = branding ?? {};
+	const {
+		control,
+		register,
+		handleSubmit,
+		reset,
+		setValue,
+		formState: { errors },
+	} = useForm<z.infer<typeof organizationBrandingFields>>({
+		resolver: zodResolver(organizationBrandingFields),
+		defaultValues: { primaryColor, secondaryColor, accentColor },
+	});
+	const colors = useWatch({ control });
+	useEffect(
+		() => reset({ primaryColor, secondaryColor, accentColor }),
+		[primaryColor, secondaryColor, accentColor, reset],
+	);
+	return (
+		<form
+			className="org-branding-form"
+			noValidate
+			aria-busy={busy}
+			onSubmit={handleSubmit(async (value) => {
+				await run("branding", {
+					action: "branding",
+					expectedVersion: version,
+					...value,
+				});
+			})}
+		>
+			<div className="org-branding-colors">
+				{colorFields.map((field) => {
+					const id = `organization-brand-${field}`;
+					const label = t(field);
+					const color = organizationBrandingFields.shape[field].safeParse(
+						colors[field],
+					);
+					return (
+						<div className="dashboard-field" key={field}>
+							<label htmlFor={id}>{label}</label>
+							<div className="org-brand-color">
+								<Input
+									id={id}
+									placeholder="#123ABC"
+									autoComplete="off"
+									spellCheck={false}
+									disabled={busy}
+									aria-invalid={Boolean(errors[field])}
+									aria-describedby={errors[field] ? `${id}-error` : undefined}
+									{...register(field)}
+								/>
+								<Input
+									type="color"
+									aria-label={t("pickColor", { color: label })}
+									value={color.success ? color.data : "#000000"}
+									disabled={busy}
+									onChange={(event) => {
+										setValue(field, event.target.value, {
+											shouldValidate: true,
+											shouldDirty: true,
+										});
+									}}
+								/>
+							</div>
+							{errors[field] && (
+								<p id={`${id}-error`} role="alert" className="org-field-error">
+									{t("invalidBrandColor")}
+								</p>
+							)}
+						</div>
+					);
+				})}
+			</div>
+			<Button type="submit" className="dashboard-secondary" disabled={busy}>
+				{t("saveBranding")}
 			</Button>
 		</form>
 	);
@@ -1178,6 +1281,20 @@ export function Organization({ organizationId }: { organizationId: string }) {
 									run={run}
 								/>
 								{notice("rename")}
+								<section
+									className="org-branding"
+									aria-labelledby="organization-branding-heading"
+								>
+									<h3 id="organization-branding-heading">
+										{settings("branding")}
+									</h3>
+									<OrganizationBrandingForm
+										branding={snapshot.branding}
+										busy={busy}
+										run={run}
+									/>
+									{notice("branding")}
+								</section>
 							</section>
 						)}
 						<section

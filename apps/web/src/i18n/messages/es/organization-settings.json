@@ -42,6 +42,13 @@
 	"displayName": "Nombre visible de la organización",
 	"displayNameInvalid": "Introduce un nombre de 1 a 80 caracteres.",
 	"saveName": "Guardar el nombre de la organización",
+	"branding": "Marca",
+	"primaryColor": "Color principal",
+	"secondaryColor": "Color secundario",
+	"accentColor": "Color de acento",
+	"pickColor": "Elegir {color}",
+	"invalidBrandColor": "Introduce un color hexadecimal de seis dígitos, como #123ABC.",
+	"saveBranding": "Guardar colores de marca",
 	"loadFailed": "No se pudo cargar la configuración de la organización.",
 	"retry": "Volver a intentar"
 }

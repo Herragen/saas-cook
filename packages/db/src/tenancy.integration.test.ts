@@ -264,6 +264,63 @@ describe("production tenancy, lifecycle fences and local seats with PostgreSQL/O
 		]);
 	});
 
+	it("keeps organization branding versioned, scoped and safe to retry", async () => {
+		const f = await fixture();
+		const { service, owner, org } = f;
+		const admin = await f.user();
+		const member = await f.user();
+		await f.admit(admin, "admin");
+		await f.admit(member);
+		const input = {
+			primaryColor: "#2547AB",
+			secondaryColor: "#557799",
+			accentColor: "#f0b429",
+			expectedVersion: 0,
+			operationKey: randomUUID(),
+		};
+		expect((await service.readOrganization(owner, org.id)).branding).toBeNull();
+		await expect(
+			service.setOrganizationBranding(member, org.id, input),
+		).rejects.toThrow("Authorization denied");
+		await expect(
+			service.setOrganizationBranding(admin, org.id, {
+				...input,
+				primaryColor: "blue",
+			}),
+		).rejects.toMatchObject({ code: "INVALID" });
+		await service.setOrganizationBranding(admin, org.id, input);
+		await service.setOrganizationBranding(owner, org.id, {
+			...input,
+			accentColor: "#ee6600",
+			expectedVersion: 1,
+			operationKey: randomUUID(),
+		});
+		await service.setOrganizationBranding(admin, org.id, input);
+		await expect(
+			service.setOrganizationBranding(admin, org.id, {
+				...input,
+				accentColor: "#ffffff",
+			}),
+		).rejects.toMatchObject({ code: "CONFLICT" });
+		await expect(
+			service.setOrganizationBranding(admin, org.id, {
+				...input,
+				operationKey: randomUUID(),
+			}),
+		).rejects.toMatchObject({ code: "CONFLICT" });
+		expect((await service.readOrganization(owner, org.id)).branding).toEqual({
+			primaryColor: "#2547ab",
+			secondaryColor: "#557799",
+			accentColor: "#ee6600",
+			version: 2,
+		});
+		const { rows } = await f.app.query(
+			"SELECT id FROM tenancy.outbox_events WHERE organization_id=$1 AND type='organization.branding_changed'",
+			[org.id],
+		);
+		expect(rows).toHaveLength(2);
+	});
+
 	it("isolates real restricted roles, pooled context, multi-organization users and composite team references", async () => {
 		const f = await fixture(),
 			other = await f.service.createOrganization(f.owner, {

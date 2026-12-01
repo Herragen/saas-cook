@@ -1,8 +1,10 @@
 import { oc } from "@orpc/contract";
 import { z } from "zod";
-import { operationKey, publicId } from "./inputs/common";
+import { initialVersion, operationKey, publicId } from "./inputs/common";
 import {
 	invitationFields,
+	organizationBrandingFields,
+	organizationBrandingInput,
 	organizationFields,
 	organizationNameFields,
 	teamFields,
@@ -34,6 +36,10 @@ const membershipDto = z.object({
 });
 const organizationSnapshotDto = z.object({
 	organization: organizationDto,
+	branding: organizationBrandingFields
+		.extend({ version: initialVersion })
+		.nullable()
+		.optional(),
 	membership: membershipDto,
 	members: z.array(membershipDto),
 	invitations: z.array(
@@ -68,6 +74,11 @@ const organizationCommand = z.discriminatedUnion("action", [
 	z.strictObject({
 		action: z.literal("rename"),
 		...organizationNameFields.shape,
+		operationKey,
+	}),
+	z.strictObject({
+		action: z.literal("branding"),
+		...organizationBrandingInput.shape,
 		operationKey,
 	}),
 	z.strictObject({

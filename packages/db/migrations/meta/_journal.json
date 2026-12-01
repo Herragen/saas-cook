@@ -239,6 +239,13 @@
 			"when": 1796127161118,
 			"tag": "0033_backoffice_seat_capacity",
 			"breakpoints": true
+		},
+		{
+			"idx": 34,
+			"version": "7",
+			"when": 1796129194696,
+			"tag": "0034_organization_branding",
+			"breakpoints": true
 		}
 	]
 }

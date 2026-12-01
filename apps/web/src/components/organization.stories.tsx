@@ -8,6 +8,7 @@ import { organizationDashboardCopy } from "../i18n/organization-dashboard";
 import {
 	ConfirmDialog,
 	MemberRow,
+	OrganizationBrandingForm,
 	RenameOrganizationForm,
 	TeamCard,
 } from "./organization";
@@ -166,14 +167,25 @@ function IdentityExample({ busy }: { busy: boolean }) {
 	const t = useTranslations("OrganizationSettings");
 	const account = useTranslations("Account");
 	const [name, setName] = useState(initial.organization.name);
-	const [saved, setSaved] = useState(false);
+	const [branding, setBranding] =
+		useState<OrganizationSnapshotDto["branding"]>(null);
+	const [saved, setSaved] = useState<string>();
 	const run: Parameters<typeof RenameOrganizationForm>[0]["run"] = async (
-		_scope,
+		scope,
 		command,
 	) => {
-		if (command.action !== "rename") return false;
-		setName(command.name);
-		setSaved(true);
+		if (command.action === "rename") setName(command.name);
+		else if (command.action === "branding") {
+			const { primaryColor, secondaryColor, accentColor, expectedVersion } =
+				command;
+			setBranding({
+				primaryColor,
+				secondaryColor,
+				accentColor,
+				version: expectedVersion + 1,
+			});
+		} else return false;
+		setSaved(scope);
 		return true;
 	};
 	return (
@@ -183,7 +195,12 @@ function IdentityExample({ busy }: { busy: boolean }) {
 					<h2>{t("identity")}</h2>
 				</div>
 				<RenameOrganizationForm name={name} busy={busy} run={run} />
-				{saved && <p role="status">{account("saved")}</p>}
+				{saved === "rename" && <p role="status">{account("saved")}</p>}
+				<section className="org-branding" aria-labelledby="story-branding">
+					<h3 id="story-branding">{t("branding")}</h3>
+					<OrganizationBrandingForm branding={branding} busy={busy} run={run} />
+					{saved === "branding" && <p role="status">{account("saved")}</p>}
+				</section>
 			</div>
 		</div>
 	);

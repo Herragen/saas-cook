@@ -42,6 +42,13 @@
 	"displayName": "Nom affiché de l’organisation",
 	"displayNameInvalid": "Saisissez un nom de 1 à 80 caractères.",
 	"saveName": "Enregistrer le nom de l’organisation",
+	"branding": "Image de marque",
+	"primaryColor": "Couleur principale",
+	"secondaryColor": "Couleur secondaire",
+	"accentColor": "Couleur d’accent",
+	"pickColor": "Sélectionner {color}",
+	"invalidBrandColor": "Saisissez une couleur hexadécimale à six chiffres, par exemple #123ABC.",
+	"saveBranding": "Enregistrer les couleurs de la marque",
 	"loadFailed": "Impossible de charger les paramètres de l’organisation.",
 	"retry": "Réessayer"
 }

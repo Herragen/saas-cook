@@ -124,6 +124,9 @@ export function organizationCommand(
 			case "rename":
 				await service.renameOrganization(actor, organizationId, command);
 				break;
+			case "branding":
+				await service.setOrganizationBranding(actor, organizationId, command);
+				break;
 			case "securityPolicy":
 				await service.setSecurityPolicy(actor, organizationId, command);
 				break;

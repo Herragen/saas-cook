@@ -328,6 +328,44 @@ describe("real PostgreSQL migration and runtime role boundary", () => {
 		]);
 	});
 
+	it("adds unset branding to a populated 0033 schema and checks stored palettes", async () => {
+		const f = await fixture();
+		await precedingSchema(f.migrator, 34);
+		const migration = new Pool({ connectionString: f.migrator });
+		cleanup.push(() => migration.end());
+		const id = randomUUID();
+		await migration.query(
+			"INSERT INTO tenancy.organizations(id,name,slug) VALUES($1::uuid,'Existing organization',$1::text)",
+			[id],
+		);
+		await runMigrations({ databaseUrl: f.migrator });
+		await runMigrations({ databaseUrl: f.migrator });
+		expect(
+			(
+				await migration.query(
+					"SELECT * FROM tenancy.organizations WHERE id=$1",
+					[id],
+				)
+			).rows,
+		).toMatchObject([
+			{
+				id,
+				name: "Existing organization",
+				branding_version: 0,
+				brand_primary_color: null,
+				brand_secondary_color: null,
+				brand_accent_color: null,
+			},
+		]);
+		await expect(
+			migration.query(
+				"UPDATE tenancy.organizations SET brand_primary_color='#123abc', branding_version=1 WHERE id=$1",
+				[id],
+			),
+		).rejects.toMatchObject({ code: "23514" });
+		await migration.query("SELECT backoffice.assert_compatibility()");
+	});
+
 	it("upgrades the populated 0024 schema without changing customer rows or readiness", async () => {
 		const f = await fixture();
 		await precedingSchema(f.migrator, 25);
@@ -771,7 +809,7 @@ describe("real PostgreSQL migration and runtime role boundary", () => {
 					"SELECT count(*)::int AS count FROM drizzle.__drizzle_migrations",
 				)
 			).rows[0],
-		).toEqual({ count: 34 });
+		).toEqual({ count: 35 });
 	});
 	it("upgrades Phase 2 to resource tables while preserving tenant and identity history", async () => {
 		const f = await fixture();

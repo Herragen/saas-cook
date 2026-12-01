@@ -88,14 +88,45 @@ test("organization tabs, retry keys, sensitive denial, and localized member acce
 	await expect(
 		page.locator("#dashboard-organization option:checked"),
 	).toHaveText(`Renamed studio ${id}`);
+	const branding = identity.getByRole("region", { name: "Branding" });
+	const primary = branding.getByLabel("Primary color", { exact: true });
+	const secondary = branding.getByLabel("Secondary color", { exact: true });
+	const accent = branding.getByLabel("Accent color", { exact: true });
+	const saveColors = branding.getByRole("button", {
+		name: "Save brand colors",
+	});
+	await expect(primary).toHaveValue("");
+	await primary.fill("blue");
+	await secondary.fill("#557799");
+	await accent.fill("#f0b429");
+	await saveColors.click();
+	await expect(branding.getByRole("alert")).toContainText(
+		"six-digit hex color",
+	);
+	await branding
+		.getByLabel("Choose Primary color", { exact: true })
+		.fill("#2547ab");
+	await expect(primary).toHaveValue("#2547ab");
+	await saveColors.click();
+	await expect(branding.getByRole("status")).toContainText(/saved/i);
+
 	await page.reload();
 	await expect(identityTab).toHaveAttribute("aria-selected", "true");
 	await expect(displayName).toHaveValue(`Renamed studio ${id}`);
+	await expect(primary).toHaveValue("#2547ab");
+	await expect(secondary).toHaveValue("#557799");
+	await expect(accent).toHaveValue("#f0b429");
 	await membersTab.click();
 	await expect(page.getByText("1/5", { exact: true })).toBeVisible();
 	expect(new URL(page.url()).pathname).toBe(originalPath);
 	const renamed = await (await page.request.get(endpoint)).json();
 	expect(renamed.organization.slug).toBe(`studio-${id}`);
+	expect(renamed.branding).toEqual({
+		primaryColor: "#2547ab",
+		secondaryColor: "#557799",
+		accentColor: "#f0b429",
+		version: 1,
+	});
 	expect(renamed.seats).toEqual({ occupied: 1, capacity: 5 });
 
 	await page

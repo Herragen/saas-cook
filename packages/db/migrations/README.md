@@ -178,3 +178,11 @@ credential change or authorization model update is required.
 preference constraints and advances the Backoffice compatibility gate to 32
 entries. Apply this migration before deploying binaries that write German
 preferences.
+
+`0034_organization_branding` adds the primary, secondary, and accent colors
+and their version to organization records. Existing organizations have unset
+branding at version zero. The check constraint requires either an unset
+palette or three valid colors with a positive version. Apply the migration
+before deploying the customer app that writes palettes. The existing
+Backoffice capabilities work with the reviewed schema through this migration,
+using the current operator model.

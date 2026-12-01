@@ -1,8 +1,12 @@
 import { createHash, randomBytes, randomUUID } from "node:crypto";
 import { channel } from "node:diagnostics_channel";
 import { resourceSlug } from "@saas-cook/api-contracts/inputs/common";
-import { organizationNameFields } from "@saas-cook/api-contracts/inputs/tenancy";
+import {
+	organizationBrandingInput,
+	organizationNameFields,
+} from "@saas-cook/api-contracts/inputs/tenancy";
 import type { Pool, PoolClient } from "pg";
+import type { z } from "zod";
 
 import { commercialFeatures } from "./billing/policy";
 
@@ -67,6 +71,10 @@ interface OrganizationRow {
 	id: string;
 	slug: string;
 	name: string;
+	brand_primary_color: string | null;
+	brand_secondary_color: string | null;
+	brand_accent_color: string | null;
+	branding_version: number;
 	status: string;
 	ownership_version: number;
 	require_mfa: boolean;
@@ -617,6 +625,72 @@ export function createTenancyService(
 				},
 			);
 		},
+		/**
+		 * Saves the three organization brand colors under current manage permission.
+		 * @param actor - Verified customer actor.
+		 * @param orgId - Organization whose branding should change.
+		 * @param input - Hex colors, last observed version, and a stable retry key.
+		 * @returns After the colors and audit/outbox event commit. Stale versions and conflicting key reuse fail.
+		 */
+		async setOrganizationBranding(
+			actor: TenantActor,
+			orgId: string,
+			input: z.infer<typeof organizationBrandingInput> & {
+				operationKey: string;
+			},
+		) {
+			validateKey(input.operationKey);
+			const parsed = organizationBrandingInput.safeParse({
+				primaryColor: input.primaryColor,
+				secondaryColor: input.secondaryColor,
+				accentColor: input.accentColor,
+				expectedVersion: input.expectedVersion,
+			});
+			if (!parsed.success) throw new TenancyError("INVALID");
+			const { primaryColor, secondaryColor, accentColor, expectedVersion } =
+				parsed.data;
+			return withTenantTransaction(
+				pool,
+				orgId,
+				[actor.userId],
+				true,
+				async (client) => {
+					const org = await authorized(client, actor, orgId, "manage");
+					const operationHash = hash(
+						JSON.stringify([actor.userId, input.operationKey]),
+					);
+					const inputHash = hash(JSON.stringify(parsed.data));
+					const { rows } = await client.query<{ input_hash: string }>(
+						"SELECT changes->>'inputHash' AS input_hash FROM tenancy.audit_events WHERE organization_id=$1 AND action='organization.branding_changed' AND changes->>'operationHash'=$2",
+						[orgId, operationHash],
+					);
+					if (rows[0]) {
+						if (rows[0].input_hash !== inputHash)
+							throw new TenancyError("CONFLICT");
+						return;
+					}
+					if (org.branding_version !== expectedVersion)
+						throw new TenancyError("CONFLICT");
+					const version = expectedVersion + 1;
+					await client.query(
+						"UPDATE tenancy.organizations SET brand_primary_color=$2,brand_secondary_color=$3,brand_accent_color=$4,branding_version=$5 WHERE id=$1",
+						[orgId, primaryColor, secondaryColor, accentColor, version],
+					);
+					await audit(
+						client,
+						orgId,
+						actor.userId,
+						"organization.branding_changed",
+						orgId,
+						{
+							operationHash,
+							inputHash,
+							version,
+						},
+					);
+				},
+			);
+		},
 		async listOrganizations(actor: TenantActor) {
 			const client = await pool.connect();
 			let candidates: Array<{
@@ -718,6 +792,17 @@ export function createTenancyService(
 					if (!own) throw new TenancyError("DENIED");
 					return {
 						organization: organizationDto(org),
+						branding:
+							org.brand_primary_color &&
+							org.brand_secondary_color &&
+							org.brand_accent_color
+								? {
+										primaryColor: org.brand_primary_color,
+										secondaryColor: org.brand_secondary_color,
+										accentColor: org.brand_accent_color,
+										version: org.branding_version,
+									}
+								: null,
 						membership: memberDto(own),
 						members: members.map(memberDto),
 						invitations: (
