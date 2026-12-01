@@ -3,6 +3,7 @@ import { readFile } from "node:fs/promises";
 import { expect, test } from "@playwright/test";
 import {
 	type CustomerFixtureEnv,
+	customerFixturePassword,
 	customerFixtureRuntime,
 } from "../../packages/testing/src/example-customers/fixture";
 
@@ -124,13 +125,77 @@ test("data jobs, restricted audit, personal preferences and deletion preparation
 		expect(
 			await readFile((await downloaded.path()) as string, "utf8"),
 		).toContain("Imported through UI");
+		const bell = page.getByRole("button", {
+			name: "Notifications",
+			exact: true,
+		});
+		await page.route(
+			"**/api/rpc/notifications/list",
+			(route) => route.fulfill({ status: 503 }),
+			{ times: 1 },
+		);
+		await bell.focus();
+		await page.keyboard.press("Enter");
+		const feed = page.getByRole("dialog", { name: "Notifications" });
+		await expect(feed.getByRole("alert")).toHaveText(
+			"Notifications could not be loaded.",
+		);
+		await feed.getByRole("button", { name: "Try again" }).click();
+		await expect(feed.getByText("A data job finished.").first()).toBeVisible({
+			timeout: 15_000,
+		});
+		const first = feed.getByRole("listitem").first();
+		await first.getByRole("button", { name: "Mark as read" }).click();
+		await expect(first.getByRole("status")).toHaveText("Read");
+		await page.keyboard.press("Escape");
+		await expect(bell).toBeFocused();
+		await bell.click();
+		await expect(
+			feed.getByRole("listitem").first().getByRole("status"),
+		).toHaveText("Read");
+		await feed.getByRole("button", { name: "Close" }).click();
+		const other = await runtime.tenancy.createOrganization(owner.actor, {
+			name: "Other notification organization",
+			slug: `other-jobs-${randomUUID()}`,
+			operationKey: randomUUID(),
+		});
+		await page.goto(`/en/organizations/${other.id}`);
+		await bell.click();
+		await expect(feed.getByRole("status")).toHaveText(
+			"You have no notifications for this organization.",
+		);
+		await feed.getByRole("button", { name: "Close" }).click();
 		await page.goto(`/en/organizations/${org.id}/settings`);
 		await expect(
 			page.getByRole("heading", { name: "Restricted audit log" }),
 		).toBeVisible();
-		await page
-			.getByRole("button", { name: "Grant access", exact: true })
+		const grant = page.getByRole("button", {
+			name: "Grant access",
+			exact: true,
+		});
+		await expect(grant).toBeVisible();
+		await runtime.identityPool.query(
+			"UPDATE identity.session SET authenticated_at=now()-interval '6 minutes' WHERE id=$1",
+			[owner.actor.sessionId],
+		);
+		await grant.click();
+		const challenge = page.getByRole("dialog", {
+			name: "Confirm your identity",
+		});
+		await expect(challenge).toBeVisible();
+		await challenge.getByRole("button", { name: "Use your password" }).click();
+		await challenge
+			.getByLabel("Password", { exact: true })
+			.fill(customerFixturePassword);
+		await challenge
+			.getByRole("button", { name: "Verify", exact: true })
 			.click();
+		await expect(challenge).not.toBeVisible();
+		await expect(grant).toBeFocused();
+		await expect(
+			page.getByText("Identity confirmed. Review and confirm your changes."),
+		).toBeVisible();
+		await grant.click();
 		await page
 			.getByRole("button", { name: "Query audit log", exact: true })
 			.click();

@@ -1,9 +1,9 @@
 import { randomUUID } from "node:crypto";
 import { expect, test } from "@playwright/test";
 import { Pool } from "pg";
-import { dashboardSignUp, emailLink } from "./dashboard-helpers";
+import { dashboardSignUp } from "./dashboard-helpers";
 
-test("an older sign-in keeps account settings available and asks for confirmation only for sessions", async ({
+test("an older sign-in keeps account settings available and opens verification where fresh assurance is needed", async ({
 	page,
 }, testInfo) => {
 	const id = randomUUID().slice(0, 8);
@@ -27,9 +27,9 @@ test("an older sign-in keeps account settings available and asks for confirmatio
 		throw new Error("An isolated identity database is required");
 	const identity = new Pool({ connectionString, max: 1 });
 	try {
-		// Age only this synthetic session beyond the real provider's freshness gate.
+		// Age the verified authentication on this synthetic session.
 		const aged = await identity.query(
-			"UPDATE identity.session SET created_at=now()-interval '6 minutes' WHERE id=$1",
+			"UPDATE identity.session SET authenticated_at=now()-interval '6 minutes' WHERE id=$1",
 			[session.id],
 		);
 		expect(aged.rowCount).toBe(1);
@@ -59,6 +59,21 @@ test("an older sign-in keeps account settings available and asks for confirmatio
 				? "No passkeys added yet."
 				: "Todavía no has añadido claves de acceso.",
 		);
+		if (locale === "en") {
+			const name = page.getByLabel("Passkey name", { exact: true });
+			await name.fill("Draft passkey");
+			const add = page.getByRole("button", { name: "Add a passkey" });
+			await add.click();
+			const challenge = page.getByRole("dialog", {
+				name: "Confirm your identity",
+			});
+			await expect(challenge).toBeVisible();
+			await page.keyboard.press("Escape");
+			await expect(challenge).not.toBeVisible();
+			await expect(add).toBeFocused();
+			await expect(name).toHaveValue("Draft passkey");
+			await expect(page.getByRole("main").getByRole("alert")).toHaveCount(0);
+		}
 		await page
 			.getByRole("tab", {
 				name: locale === "en" ? "Sessions" : "Sesiones",
@@ -76,33 +91,35 @@ test("an older sign-in keeps account settings available and asks for confirmatio
 			path: testInfo.outputPath(`account-sessions-confirm-${locale}.png`),
 			fullPage: true,
 		});
-		await sessions.getByRole("link").click();
-		await expect(page.locator("#reauthenticate")).toBeVisible();
+		const confirm = sessions.getByRole("button", {
+			name: locale === "en" ? "Confirm your identity" : "Confirma tu identidad",
+		});
+		await confirm.click();
+		const challenge = page.getByRole("dialog", {
+			name: locale === "en" ? "Confirm your identity" : "Confirma tu identidad",
+		});
+		await expect(challenge).toBeVisible();
+		await page.keyboard.press("Escape");
+		await expect(challenge).not.toBeVisible();
+		await expect(confirm).toBeFocused();
 	}
 	await page.goto("/en/account#sessions");
-	await page
-		.getByRole("tabpanel")
-		.getByRole("link", { name: "Confirm your identity" })
-		.click();
-	await page
-		.locator("#reauthenticate")
-		.getByRole("button", { name: "Email a sign-in link" })
-		.click();
+	const panel = page.getByRole("tabpanel");
+	await panel.getByRole("button", { name: "Confirm your identity" }).click();
+	const challenge = page.getByRole("dialog", { name: "Confirm your identity" });
+	await challenge.getByRole("button", { name: "Use your password" }).click();
+	await challenge
+		.getByLabel("Password", { exact: true })
+		.fill("Browser test password 2026!");
+	await challenge.getByRole("button", { name: "Verify", exact: true }).click();
+	await expect(challenge).not.toBeVisible();
+	await expect(panel.getByRole("listitem")).toHaveCount(1);
 	await expect(
-		page.locator("#reauthenticate").getByRole("status"),
-	).toContainText("an email is on its way");
-	await page.goto(await emailLink(email));
-	await page.getByRole("button", { name: "Confirm", exact: true }).click();
-	await expect(
-		page.getByRole("heading", { name: "Your account", exact: true }),
-	).toBeVisible();
-	await page.getByRole("tab", { name: "Sessions", exact: true }).click();
-	await expect(page.getByRole("tabpanel").getByRole("listitem")).toHaveCount(2);
-	await expect(
-		page
-			.getByRole("tabpanel")
-			.getByRole("link", { name: "Confirm your identity" }),
+		panel.getByRole("button", { name: "Confirm your identity" }),
 	).toHaveCount(0);
+	expect(
+		(await (await page.request.get("/api/auth/get-session")).json()).session.id,
+	).toBe(session.id);
 	await expect(page.getByRole("main").getByRole("alert")).toHaveCount(0);
 	await page.screenshot({
 		path: testInfo.outputPath("account-settings-recovered.png"),
@@ -287,9 +304,10 @@ test("organization creation retains values and its operation key after a committ
 	} finally {
 		releaseResponse();
 	}
-	await expect(organizations.getByRole("alert")).toContainText(
-		"This action could not be completed",
+	await expect(organizations.getByRole("alert")).toHaveText(
+		"Couldn’t complete the action. Try again.",
 	);
+	await expect(page.getByRole("dialog")).toHaveCount(0);
 	await expect(
 		organizations.getByLabel("Organization name", { exact: true }),
 	).toHaveValue(`Retry studio ${id}`);
@@ -372,6 +390,59 @@ test("session revocation confirms consequences, keeps the current session and si
 		await other.reload();
 		await expect(
 			other.getByRole("heading", { name: "Welcome back", exact: true }),
+		).toBeVisible();
+		async function signBackIn(target: typeof page) {
+			await target.getByLabel("Email", { exact: true }).fill(email);
+			await target
+				.getByLabel("Password", { exact: true })
+				.fill("Browser test password 2026!");
+			await target
+				.getByRole("button", { name: "Sign in", exact: true })
+				.click();
+			await expect(
+				target.getByRole("heading", { name: "Your account", exact: true }),
+			).toBeVisible();
+		}
+
+		await signBackIn(other);
+		await sessions
+			.getByRole("button", { name: "Sign out", exact: true })
+			.click();
+		await expect(page).toHaveURL(/\/en\/account$/);
+		await expect(
+			page.getByRole("heading", { name: "Welcome back" }),
+		).toBeVisible();
+		expect((await page.request.get("/api/auth/get-session")).status()).toBe(
+			401,
+		);
+		await other.reload();
+		await expect(
+			other.getByRole("heading", { name: "Your account" }),
+		).toBeVisible();
+
+		await signBackIn(page);
+		await page.getByRole("tab", { name: "Sessions", exact: true }).click();
+		await expect(sessions.getByRole("listitem")).toHaveCount(2);
+		page.once("dialog", async (dialog) => {
+			expect(dialog.message()).toContain("including this one");
+			await dialog.accept();
+		});
+		await sessions
+			.getByRole("button", { name: "Sign out of all sessions", exact: true })
+			.click();
+		await expect(page).toHaveURL(/\/en\/account$/);
+		await expect(
+			page.getByRole("heading", { name: "Welcome back" }),
+		).toBeVisible();
+		expect((await page.request.get("/api/auth/get-session")).status()).toBe(
+			401,
+		);
+		expect((await other.request.get("/api/auth/get-session")).status()).toBe(
+			401,
+		);
+		await other.reload();
+		await expect(
+			other.getByRole("heading", { name: "Welcome back" }),
 		).toBeVisible();
 	} finally {
 		await otherContext.close();

@@ -6,6 +6,8 @@ import {
 	customerFixtureRuntime,
 } from "../../packages/testing/src/example-customers/fixture";
 
+import { dashboardSignUp, emailLink } from "./dashboard-helpers";
+
 test("privacy settings recover from loading failures, persist preferences and guide safe deletion", async ({
 	page,
 	baseURL,
@@ -99,13 +101,41 @@ test("privacy settings recover from loading failures, persist preferences and gu
 			name: "Prepare deletion request",
 		});
 		await expect(prepare).toBeDisabled();
-		await expect(
-			deletion.getByRole("link", {
-				name: "Confirm your identity before continuing",
-			}),
-		).toHaveAttribute("href", "/en/account#reauthenticate");
+
+		await runtime.identityPool.query(
+			"UPDATE identity.session SET authenticated_at=now()-interval '6 minutes' WHERE id=$1",
+			[owner.actor.sessionId],
+		);
 		await deletion.getByRole("button", { name: "Check ownership" }).focus();
 		await page.keyboard.press("Enter");
+		const challenge = page.getByRole("dialog", {
+			name: "Confirm your identity",
+		});
+		await challenge
+			.getByRole("button", { name: "Send a sign-in link" })
+			.click();
+		const continueButton = challenge.getByRole("button", {
+			name: "Continue after confirming",
+		});
+		await continueButton.click();
+		await expect(challenge.getByRole("alert")).toContainText(
+			"Verification failed",
+		);
+		const link = await emailLink(owner.actor.email);
+		const emailTab = await page.context().newPage();
+		try {
+			await emailTab.goto(link);
+			await emailTab
+				.getByRole("button", { name: "Confirm", exact: true })
+				.click();
+			await expect(
+				emailTab.getByRole("heading", { name: "Your account" }),
+			).toBeVisible();
+		} finally {
+			await emailTab.close();
+		}
+		await continueButton.click();
+		await expect(challenge).not.toBeVisible();
 		await expect(deletion).toContainText("Needs successor or deletion");
 		await expect(prepare).toBeDisabled();
 		await page.getByRole("tab", { name: "Security", exact: true }).click();
@@ -200,6 +230,111 @@ test("privacy settings recover from loading failures, persist preferences and gu
 			fullPage: true,
 		});
 		await page.getByRole("button", { name: "Cancelar solicitud" }).click();
+	} finally {
+		await runtime.close();
+	}
+});
+
+test("privacy reauthenticates in place and returns to explicit deletion confirmation", async ({
+	page,
+	baseURL,
+}) => {
+	const runtime = customerFixtureRuntime(
+		process.env as CustomerFixtureEnv,
+		baseURL ?? "http://localhost:3102",
+	);
+	try {
+		await dashboardSignUp(page, `privacy-step-up-${randomUUID()}@example.test`);
+		const { user, session } = await (
+			await page.request.get("/api/auth/get-session")
+		).json();
+		const ageVerification = () =>
+			runtime.identityPool.query(
+				"UPDATE identity.session SET authenticated_at=now()-interval '6 minutes' WHERE id=$1",
+				[session.id],
+			);
+		const challenge = page.getByRole("dialog", {
+			name: "Confirm your identity",
+		});
+		const verifyPassword = async (password: string) => {
+			await challenge
+				.getByRole("button", { name: "Use your password" })
+				.click();
+			await challenge.getByLabel("Password", { exact: true }).fill(password);
+			await challenge
+				.getByRole("button", { name: "Verify", exact: true })
+				.click();
+		};
+
+		await page.getByRole("tab", { name: "Privacy" }).click();
+		const check = page.getByRole("button", { name: "Check ownership" });
+		await ageVerification();
+		await check.focus();
+		await page.keyboard.press("Enter");
+		await expect(challenge).toBeVisible();
+		await verifyPassword("Incorrect password");
+		await expect(challenge.getByRole("alert")).toContainText(
+			"Verification failed",
+		);
+		await page.keyboard.press("Escape");
+		await expect(challenge).not.toBeVisible();
+		await expect(check).toBeFocused();
+		await expect(
+			page.getByRole("button", { name: "Prepare deletion request" }),
+		).toBeDisabled();
+		await check.click();
+		await verifyPassword("Browser test password 2026!");
+		await expect(challenge).not.toBeVisible();
+		await expect(
+			page.getByText("No ownership blockers.", { exact: false }),
+		).toBeVisible();
+
+		const response = await page.request.post("/api/v1/organizations", {
+			headers: { Origin: runtime.origin },
+			data: {
+				name: "Reauthentication studio",
+				slug: `privacy-${randomUUID()}`,
+				operationKey: randomUUID(),
+			},
+		});
+		expect(response.ok()).toBe(true);
+		const org = await response.json();
+		await page.goto(`/en/organizations/${org.id}#privacy`);
+		const prepare = page.getByRole("button", {
+			name: "Prepare deletion request",
+		});
+		await expect(prepare).toBeVisible();
+		await ageVerification();
+		await prepare.click();
+		await verifyPassword("Browser test password 2026!");
+		await expect(
+			page.getByRole("heading", { name: "Review your deletion request" }),
+		).toBeVisible();
+		const confirm = page.getByRole("button", {
+			name: "Confirm deletion",
+			exact: true,
+		});
+		await expect(confirm).toBeDisabled();
+		await page.getByRole("checkbox", { name: /I understand/ }).check();
+		await ageVerification();
+		await confirm.click();
+		await verifyPassword("Browser test password 2026!");
+		await expect(challenge).not.toBeVisible();
+		await expect(confirm).toBeFocused();
+		await expect(
+			page.getByRole("checkbox", { name: /I understand/ }),
+		).toBeChecked();
+		expect(
+			(await (await page.request.get(`/api/v1/organizations/${org.id}`)).json())
+				.organization.status,
+		).toBe("active");
+		expect(
+			(await (await page.request.get("/api/auth/get-session")).json()).user.id,
+		).toBe(user.id);
+		await page
+			.getByRole("button", { name: "Cancel request", exact: true })
+			.click();
+		await expect(prepare).toBeVisible();
 	} finally {
 		await runtime.close();
 	}

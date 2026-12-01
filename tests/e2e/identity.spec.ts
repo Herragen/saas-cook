@@ -217,6 +217,23 @@ function authenticatorCode(uri: string) {
 		.padStart(6, "0");
 }
 
+async function ageSessionAssurance(page: Page) {
+	const { session } = await (
+		await page.request.get("/api/auth/get-session")
+	).json();
+	const identityPool = new Pool({
+		connectionString: process.env.IDENTITY_DATABASE_URL,
+	});
+	try {
+		await identityPool.query(
+			"UPDATE identity.session SET authenticated_at=now()-interval '6 minutes' WHERE id=$1",
+			[session.id],
+		);
+	} finally {
+		await identityPool.end();
+	}
+}
+
 async function passwordSignIn(
 	page: Page,
 	email: string,
@@ -254,6 +271,7 @@ test("password registration, sign-in, localized reset, and preserved MFA recover
 	await page
 		.getByRole("tab", { name: "Account identity", exact: true })
 		.click();
+	await page.getByRole("tab", { name: "Sessions", exact: true }).click();
 	await page.getByRole("button", { name: "Sign out", exact: true }).click();
 	await passwordSignIn(page, email, password);
 	await expect(page.getByRole("main").getByRole("alert")).toContainText(
@@ -274,6 +292,55 @@ test("password registration, sign-in, localized reset, and preserved MFA recover
 	await expect(
 		page.getByRole("heading", { name: "Organizations", exact: true }),
 	).toBeVisible();
+
+	const origin = new URL(page.url()).origin;
+	const created = await page.request.post("/api/v1/organizations", {
+		headers: { Origin: origin },
+		data: {
+			name: "MFA policy test",
+			slug: `mfa-${randomUUID()}`,
+			operationKey: randomUUID(),
+		},
+	});
+	expect(created.status()).toBe(200);
+	const { id: orgId } = await created.json();
+	const endpoint = `/api/v1/organizations/${orgId}`;
+	await page.goto(`/en/organizations/${orgId}#security`);
+	await page
+		.getByLabel("Require MFA for every member", { exact: true })
+		.check();
+	await ageSessionAssurance(page);
+	await page
+		.getByRole("button", { name: "Save security policy", exact: true })
+		.click();
+	const confirmChange = page.getByRole("button", {
+		name: "Confirm change",
+		exact: true,
+	});
+	await confirmChange.click();
+	const factor = page.getByRole("dialog", { name: "Confirm your identity" });
+	await expect(factor.getByLabel("Authenticator code")).toBeFocused();
+	await factor.getByRole("button", { name: "Use a recovery code" }).click();
+	await factor.getByLabel("Recovery code", { exact: true }).fill("invalid");
+	await factor.getByRole("button", { name: "Verify", exact: true }).click();
+	await expect(factor.getByRole("alert")).toContainText("Verification failed");
+	await factor
+		.getByLabel("Recovery code", { exact: true })
+		.fill(recoveryCodes.at(-1) as string);
+	await factor.getByRole("button", { name: "Verify", exact: true }).click();
+	await expect(factor).not.toBeVisible();
+	await expect(confirmChange).toBeFocused();
+	expect(
+		(await (await page.request.get(endpoint)).json()).organization
+			.securityPolicy.requireMfa,
+	).toBe(false);
+	await confirmChange.click();
+	await expect(page.getByRole("status")).toContainText("Saved");
+	expect(
+		(await (await page.request.get(endpoint)).json()).organization
+			.securityPolicy.requireMfa,
+	).toBe(true);
+	await page.goto("/en/account#organizations");
 
 	const resetContext = await browser.newContext();
 	const reset = await resetContext.newPage();
@@ -516,6 +583,7 @@ test("real browser WebAuthn enrollment and passwordless sign-in", async ({
 	await page
 		.getByRole("tab", { name: "Account identity", exact: true })
 		.click();
+	await page.getByRole("tab", { name: "Sessions", exact: true }).click();
 	await page.getByRole("button", { name: "Sign out", exact: true }).click();
 	await expect(
 		page.getByRole("heading", {
@@ -529,6 +597,22 @@ test("real browser WebAuthn enrollment and passwordless sign-in", async ({
 	await expect(
 		page.getByRole("heading", { name: "Your account", exact: true }),
 	).toBeVisible();
+	await page.getByRole("tab", { name: "Privacy", exact: true }).click();
+	await ageSessionAssurance(page);
+	await page
+		.getByRole("button", { name: "Check ownership", exact: true })
+		.click();
+	const challenge = page.getByRole("dialog", { name: "Confirm your identity" });
+	await challenge
+		.getByRole("button", { name: "Use a passkey", exact: true })
+		.click();
+	await expect(challenge).not.toBeVisible();
+	await expect(
+		page.getByText("No ownership blockers.", { exact: false }),
+	).toBeVisible();
+	await page
+		.getByRole("tab", { name: "Account identity", exact: true })
+		.click();
 	await page.setViewportSize({ width: 390, height: 844 });
 	await page.screenshot({
 		path: testInfo.outputPath("account-mobile.png"),
@@ -572,6 +656,20 @@ for (const outgoingRole of ["member", "inactive"] as const) {
 			const origin = new URL(page.url()).origin;
 			const endpoint = `${origin}/api/v1/organizations/${organizationId}`;
 			expect((await page.request.get(endpoint)).status()).toBe(200);
+			const configuredCapacity = await page.request.post(
+				`${endpoint}/commands`,
+				{
+					headers: { Origin: origin },
+					data: {
+						command: {
+							action: "capacity",
+							capacity: 5,
+							operationKey: randomUUID(),
+						},
+					},
+				},
+			);
+			expect(configuredCapacity.status()).toBe(200);
 			expect(
 				(await recipient.request.get(`${endpoint}/summary`)).status(),
 			).toBe(403);
@@ -822,6 +920,7 @@ for (const outgoingRole of ["member", "inactive"] as const) {
 				.getByRole("dialog")
 				.getByRole("button", { name: "Confirm change", exact: true })
 				.click();
+			await expect(recipient.getByRole("dialog")).not.toBeVisible();
 			await expect(team).toHaveCount(0);
 			expect(
 				(await (await recipient.request.get(endpoint)).json()).teams,
