@@ -39,5 +39,10 @@
 	"target": "Destino",
 	"olderEvents": "Más antiguos",
 	"privacy": "Exportación y eliminación de la organización",
-	"url": "URL"
+	"url": "URL",
+	"displayName": "Nombre visible de la organización",
+	"displayNameInvalid": "Introduce un nombre de 1 a 80 caracteres.",
+	"saveName": "Guardar el nombre de la organización",
+	"loadFailed": "No se pudo cargar la configuración de la organización.",
+	"retry": "Volver a intentar"
 }

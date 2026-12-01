@@ -4,6 +4,7 @@ import { operationKey, publicId } from "./inputs/common";
 import {
 	invitationFields,
 	organizationFields,
+	organizationNameFields,
 	seatCapacity,
 	teamFields,
 } from "./inputs/tenancy";
@@ -65,6 +66,11 @@ const organizationSnapshotDto = z.object({
 	seats: z.object({ capacity: z.number(), occupied: z.number() }),
 });
 const organizationCommand = z.discriminatedUnion("action", [
+	z.strictObject({
+		action: z.literal("rename"),
+		...organizationNameFields.shape,
+		operationKey,
+	}),
 	z.strictObject({
 		action: z.literal("securityPolicy"),
 		requireMfa: z.boolean(),

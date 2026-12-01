@@ -134,6 +134,7 @@ function NavigationIcon({
 export function DashboardShell({
 	section,
 	organizationId,
+	organizationName,
 	children,
 	onLocaleChange,
 }: {
@@ -149,6 +150,7 @@ export function DashboardShell({
 		| "data"
 		| "settings";
 	organizationId?: string;
+	organizationName?: string;
 	children: ReactNode;
 	onLocaleChange?: (locale: Locale) => void;
 }) {
@@ -192,7 +194,11 @@ export function DashboardShell({
 			section={section}
 			onLocaleChange={onLocaleChange}
 			organizationId={organizationId}
-			organizations={organizations}
+			organizations={organizations.map((item) =>
+				item.id === organizationId && organizationName
+					? { ...item, name: organizationName }
+					: item,
+			)}
 			state={state}
 			pendingMfa={pendingMfa}
 			user={session?.user}

@@ -119,6 +119,9 @@ export function organizationCommand(
 	return execute(context, true, async (runtime, actor) => {
 		const service = runtime.tenancy;
 		switch (command.action) {
+			case "rename":
+				await service.renameOrganization(actor, organizationId, command);
+				break;
 			case "securityPolicy":
 				await service.setSecurityPolicy(actor, organizationId, command);
 				break;

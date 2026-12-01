@@ -39,5 +39,10 @@
 	"target": "Target",
 	"olderEvents": "Older events",
 	"privacy": "Organization export and deletion",
-	"url": "URL"
+	"url": "URL",
+	"displayName": "Organization display name",
+	"displayNameInvalid": "Enter a name from 1 to 80 characters.",
+	"saveName": "Save organization name",
+	"loadFailed": "Organization settings could not be loaded.",
+	"retry": "Try again"
 }

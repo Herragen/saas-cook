@@ -1,6 +1,7 @@
 import { createHash, randomBytes, randomUUID } from "node:crypto";
 import { channel } from "node:diagnostics_channel";
 import { resourceSlug } from "@saas-cook/api-contracts/inputs/common";
+import { organizationNameFields } from "@saas-cook/api-contracts/inputs/tenancy";
 import type { Pool, PoolClient } from "pg";
 
 import { commercialFeatures } from "./billing/policy";
@@ -442,7 +443,7 @@ export function createTenancyService(
 			hooks.correlation?.(),
 		);
 	}
-	const defaultCapacity = options.defaultSeatCapacity ?? 5;
+	const defaultCapacity = options.defaultSeatCapacity ?? 1;
 	if (!Number.isInteger(defaultCapacity) || defaultCapacity < 1)
 		throw new TenancyError("INVALID");
 	async function authorized(
@@ -457,6 +458,16 @@ export function createTenancyService(
 		policy(actor, org);
 		await hooks.authorize(client, actor.userId, orgId, permission);
 		return org;
+	}
+	async function originalOrganizationNameHash(
+		client: PoolClient,
+		org: OrganizationRow,
+	) {
+		const { rows } = await client.query<{ original: string }>(
+			"SELECT changes->>'originalNameHash' AS original FROM tenancy.audit_events WHERE organization_id=$1 AND action='organization.renamed' LIMIT 1",
+			[org.id],
+		);
+		return rows[0]?.original ?? hash(org.name);
 	}
 	async function affectedUsers(orgId: string, memberIds: string[]) {
 		return withTenantTransaction(pool, orgId, [], false, async (client) => {
@@ -506,9 +517,16 @@ export function createTenancyService(
 						)
 					).rows[0];
 					if (existing) {
-						if (existing.slug !== input.slug || existing.name !== input.name)
-							throw new TenancyError("CONFLICT");
 						await authorized(client, actor, orgId, "read");
+						const originalNameHash = await originalOrganizationNameHash(
+							client,
+							existing,
+						);
+						if (
+							existing.slug !== input.slug ||
+							originalNameHash !== hash(input.name)
+						)
+							throw new TenancyError("CONFLICT");
 						return organizationDto(existing);
 					}
 					await client.query(
@@ -538,6 +556,63 @@ export function createTenancyService(
 						{},
 					);
 					return organizationDto(await organization(client, orgId));
+				},
+			);
+		},
+		/**
+		 * Changes an active organization's display name under current manager authority.
+		 * @param actor - Current signed-in identity.
+		 * @param orgId - Organization whose name should change.
+		 * @param input - Display name and stable retry key. Reusing a key with a different name conflicts.
+		 * @returns After the name and its audit/outbox event commit atomically.
+		 */
+		async renameOrganization(
+			actor: TenantActor,
+			orgId: string,
+			input: { name: string; operationKey: string },
+		) {
+			validateKey(input.operationKey);
+			const parsed = organizationNameFields.safeParse({ name: input.name });
+			if (!parsed.success) throw new TenancyError("INVALID");
+			const { name } = parsed.data;
+			return withTenantTransaction(
+				pool,
+				orgId,
+				[actor.userId],
+				true,
+				async (client) => {
+					const org = await authorized(client, actor, orgId, "manage");
+					const operationHash = hash(`${actor.userId}:${input.operationKey}`);
+					const nameHash = hash(name);
+					const receipt = await client.query<{ name: string }>(
+						"SELECT changes->>'nameHash' AS name FROM tenancy.audit_events WHERE organization_id=$1 AND action='organization.renamed' AND changes->>'operationHash'=$2",
+						[orgId, operationHash],
+					);
+					if (receipt.rows[0]) {
+						if (receipt.rows[0].name !== nameHash)
+							throw new TenancyError("CONFLICT");
+						return;
+					}
+					const originalNameHash = await originalOrganizationNameHash(
+						client,
+						org,
+					);
+					await client.query(
+						"UPDATE tenancy.organizations SET name=$2 WHERE id=$1",
+						[orgId, name],
+					);
+					await audit(
+						client,
+						orgId,
+						actor.userId,
+						"organization.renamed",
+						orgId,
+						{
+							operationHash,
+							nameHash,
+							originalNameHash,
+						},
+					);
 				},
 			);
 		},

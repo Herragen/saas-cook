@@ -193,6 +193,77 @@ async function fixture(capacity = 5) {
 }
 
 describe("production tenancy, lifecycle fences and local seats with PostgreSQL/OpenFGA", () => {
+	it("renames organizations through manager authorization without rewriting slugs or seat limits", async () => {
+		const f = await fixture(4);
+		const current = createTenancyService(f.web, {
+			...f.authz,
+			notify: f.notify,
+		});
+		const create = {
+			name: "Original",
+			slug: "single-seat",
+			operationKey: randomUUID(),
+		};
+		const created = await current.createOrganization(f.owner, create);
+		expect((await current.readOrganization(f.owner, created.id)).seats).toEqual(
+			{ occupied: 1, capacity: 1 },
+		);
+		const extra = await f.user();
+		const invitation = await current.invite(f.owner, created.id, {
+			email: `${extra.userId}@example.test`,
+			role: "member",
+			operationKey: randomUUID(),
+		});
+		const notice = f.notices.find((item) => item.referenceId === invitation.id);
+		if (!notice?.token) throw new Error("No invitation email");
+		await expect(
+			current.acceptInvitation(extra, created.id, {
+				token: notice.token,
+				operationKey: randomUUID(),
+			}),
+		).rejects.toMatchObject({ code: "CAPACITY" });
+		const rename = { name: "Renamed", operationKey: randomUUID() };
+		await current.renameOrganization(f.owner, created.id, rename);
+		expect(await current.createOrganization(f.owner, create)).toMatchObject({
+			id: created.id,
+			name: rename.name,
+			slug: create.slug,
+		});
+		const member = await f.user();
+		await f.admit(member);
+		await expect(
+			current.renameOrganization(member, f.org.id, rename),
+		).rejects.toThrow("Authorization denied");
+		const admin = await f.user();
+		await f.admit(admin, "admin");
+		await current.renameOrganization(admin, f.org.id, rename);
+		await current.renameOrganization(f.owner, f.org.id, {
+			name: "Latest name",
+			operationKey: randomUUID(),
+		});
+		await current.renameOrganization(admin, f.org.id, rename);
+		await expect(
+			current.renameOrganization(admin, f.org.id, {
+				...rename,
+				name: "Different",
+			}),
+		).rejects.toMatchObject({ code: "CONFLICT" });
+		const updated = await current.readOrganization(f.owner, f.org.id);
+		expect(updated.organization).toMatchObject({
+			name: "Latest name",
+			slug: f.org.slug,
+		});
+		expect(updated.seats).toEqual({ occupied: 3, capacity: 4 });
+		const audit = await f.app.query(
+			"SELECT actor_id FROM tenancy.audit_events WHERE organization_id=$1 AND action='organization.renamed' ORDER BY occurred_at",
+			[f.org.id],
+		);
+		expect(audit.rows).toEqual([
+			{ actor_id: admin.userId },
+			{ actor_id: f.owner.userId },
+		]);
+	});
+
 	it("isolates real restricted roles, pooled context, multi-organization users and composite team references", async () => {
 		const f = await fixture(),
 			other = await f.service.createOrganization(f.owner, {

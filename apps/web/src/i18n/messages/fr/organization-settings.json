@@ -39,5 +39,10 @@
 	"target": "Cible",
 	"olderEvents": "Événements antérieurs",
 	"privacy": "Export et suppression de l’organisation",
-	"url": "URL"
+	"url": "URL",
+	"displayName": "Nom affiché de l’organisation",
+	"displayNameInvalid": "Saisissez un nom de 1 à 80 caractères.",
+	"saveName": "Enregistrer le nom de l’organisation",
+	"loadFailed": "Impossible de charger les paramètres de l’organisation.",
+	"retry": "Réessayer"
 }

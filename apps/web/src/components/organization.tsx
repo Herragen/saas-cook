@@ -8,7 +8,7 @@ import type {
 } from "@saas-cook/api-contracts";
 import {
 	invitationFields,
-	seatCapacity,
+	organizationNameFields,
 	teamFields,
 } from "@saas-cook/api-contracts/inputs/tenancy";
 import {
@@ -25,7 +25,7 @@ import {
 import { useLocale, useTranslations } from "next-intl";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
-import { z } from "zod";
+import type { z } from "zod";
 import { PrivacySettings } from "../features/privacy/page";
 import { resolveLocale } from "../i18n/locales";
 import { organizationDashboardCopy } from "../i18n/organization-dashboard";
@@ -270,58 +270,57 @@ function CreateTeamForm({ busy, run }: { busy: boolean; run: Run }) {
 	);
 }
 
-function CapacityForm({
-	seats,
+function RenameOrganizationForm({
+	name,
 	busy,
 	run,
 }: {
-	seats: OrganizationSnapshotDto["seats"];
+	name: string;
 	busy: boolean;
 	run: Run;
 }) {
-	const { t, copy } = useCopy();
-	const schema = z.object({ capacity: seatCapacity.min(seats.occupied) });
+	const t = useTranslations("OrganizationSettings");
 	const {
 		register,
 		handleSubmit,
 		reset,
 		formState: { errors },
-	} = useForm<z.infer<typeof schema>>({
-		resolver: zodResolver(schema),
-		defaultValues: { capacity: seats.capacity },
+	} = useForm<z.infer<typeof organizationNameFields>>({
+		resolver: zodResolver(organizationNameFields),
+		defaultValues: { name },
 	});
-	useEffect(() => {
-		reset({ capacity: seats.capacity });
-	}, [reset, seats.capacity]);
+	useEffect(() => reset({ name }), [name, reset]);
 	return (
 		<form
 			className="org-inline-form"
 			noValidate
-			aria-busy={busy}
 			onSubmit={handleSubmit(async (value) => {
-				await run("capacity", { action: "capacity", ...value });
+				await run("rename", { action: "rename", ...value });
 			})}
 		>
 			<div className="dashboard-field">
-				<label htmlFor="seat-capacity">{t("seatCapacity")}</label>
+				<label htmlFor="organization-display-name">{t("displayName")}</label>
 				<Input
-					id="seat-capacity"
-					type="number"
-					min={seats.occupied}
-					max={100000}
+					id="organization-display-name"
 					disabled={busy}
-					aria-invalid={Boolean(errors.capacity)}
-					aria-describedby={errors.capacity ? "seat-capacity-error" : undefined}
-					{...register("capacity", { valueAsNumber: true })}
+					aria-invalid={Boolean(errors.name)}
+					aria-describedby={
+						errors.name ? "organization-display-name-error" : undefined
+					}
+					{...register("name")}
 				/>
-				{errors.capacity && (
-					<p className="org-field-error" role="alert" id="seat-capacity-error">
-						{copy.capacityInvalid}
+				{errors.name && (
+					<p
+						className="org-field-error"
+						role="alert"
+						id="organization-display-name-error"
+					>
+						{t("displayNameInvalid")}
 					</p>
 				)}
 			</div>
 			<Button type="submit" className="dashboard-secondary" disabled={busy}>
-				{t("saveCapacity")}
+				{t("saveName")}
 			</Button>
 		</form>
 	);
@@ -962,6 +961,7 @@ export function Organization({ organizationId }: { organizationId: string }) {
 		<DashboardShell
 			section="organization"
 			organizationId={organizationId}
+			organizationName={summary?.organization.name}
 			onLocaleChange={
 				acceptance
 					? (nextLocale) => {
@@ -981,15 +981,6 @@ export function Organization({ organizationId }: { organizationId: string }) {
 						<p className="dashboard-description">{copy.description}</p>
 					</div>
 					<div className="org-header-actions">
-						{summary && (
-							<Button
-								className="dashboard-secondary"
-								disabled={busy || loading}
-								onClick={() => void refresh()}
-							>
-								{loading ? t("loading") : t("fresh")}
-							</Button>
-						)}
 						<a
 							className="org-project-link"
 							href={`/${locale}/organizations/${organizationId}/projects`}
@@ -1187,12 +1178,23 @@ export function Organization({ organizationId }: { organizationId: string }) {
 									{copy.membersDescription}
 								</p>
 							</div>
+							{summary &&
+								["owner", "admin"].includes(summary.membership.role) && (
+									<>
+										<RenameOrganizationForm
+											name={snapshot.organization.name}
+											busy={busy}
+											run={run}
+										/>
+										{notice("rename")}
+									</>
+								)}
 							<div className="org-seats">
 								<div>
 									<span>{copy.seatUsage}</span>
 									<strong>
 										{snapshot.seats.occupied}
-										<span> / {snapshot.seats.capacity}</span>
+										<span>/{snapshot.seats.capacity}</span>
 									</strong>
 									<p className="dashboard-description">{copy.seatHint}</p>
 								</div>
@@ -1202,13 +1204,6 @@ export function Organization({ organizationId }: { organizationId: string }) {
 									max={Math.max(1, snapshot.seats.capacity)}
 								/>
 							</div>
-							{isOwner && (
-								<details className="org-capacity">
-									<summary>{copy.capacitySettings}</summary>
-									<CapacityForm seats={snapshot.seats} busy={busy} run={run} />
-									{notice("capacity")}
-								</details>
-							)}
 							<div className="dashboard-field org-filter">
 								<label htmlFor="member-filter">{copy.searchMembers}</label>
 								<Input

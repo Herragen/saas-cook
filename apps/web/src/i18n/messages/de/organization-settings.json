@@ -39,5 +39,10 @@
 	"target": "Ziel",
 	"olderEvents": "Ältere Ereignisse",
 	"privacy": "Organisationsdaten exportieren und Organisation löschen",
-	"url": "URL"
+	"url": "URL",
+	"displayName": "Anzeigename der Organisation",
+	"displayNameInvalid": "Geben Sie einen Namen mit 1 bis 80 Zeichen ein.",
+	"saveName": "Organisationsnamen speichern",
+	"loadFailed": "Die Organisationseinstellungen konnten nicht geladen werden.",
+	"retry": "Erneut versuchen"
 }

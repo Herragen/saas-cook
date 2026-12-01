@@ -158,14 +158,6 @@
 	border-radius: var(--panel-radius);
 	background: var(--primary);
 }
-.org-capacity {
-	padding: 14px 0;
-	border-bottom: 1px solid var(--border);
-	font-size: 13px;
-}
-.org-capacity:where([open]) > summary {
-	margin-bottom: 18px;
-}
 .org-inline-form {
 	display: flex;
 	flex-wrap: wrap;
