@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import { expect, test } from "@playwright/test";
 
 const required = (key: string) => {
@@ -118,6 +119,30 @@ test("invited staff passkey, audited scoped lookup, separate cookie and localize
 	expect(cookie?.httpOnly).toBe(true);
 	expect(cookie?.sameSite).toBe("Strict");
 	expect(cookie?.path).toBe("/");
+	const capacityEndpoint = `${origin}/api/organizations/capacity`;
+	const capacityInput = {
+		organizationId: required("BO_TEST_ORGANIZATION"),
+		capacity: 8,
+		caseReference: "BO-BROWSER-CAPACITY",
+		operationKey: randomUUID(),
+	};
+	const capacityResult = await context.request.post(capacityEndpoint, {
+		headers: { origin },
+		data: capacityInput,
+	});
+	expect(capacityResult.status()).toBe(200);
+	expect(await capacityResult.json()).toEqual({
+		ok: true,
+		auditReference: expect.any(String),
+	});
+	const unassignedCapacity = await context.request.post(capacityEndpoint, {
+		headers: { origin },
+		data: {
+			...capacityInput,
+			organizationId: required("BO_TEST_OTHER_ORGANIZATION"),
+		},
+	});
+	expect(unassignedCapacity.status()).toBe(403);
 	await page
 		.getByLabel("Organization ID", { exact: true })
 		.fill(required("BO_TEST_ORGANIZATION"));

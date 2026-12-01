@@ -1521,36 +1521,5 @@ export function createTenancyService(
 				},
 			);
 		},
-		async setLocalCapacity(
-			actor: TenantActor,
-			orgId: string,
-			capacity: number,
-		) {
-			if (!Number.isInteger(capacity) || capacity < 0 || capacity > 100_000)
-				throw new TenancyError("INVALID");
-			return withTenantTransaction(
-				pool,
-				orgId,
-				[actor.userId],
-				true,
-				async (client) => {
-					await authorized(client, actor, orgId, "billing");
-					reauthenticate(actor);
-					const result = await client.query(
-						"UPDATE tenancy.seat_capacities SET capacity=$2,policy_version=policy_version+1 WHERE organization_id=$1 AND occupied<=$2 AND NOT EXISTS(SELECT 1 FROM tenancy.billing_accounts WHERE organization_id=$1) RETURNING organization_id",
-						[orgId, capacity],
-					);
-					if (!result.rowCount) throw new TenancyError("CAPACITY");
-					await audit(
-						client,
-						orgId,
-						actor.userId,
-						"seats.capacity_changed",
-						orgId,
-						{ capacity },
-					);
-				},
-			);
-		},
 	};
 }

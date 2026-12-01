@@ -5,7 +5,6 @@ import {
 	invitationFields,
 	organizationFields,
 	organizationNameFields,
-	seatCapacity,
 	teamFields,
 } from "./inputs/tenancy";
 
@@ -76,11 +75,6 @@ const organizationCommand = z.discriminatedUnion("action", [
 		requireMfa: z.boolean(),
 		acceptPasskeyMfa: z.boolean(),
 		requiredAuthMethod: z.enum(["passkey"]).nullable(),
-		operationKey,
-	}),
-	z.strictObject({
-		action: z.literal("capacity"),
-		capacity: seatCapacity,
 		operationKey,
 	}),
 	z.strictObject({

@@ -1,4 +1,5 @@
 import { expect, type Page } from "@playwright/test";
+import { withTenantTransaction } from "@saas-cook/db/tenancy";
 import { createSmtpTransport, deliverIdentityEmails } from "@saas-cook/email";
 import { Pool } from "pg";
 
@@ -84,4 +85,31 @@ export async function dashboardSignUp(
 		page.getByRole("heading", { name: "Your account", exact: true }),
 	).toBeVisible();
 	return link;
+}
+
+/** Seeds capacity for the isolated customer browser journey outside the customer API. */
+export async function seedSeatCapacity(
+	organizationId: string,
+	capacity: number,
+) {
+	const connectionString = process.env.WORKER_DATABASE_URL;
+	if (!connectionString) throw new Error("Browser fixture database required");
+	const worker = new Pool({ connectionString, max: 1 });
+	try {
+		await withTenantTransaction(
+			worker,
+			organizationId,
+			[],
+			true,
+			async (client) => {
+				const result = await client.query(
+					"UPDATE tenancy.seat_capacities SET capacity=$2 WHERE organization_id=$1",
+					[organizationId, capacity],
+				);
+				expect(result.rowCount).toBe(1);
+			},
+		);
+	} finally {
+		await worker.end();
+	}
 }

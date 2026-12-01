@@ -180,3 +180,20 @@ service and React renders it as text. No extra fields, database migration,
 backfill, model publication or credential change is needed. Existing lookup
 behavior is preserved. Historical verification entries describe their recorded
 masked implementation, not the revised disclosure policy.
+
+## Local seat capacity administration
+
+The customer organization commands remove the `capacity` action from REST,
+RPC, and OpenAPI. On the Backoffice origin, `POST /api/organizations/capacity`
+takes `organizationId`, `capacity`, `caseReference`, and `operationKey`.
+A verified staff session, current exact-organization administration grant, and
+the independently published OpenFGA administrator permission are required.
+Dual-signed invite and re-enrollment claims may include
+`adminOrganizationIds`, a subset of `organizationIds`. The field defaults
+to an empty list, so existing grants and approvals remain read-only.
+
+The command applies to active organizations with a local seat ceiling and no
+billing account. It rejects reductions below occupied seats. The update, audit
+and tenant outbox event commit together. The same key and input return the
+original audit reference within the current operator, organization, and epoch.
+Changing the capacity or case reference requires a new key.

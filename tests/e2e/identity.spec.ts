@@ -2,6 +2,7 @@ import { createHmac, randomUUID } from "node:crypto";
 import { expect, type Page, test } from "@playwright/test";
 import { createSmtpTransport, deliverIdentityEmails } from "@saas-cook/email";
 import { Pool } from "pg";
+import { seedSeatCapacity } from "./dashboard-helpers";
 
 const password = "Browser test password 2026!";
 const mailpit = process.env.MAILPIT_HTTP_URL ?? "http://127.0.0.1:8026";
@@ -656,20 +657,8 @@ for (const outgoingRole of ["member", "inactive"] as const) {
 			const origin = new URL(page.url()).origin;
 			const endpoint = `${origin}/api/v1/organizations/${organizationId}`;
 			expect((await page.request.get(endpoint)).status()).toBe(200);
-			const configuredCapacity = await page.request.post(
-				`${endpoint}/commands`,
-				{
-					headers: { Origin: origin },
-					data: {
-						command: {
-							action: "capacity",
-							capacity: 5,
-							operationKey: randomUUID(),
-						},
-					},
-				},
-			);
-			expect(configuredCapacity.status()).toBe(200);
+			if (!organizationId) throw new Error("Organization ID missing");
+			await seedSeatCapacity(organizationId, 5);
 			expect(
 				(await recipient.request.get(`${endpoint}/summary`)).status(),
 			).toBe(403);

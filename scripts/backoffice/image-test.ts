@@ -13,7 +13,7 @@ const docker = async (args: string[]) =>
 	(await exec("docker", args, { timeout: 120000, maxBuffer: 4 * 1024 * 1024 }))
 		.stdout;
 const origin = "http://localhost:3105",
-	f = await backofficeFixture(origin),
+	f = await backofficeFixture({ origin }),
 	directory = await mkdtemp(join(tmpdir(), "bo-image-"));
 let container = "";
 try {

@@ -477,9 +477,6 @@ describe("production tenancy, lifecycle fences and local seats with PostgreSQL/O
 				operationKey: "bypass",
 			}),
 		).rejects.toMatchObject({ code: "INVALID" });
-		await expect(
-			f.service.setLocalCapacity(f.owner, f.org.id, 1),
-		).rejects.toMatchObject({ code: "CAPACITY" });
 		const active = snapshot.members.find(
 			(row) => row.userId !== f.owner.userId && row.status === "active",
 		);

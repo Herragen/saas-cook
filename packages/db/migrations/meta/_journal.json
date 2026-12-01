@@ -232,6 +232,13 @@
 			"when": 1796041708988,
 			"tag": "0032_project_management",
 			"breakpoints": true
+		},
+		{
+			"idx": 33,
+			"version": "7",
+			"when": 1796127161118,
+			"tag": "0033_backoffice_seat_capacity",
+			"breakpoints": true
 		}
 	]
 }

@@ -5,7 +5,13 @@ import { createTestInstallation } from "../../testing/src/installation";
 import { manageOperator } from "./management";
 
 /** Disposable, synthetic staff installation for real-service/browser tests; never enrolls a real account. */
-export async function backofficeFixture(origin = "http://localhost:3103") {
+export async function backofficeFixture({
+	origin = "http://localhost:3103",
+	administerOrganization = false,
+}: {
+	origin?: string;
+	administerOrganization?: boolean;
+} = {}) {
 	const installation = await createTestInstallation();
 	const role = (name: string) => {
 		const u = new URL(installation.migrationUrl);
@@ -69,6 +75,7 @@ export async function backofficeFixture(origin = "http://localhost:3103") {
 			email: `staff-${operatorId}@example.test`,
 			name: "Synthetic operator",
 			organizationIds: [organizationId],
+			adminOrganizationIds: administerOrganization ? [organizationId] : [],
 			grantExpiresAt: new Date(Date.now() + 86400000).toISOString(),
 			caseReference: "TEST-1",
 		};

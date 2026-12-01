@@ -363,9 +363,10 @@ it("phase5-task-03 current-seat-authority-and-downgrade", async () => {
 			status: "active",
 		}),
 	).rejects.toThrow();
-	await expect(
-		f.tenancy.setLocalCapacity(f.owner, f.org, 100),
-	).rejects.toThrow();
+	const { rows } = await f.web.query(
+		"SELECT has_column_privilege('tenancy.seat_capacities','capacity','UPDATE') AS allowed",
+	);
+	expect(rows[0].allowed).toBe(false);
 	const ownerMembership = (
 		await f.app.query(
 			"SELECT id FROM tenancy.memberships WHERE organization_id=$1 AND user_id=$2",

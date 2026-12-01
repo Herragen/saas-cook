@@ -127,9 +127,6 @@ export function organizationCommand(
 			case "securityPolicy":
 				await service.setSecurityPolicy(actor, organizationId, command);
 				break;
-			case "capacity":
-				await service.setLocalCapacity(actor, organizationId, command.capacity);
-				break;
 			case "cancelInvitation":
 				await service.cancelInvitation(
 					actor,

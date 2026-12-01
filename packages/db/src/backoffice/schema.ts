@@ -8,6 +8,7 @@ import {
 	pgSchema,
 	text,
 	timestamp,
+	uniqueIndex,
 	uuid,
 } from "drizzle-orm/pg-core";
 
@@ -115,6 +116,7 @@ export const operatorGrant = bo
 			epoch: uuid("epoch").notNull(),
 			environment: text("environment").notNull(),
 			expiresAt: date("expires_at").notNull(),
+			canAdminister: boolean("can_administer").notNull().default(false),
 		},
 		(t) => [
 			index("operator_grant_lookup").on(t.userId, t.organizationId),
@@ -150,8 +152,15 @@ export const operatorAudit = bo.table(
 		outcome: text("outcome").notNull(),
 		epoch: uuid("epoch"),
 		occurredAt: date("occurred_at").notNull().defaultNow(),
+		operationKey: text("operation_key"),
+		seatCapacity: integer("seat_capacity"),
 	},
-	(t) => [index("operator_audit_time").on(t.occurredAt)],
+	(t) => [
+		index("operator_audit_time").on(t.occurredAt),
+		uniqueIndex("operator_capacity_receipt")
+			.on(t.epoch, t.actorId, t.targetId, t.operationKey)
+			.where(sql`${t.operationKey} IS NOT NULL`),
+	],
 );
 export const operatorManagementReceipt = bo.table("management_receipts", {
 	nonce: uuid("nonce").primaryKey(),

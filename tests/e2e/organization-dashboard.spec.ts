@@ -1,6 +1,10 @@
 import { randomUUID } from "node:crypto";
 import { expect, test } from "@playwright/test";
-import { dashboardSignUp, emailLink } from "./dashboard-helpers";
+import {
+	dashboardSignUp,
+	emailLink,
+	seedSeatCapacity,
+} from "./dashboard-helpers";
 
 test("organization tabs, retry keys, sensitive denial, and localized member acceptance use real services", async ({
 	page,
@@ -24,6 +28,7 @@ test("organization tabs, retry keys, sensitive denial, and localized member acce
 		page.getByRole("heading", { name: `Studio ${id}`, exact: true }),
 	).toBeVisible();
 	const organizationId = new URL(page.url()).pathname.split("/").at(-1);
+	if (!organizationId) throw new Error("Organization ID missing");
 	const endpoint = `/api/v1/organizations/${organizationId}`;
 	const origin = new URL(page.url()).origin;
 	const originalPath = new URL(page.url()).pathname;
@@ -38,14 +43,19 @@ test("organization tabs, retry keys, sensitive denial, and localized member acce
 	await expect(
 		page.getByRole("button", { name: "Refresh", exact: true }),
 	).toHaveCount(0);
-	// The rest of the journey needs room for an invited member.
-	const configuredCapacity = await page.request.post(`${endpoint}/commands`, {
+	// A customer owner cannot use the retired capacity command.
+	const deniedCapacity = await page.request.post(`${endpoint}/commands`, {
 		headers: { Origin: origin },
 		data: {
 			command: { action: "capacity", capacity: 5, operationKey: randomUUID() },
 		},
 	});
-	expect(configuredCapacity.status()).toBe(200);
+	expect(deniedCapacity.status()).toBe(422);
+	expect((await (await page.request.get(endpoint)).json()).seats).toEqual({
+		occupied: 1,
+		capacity: 1,
+	});
+	await seedSeatCapacity(organizationId, 5);
 	await page
 		.getByLabel("Organization display name")
 		.fill(`Renamed studio ${id}`);

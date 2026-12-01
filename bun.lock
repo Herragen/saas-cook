@@ -212,6 +212,7 @@
       "name": "@saas-cook/backoffice-contracts",
       "version": "0.1.0",
       "dependencies": {
+        "@saas-cook/api-contracts": "workspace:*",
         "zod": "4.6.6",
       },
     },

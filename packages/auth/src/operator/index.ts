@@ -276,10 +276,15 @@ export function createOperatorIdentity(options: {
 				return Response.json({ error: "Unavailable" }, { status: 503 });
 			}
 		},
-		/** Holds current staff authority while a protected operation runs and checks expiry after it finishes. */
+		/**
+		 * Runs a protected callback after verifying the request's staff session and rechecks its expiry.
+		 * Mutations can lock the session until the callback finishes, serializing it with sign-out.
+		 * Returns the callback result or throws when the session or its authority is unavailable.
+		 */
 		async withSession<T>(
 			request: Request,
 			work: (session: OperatorSession) => Promise<T>,
+			lockSession = false,
 		) {
 			return transaction(request, async (c, epoch, auth) => {
 				const cookie = request.headers.get("cookie") ?? "";
@@ -298,7 +303,7 @@ export function createOperatorIdentity(options: {
 				if (!session) throw new Error("Operator session required");
 				const current = (
 					await c.query(
-						`SELECT s.id,s.user_id,least(s.expires_at,s.created_at+interval '8 hours',s.last_seen_at+interval '30 minutes') AS deadline FROM operator_identity.session s JOIN operator_identity."user" u ON u.id=s.user_id WHERE s.id=$1 AND s.verified AND s.epoch=$2 AND u.epoch=$2 AND u.status='active' AND least(s.expires_at,s.created_at+interval '8 hours',s.last_seen_at+interval '30 minutes')>clock_timestamp()`,
+						`SELECT s.id,s.user_id,least(s.expires_at,s.created_at+interval '8 hours',s.last_seen_at+interval '30 minutes') AS deadline FROM operator_identity.session s JOIN operator_identity."user" u ON u.id=s.user_id WHERE s.id=$1 AND s.verified AND s.epoch=$2 AND u.epoch=$2 AND u.status='active' AND least(s.expires_at,s.created_at+interval '8 hours',s.last_seen_at+interval '30 minutes')>clock_timestamp()${lockSession ? " FOR UPDATE OF s" : ""}`,
 						[session.session.id, epoch],
 					)
 				).rows[0];

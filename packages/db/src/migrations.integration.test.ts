@@ -233,6 +233,22 @@ describe("real PostgreSQL migration and runtime role boundary", () => {
 					delete row.authorization_generation;
 				}
 			}
+			if (table === "backoffice.grants") {
+				for (const row of rows) {
+					expect(row.can_administer).toBe(false);
+					delete row.can_administer;
+				}
+			}
+			if (table === "backoffice.audit_events") {
+				for (const row of rows) {
+					expect(row).toMatchObject({
+						operation_key: null,
+						seat_capacity: null,
+					});
+					delete row.operation_key;
+					delete row.seat_capacity;
+				}
+			}
 			expect(rows).toEqual(before[index]);
 		}
 		await expect(
@@ -263,6 +279,53 @@ describe("real PostgreSQL migration and runtime role boundary", () => {
 			q.release();
 			await pool.end();
 		}
+	});
+
+	it("upgrades 0032 with local capacity and grants preserved and administration opt-in", async () => {
+		const f = await fixture();
+		await precedingSchema(f.migrator, 33);
+		const migration = new Pool({ connectionString: f.migrator });
+		cleanup.push(() => migration.end());
+		const operator = randomUUID(),
+			organization = randomUUID(),
+			epoch = randomUUID();
+		await migration.query(
+			`INSERT INTO operator_identity."user"(id,name,email,epoch) VALUES($1,'Existing reader',$2,$3)`,
+			[operator, `${operator}@example.test`, epoch],
+		);
+		await migration.query(
+			"INSERT INTO tenancy.organizations(id,name,slug) VALUES($1::uuid,'Existing organization',$1::text)",
+			[organization],
+		);
+		await migration.query(
+			"INSERT INTO tenancy.seat_capacities(organization_id,capacity,occupied,policy_version) VALUES($1,12,4,7)",
+			[organization],
+		);
+		await migration.query(
+			"INSERT INTO backoffice.grants VALUES($1,$2,$3,$4,'test',clock_timestamp()+interval '1 hour')",
+			[randomUUID(), operator, organization, epoch],
+		);
+		await runMigrations({ databaseUrl: f.migrator });
+		await runMigrations({ databaseUrl: f.migrator });
+		expect(
+			(await migration.query("SELECT * FROM backoffice.grants")).rows,
+		).toMatchObject([
+			{
+				user_id: operator,
+				organization_id: organization,
+				can_administer: false,
+			},
+		]);
+		expect(
+			(await migration.query("SELECT * FROM tenancy.seat_capacities")).rows,
+		).toMatchObject([
+			{
+				organization_id: organization,
+				capacity: 12,
+				occupied: 4,
+				policy_version: 7,
+			},
+		]);
 	});
 
 	it("upgrades the populated 0024 schema without changing customer rows or readiness", async () => {
@@ -708,7 +771,7 @@ describe("real PostgreSQL migration and runtime role boundary", () => {
 					"SELECT count(*)::int AS count FROM drizzle.__drizzle_migrations",
 				)
 			).rows[0],
-		).toEqual({ count: 33 });
+		).toEqual({ count: 34 });
 	});
 	it("upgrades Phase 2 to resource tables while preserving tenant and identity history", async () => {
 		const f = await fixture();

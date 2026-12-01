@@ -204,9 +204,10 @@ describe("Phase 5 real local policy, durable billing and usage", () => {
 		await f.tenancy.transitionMembership(f.owner, f.org, input);
 		await f.tenancy.transitionMembership(f.owner, f.org, input);
 		expect((await f.service.get(f.owner, f.org)).seats.occupied).toBe(1);
-		await expect(
-			f.tenancy.setLocalCapacity(f.owner, f.org, 100),
-		).rejects.toThrow();
+		const { rows } = await f.web.query(
+			"SELECT has_column_privilege('tenancy.seat_capacities','capacity','UPDATE') AS allowed",
+		);
+		expect(rows[0].allowed).toBe(false);
 	});
 	it("previews upgrades and schedules decreases, rejecting reductions below occupancy", async () => {
 		const f = await fixture();
