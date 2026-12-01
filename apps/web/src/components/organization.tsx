@@ -30,6 +30,7 @@ import type { z } from "zod";
 import { PrivacySettings } from "../features/privacy/page";
 import { resolveLocale } from "../i18n/locales";
 import { organizationDashboardCopy } from "../i18n/organization-dashboard";
+import { DashboardListSearch } from "./dashboard-list-search";
 import { DashboardShell } from "./dashboard-shell";
 import { ReauthenticationDialog } from "./reauthentication-dialog";
 import "./organization-dashboard.css";
@@ -1327,9 +1328,8 @@ export function Organization({ organizationId }: { organizationId: string }) {
 							</div>
 							<div className="dashboard-field org-filter">
 								<label htmlFor="member-filter">{copy.searchMembers}</label>
-								<Input
+								<DashboardListSearch
 									id="member-filter"
-									type="search"
 									value={memberFilter}
 									onChange={(event) => setMemberFilter(event.target.value)}
 								/>
