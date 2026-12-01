@@ -11,6 +11,7 @@ import {
 	useEffect,
 	useState,
 } from "react";
+import { NotificationBell } from "../features/notifications/bell";
 import { dashboardMessages } from "../i18n/dashboard";
 import {
 	type Locale,
@@ -415,13 +416,21 @@ export function DashboardFrame({
 							<div className="dashboard-footer-links">
 								<a href={`/${locale}/help`}>{phase6("help")}</a>
 							</div>
-							<a href={`/${locale}/account`} className="dashboard-user">
-								<UserAvatar user={user} />
-								<span>
-									<strong>{user.name || copy.account}</strong>
-									<small>{user.email}</small>
-								</span>
-							</a>
+							<div className="dashboard-user-row">
+								<a href={`/${locale}/account`} className="dashboard-user">
+									<UserAvatar user={user} />
+									<span>
+										<strong>{user.name || copy.account}</strong>
+										<small>{user.email}</small>
+									</span>
+								</a>
+								{organizationId && !pendingMfa && (
+									<NotificationBell
+										key={`${organizationId}:${user.id ?? user.email}`}
+										organizationId={organizationId}
+									/>
+								)}
+							</div>
 						</>
 					)}
 					<div className="dashboard-preferences">

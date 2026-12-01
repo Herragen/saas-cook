@@ -15,5 +15,18 @@
 	"Unsubscribe": {
 		"title": "Se désabonner des e-mails facultatifs",
 		"confirm": "Confirmer le désabonnement"
+	},
+	"Feed": {
+		"title": "Notifications",
+		"description": "Actualités de cette organisation.",
+		"loading": "Chargement des notifications…",
+		"empty": "Vous n’avez aucune notification pour cette organisation.",
+		"loadFailed": "Impossible de charger les notifications.",
+		"retry": "Réessayer",
+		"bulkCompleted": "Une tâche de données est terminée.",
+		"read": "Lue",
+		"markRead": "Marquer comme lue",
+		"readFailed": "Impossible de marquer cette notification comme lue.",
+		"close": "Fermer"
 	}
 }

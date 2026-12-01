@@ -158,6 +158,11 @@
 	color: var(--foreground);
 	text-decoration: underline;
 }
+.dashboard-user-row {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+}
 .dashboard-user {
 	display: flex;
 	align-items: center;

@@ -15,5 +15,18 @@
 	"Unsubscribe": {
 		"title": "Optionale E-Mails abbestellen",
 		"confirm": "Abmeldung bestätigen"
+	},
+	"Feed": {
+		"title": "Benachrichtigungen",
+		"description": "Neuigkeiten für diese Organisation.",
+		"loading": "Benachrichtigungen werden geladen…",
+		"empty": "Sie haben keine Benachrichtigungen für diese Organisation.",
+		"loadFailed": "Die Benachrichtigungen konnten nicht geladen werden.",
+		"retry": "Erneut versuchen",
+		"bulkCompleted": "Ein Datenauftrag wurde abgeschlossen.",
+		"read": "Gelesen",
+		"markRead": "Als gelesen markieren",
+		"readFailed": "Diese Benachrichtigung konnte nicht als gelesen markiert werden.",
+		"close": "Schließen"
 	}
 }
