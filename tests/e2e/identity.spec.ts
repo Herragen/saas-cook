@@ -989,7 +989,7 @@ test("Project dashboard detects conflicts, filters archives and hides deleted pr
 		page.getByText("Loading projects…", { exact: true }),
 	).toHaveCount(0);
 	await page.getByRole("button", { name: "New project", exact: true }).click();
-	const editor = page.getByRole("region", { name: "New project", exact: true });
+	const editor = page.getByRole("dialog", { name: "New project", exact: true });
 	await editor
 		.getByRole("button", { name: "Create project", exact: true })
 		.click();

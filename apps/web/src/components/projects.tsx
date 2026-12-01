@@ -13,7 +13,6 @@ import {
 	DropdownMenuContent,
 	DropdownMenuItem,
 	DropdownMenuTrigger,
-	ProjectForm,
 	type ProjectFormValues,
 } from "@saas-cook/ui";
 import { Archive, Power, PowerOff, Trash2 } from "lucide-react";
@@ -22,6 +21,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { DashboardListSearch } from "./dashboard-list-search";
 import { DashboardShell } from "./dashboard-shell";
+import { ProjectCreationDialog } from "./project-creation-dialog";
 import "./project-list-appearance.css";
 import "./projects-dashboard.css";
 
@@ -48,7 +48,6 @@ export function Projects({ organizationId }: { organizationId: string }) {
 	const lifetime = useRef(0);
 	const busyRef = useRef(false);
 	const operationKeys = useRef(new Map<string, string>());
-	const editorHeading = useRef<HTMLHeadingElement>(null);
 	const newProjectButton = useRef<HTMLButtonElement>(null);
 	const queryKey = `${organizationId}:${search}:${includeArchived}`;
 	const currentQuery = useRef(queryKey);
@@ -168,9 +167,6 @@ export function Projects({ organizationId }: { organizationId: string }) {
 		[],
 	);
 	useEffect(() => {
-		if (editor) editorHeading.current?.focus();
-	}, [editor]);
-	useEffect(() => {
 		if (focusProjectAction && !busy) {
 			newProjectButton.current?.focus();
 			setFocusProjectAction(false);
@@ -259,23 +255,20 @@ export function Projects({ organizationId }: { organizationId: string }) {
 			{ signature, closeEditor: true },
 		);
 	}
-	function openEditor() {
-		if (!editor) {
+	function changeEditor(open: boolean) {
+		if (busyRef.current) return;
+		if (open) {
 			for (const signature of operationKeys.current.keys()) {
 				if (signature.startsWith("create:"))
 					operationKeys.current.delete(signature);
 			}
+			setFeedback((previous) => ({
+				...previous,
+				editor: undefined,
+				listAction: undefined,
+			}));
 		}
-		setFeedback((previous) => ({
-			...previous,
-			editor: undefined,
-			listAction: undefined,
-		}));
-		setEditor(true);
-	}
-	function closeEditor() {
-		setEditor(false);
-		setFocusProjectAction(true);
+		setEditor(open);
 	}
 	function changeStatus(
 		project: ProjectDto,
@@ -313,25 +306,6 @@ export function Projects({ organizationId }: { organizationId: string }) {
 			year: "numeric",
 		}).format(new Date(value));
 
-	if (editor) {
-		return (
-			<DashboardShell section="projects" organizationId={organizationId}>
-				<section className="projects-editor" aria-label={t("newProject")}>
-					<div className="projects-editor-heading">
-						<div>
-							<h1 ref={editorHeading} tabIndex={-1}>
-								{t("newProject")}
-							</h1>
-							<p>{t("createHint")}</p>
-						</div>
-					</div>
-					{notice("editor")}
-					<ProjectForm busy={busy} onSave={save} onCancel={closeEditor} />
-				</section>
-			</DashboardShell>
-		);
-	}
-
 	return (
 		<DashboardShell section="projects" organizationId={organizationId}>
 			<header className="dashboard-page-header">
@@ -340,9 +314,18 @@ export function Projects({ organizationId }: { organizationId: string }) {
 					<h1>{t("title")}</h1>
 					<p className="dashboard-description">{t("subtitle")}</p>
 				</div>
-				<Button ref={newProjectButton} disabled={busy} onClick={openEditor}>
-					<span aria-hidden="true">＋</span> {t("newProject")}
-				</Button>
+				<ProjectCreationDialog
+					trigger={
+						<Button ref={newProjectButton} disabled={busy}>
+							<span aria-hidden="true">＋</span> {t("newProject")}
+						</Button>
+					}
+					open={editor}
+					busy={busy}
+					onOpenChange={changeEditor}
+					onSave={save}
+					feedback={notice("editor")}
+				/>
 			</header>
 			<section className="projects-section" aria-label={t("title")}>
 				<div className="project-list-toolbar pb-[22px]">
