@@ -9,6 +9,7 @@ import {
 	DialogHeader,
 	DialogTitle,
 	Input,
+	Separator,
 } from "@saas-cook/ui";
 import {
 	ChevronRight,
@@ -209,7 +210,7 @@ export function ReauthenticationDialog({
 					}
 				}}
 			>
-				<div className="space-y-5 p-5 sm:p-6">
+				<div className="space-y-5 p-5 pb-7 sm:p-6 sm:pb-8">
 					<DialogHeader className="text-start">
 						<div className="mb-1 flex size-10 items-center justify-center rounded-md border bg-[light-dark(var(--accent),var(--muted))] text-foreground">
 							<ShieldCheck aria-hidden="true" className="size-5" />
@@ -367,7 +368,10 @@ export function ReauthenticationDialog({
 						</p>
 					)}
 				</div>
-				<DialogFooter className="flex-row flex-wrap justify-end border-t bg-[light-dark(var(--accent),var(--muted))] px-5 py-3 sm:px-6">
+				<div className="mx-7 sm:mx-8">
+					<Separator aria-hidden="true" />
+				</div>
+				<DialogFooter className="flex-row flex-wrap justify-end px-5 pt-5 pb-3 sm:px-6">
 					<Button
 						variant="secondary"
 						disabled={busy}

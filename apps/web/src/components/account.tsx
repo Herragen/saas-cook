@@ -13,6 +13,7 @@ import {
 	DialogTitle,
 	DialogTrigger,
 	Input,
+	Separator,
 	useSlugSuggestion,
 } from "@saas-cook/ui";
 import { useLocale, useTimeZone, useTranslations } from "next-intl";
@@ -619,7 +620,10 @@ export function Account() {
 											)}
 										</div>
 										{feedback("organizations")}
-										<DialogFooter>
+										<div className="mx-2 mt-2">
+											<Separator aria-hidden="true" />
+										</div>
+										<DialogFooter className="pt-2">
 											<DialogClose asChild>
 												<Button
 													variant="secondary"

@@ -12,19 +12,28 @@ import { useForm } from "react-hook-form";
 export type { ProjectFormValues } from "@saas-cook/api-contracts/inputs/resources";
 
 import { Button } from "./button";
+import { DialogFooter } from "./dialog";
 import { Input } from "./input";
 import { NativeSelect, NativeSelectOption } from "./native-select";
+import { Separator } from "./separator";
 import { Textarea } from "./textarea";
 import { useSlugSuggestion } from "./use-slug-suggestion";
 
+/**
+ * Renders a localized Project form with shared field validation.
+ * @param props - Optional initial values, pending and dialog layout flags, and save or cancel callbacks.
+ * @returns A create or edit form that submits valid values and disables actions while saving.
+ */
 export function ProjectForm({
 	initial,
 	busy = false,
+	inDialog = false,
 	onSave,
 	onCancel,
 }: {
 	initial?: ProjectFormValues;
 	busy?: boolean;
+	inDialog?: boolean;
 	onSave: (value: ProjectFormValues) => Promise<void>;
 	onCancel?: () => void;
 }) {
@@ -48,6 +57,26 @@ export function ProjectForm({
 		setValue("slug", slug, { shouldDirty: true, shouldValidate: isSubmitted });
 	});
 	const pending = busy || isSubmitting;
+	const saveButton = (
+		<Button type="submit" disabled={pending}>
+			{pending ? t("saving") : initial ? t("save") : t("create")}
+		</Button>
+	);
+	const cancelButton = onCancel && (
+		<Button
+			type="button"
+			variant={inDialog ? "secondary" : "primary"}
+			className={
+				inDialog
+					? undefined
+					: "border border-border bg-background text-foreground hover:bg-muted"
+			}
+			disabled={pending}
+			onClick={onCancel}
+		>
+			{t("cancel")}
+		</Button>
+	);
 	return (
 		<form
 			className="grid gap-field text-sm"
@@ -148,21 +177,22 @@ export function ProjectForm({
 					</NativeSelect>
 				</div>
 			)}
-			<div className="flex flex-wrap gap-3 border-t border-border pt-5">
-				<Button type="submit" disabled={pending}>
-					{pending ? t("saving") : initial ? t("save") : t("create")}
-				</Button>
-				{onCancel && (
-					<Button
-						type="button"
-						className="border border-border bg-background text-foreground hover:bg-muted"
-						disabled={pending}
-						onClick={onCancel}
-					>
-						{t("cancel")}
-					</Button>
-				)}
-			</div>
+			{inDialog ? (
+				<>
+					<div className="mx-2 mt-2">
+						<Separator aria-hidden="true" />
+					</div>
+					<DialogFooter className="pt-2">
+						{cancelButton}
+						{saveButton}
+					</DialogFooter>
+				</>
+			) : (
+				<div className="flex flex-wrap gap-3 border-t border-border pt-5">
+					{saveButton}
+					{cancelButton}
+				</div>
+			)}
 		</form>
 	);
 }

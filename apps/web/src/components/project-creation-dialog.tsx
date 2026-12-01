@@ -52,6 +52,7 @@ export function ProjectCreationDialog({
 				<div className="mt-5">
 					{feedback}
 					<ProjectForm
+						inDialog
 						busy={busy}
 						onSave={onSave}
 						onCancel={() => onOpenChange(false)}

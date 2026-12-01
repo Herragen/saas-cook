@@ -37,6 +37,7 @@ export {
 export { ProjectForm, type ProjectFormValues } from "./project-form";
 export { RadioGroup, RadioGroupItem } from "./radio-group";
 export { SampleForm } from "./sample-form";
+export { Separator } from "./separator";
 export {
 	Table,
 	TableBody,
