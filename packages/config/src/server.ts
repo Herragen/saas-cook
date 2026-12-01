@@ -1,3 +1,4 @@
+import { seatCapacity } from "@saas-cook/api-contracts/inputs/tenancy";
 import { createEnv } from "@t3-oss/env-core";
 import { z } from "zod";
 import { publicConfig } from "./client";
@@ -228,6 +229,12 @@ export function readWebEnv(runtimeEnv: Environment = process.env) {
 		server: {
 			DATABASE_URL: databaseUrl,
 			APP_ORIGIN: origin,
+			DEFAULT_SEAT_CAPACITY: z
+				.string()
+				.regex(/^[0-9]+$/)
+				.transform(Number)
+				.pipe(seatCapacity.min(1))
+				.default(1),
 			DEFAULT_PROJECT_CAPACITY: z
 				.union([
 					z.literal("unlimited"),

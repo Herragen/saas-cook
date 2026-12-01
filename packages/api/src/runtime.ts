@@ -47,29 +47,33 @@ function createRuntime() {
 		openfgaUrl: env.OPENFGA_API_URL,
 		backend: env.AUTHORIZATION_BACKEND,
 	});
-	const tenancy = createTenancyService(applicationPool, {
-		...authorization,
-		correlation: getOperationContext,
-		async notify(client, notification) {
-			const { defaultLocale: locale } = publicConfig(process.env);
-			const url = new URL(
-				`/${locale}/organizations/${notification.organizationId}`,
-				env.APP_ORIGIN,
-			);
-			if (notification.kind === "invite" && notification.token)
-				url.searchParams.set("invite", notification.token);
-			if (notification.kind === "transfer")
-				url.searchParams.set("transfer", notification.referenceId);
-			await enqueueIdentityEmail(client, {
-				secret: env.AUTH_SECRET,
-				to: notification.email,
-				kind: notification.kind,
-				locale,
-				url: url.href,
-				expiresAt: notification.expiresAt,
-			});
+	const tenancy = createTenancyService(
+		applicationPool,
+		{
+			...authorization,
+			correlation: getOperationContext,
+			async notify(client, notification) {
+				const { defaultLocale: locale } = publicConfig(process.env);
+				const url = new URL(
+					`/${locale}/organizations/${notification.organizationId}`,
+					env.APP_ORIGIN,
+				);
+				if (notification.kind === "invite" && notification.token)
+					url.searchParams.set("invite", notification.token);
+				if (notification.kind === "transfer")
+					url.searchParams.set("transfer", notification.referenceId);
+				await enqueueIdentityEmail(client, {
+					secret: env.AUTH_SECRET,
+					to: notification.email,
+					kind: notification.kind,
+					locale,
+					url: url.href,
+					expiresAt: notification.expiresAt,
+				});
+			},
 		},
-	});
+		{ defaultSeatCapacity: env.DEFAULT_SEAT_CAPACITY },
+	);
 	const provider =
 		env.BILLING_ENABLED === "true"
 			? createStripeProvider({
