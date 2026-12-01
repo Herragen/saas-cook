@@ -207,6 +207,12 @@ test("account tabs show one section, support keyboard navigation and preserve dr
 		await expectSection(1);
 		await expect(tabs.nth(1)).toBeFocused();
 		await tabs.nth(1).press("Tab");
+		const create = page.getByRole("button", {
+			name: locale === "en" ? "New organization" : "Nueva organización",
+			exact: true,
+		});
+		await expect(create).toBeFocused();
+		await create.press("Enter");
 		await expect(page.locator("#account-organization-name")).toBeFocused();
 		const organizationName = page.locator("#account-organization-name");
 		const urlName = page.locator("#account-organization-slug");
@@ -219,8 +225,12 @@ test("account tabs show one section, support keyboard navigation and preserve dr
 		await urlName.fill("my-studio");
 		await organizationName.fill("Unfinished organization");
 		await expect(urlName).toHaveValue("my-studio");
+		await page.keyboard.press("Escape");
+		await expect(page.getByRole("dialog")).toHaveCount(0);
+		await expect(create).toBeFocused();
 		await tabs.nth(2).click();
 		await tabs.nth(1).click();
+		await create.click();
 		await expect(organizationName).toHaveValue("Unfinished organization");
 		await expect(urlName).toHaveValue("my-studio");
 		await page.reload();
@@ -254,24 +264,24 @@ test("organization creation retains values and its operation key after a committ
 	const id = randomUUID().slice(0, 8);
 	await dashboardSignUp(page, `account-retry-${id}@example.test`);
 	await page.getByRole("tab", { name: "Organizations", exact: true }).click();
-	const organizations = page.getByRole("tabpanel", {
-		name: "Organizations",
-		exact: true,
-	});
-	const form = organizations.locator("form");
-	const submit = organizations.getByRole("button", {
+	await page
+		.getByRole("button", { name: "New organization", exact: true })
+		.click();
+	const dialog = page.getByRole("dialog", { name: "New organization" });
+	const form = dialog.locator("form");
+	const submit = dialog.getByRole("button", {
 		name: "Create organization",
 		exact: true,
 	});
 	await submit.click();
-	await expect(organizations.getByRole("alert")).toHaveCount(2);
-	await organizations
+	await expect(dialog.getByRole("alert")).toHaveCount(2);
+	await dialog
 		.getByLabel("Organization name", { exact: true })
 		.fill(`Retry studio ${id}`);
-	await expect(
-		organizations.getByLabel("URL name", { exact: true }),
-	).toHaveValue(`retry-studio-${id}`);
-	await expect(organizations.getByRole("alert")).toHaveCount(0);
+	await expect(dialog.getByLabel("URL name", { exact: true })).toHaveValue(
+		`retry-studio-${id}`,
+	);
+	await expect(dialog.getByRole("alert")).toHaveCount(0);
 
 	const requests: Array<{ operationKey: string }> = [];
 	let releaseResponse = () => {};
@@ -295,6 +305,8 @@ test("organization creation retains values and its operation key after a committ
 		await submit.click();
 		await expect(form).toHaveAttribute("aria-busy", "true");
 		await expect(form.locator("button[type=submit]")).toBeDisabled();
+		await page.keyboard.press("Escape");
+		await expect(dialog).toBeVisible();
 		await expect.poll(() => requests.length).toBe(1);
 		await form.evaluate((element) => {
 			(element as HTMLFormElement).requestSubmit();
@@ -304,16 +316,16 @@ test("organization creation retains values and its operation key after a committ
 	} finally {
 		releaseResponse();
 	}
-	await expect(organizations.getByRole("alert")).toHaveText(
+	await expect(dialog.getByRole("alert")).toHaveText(
 		"Couldn’t complete the action. Try again.",
 	);
-	await expect(page.getByRole("dialog")).toHaveCount(0);
+	await expect(dialog).toBeVisible();
 	await expect(
-		organizations.getByLabel("Organization name", { exact: true }),
+		dialog.getByLabel("Organization name", { exact: true }),
 	).toHaveValue(`Retry studio ${id}`);
-	await expect(
-		organizations.getByLabel("URL name", { exact: true }),
-	).toHaveValue(`retry-studio-${id}`);
+	await expect(dialog.getByLabel("URL name", { exact: true })).toHaveValue(
+		`retry-studio-${id}`,
+	);
 	await page.screenshot({
 		path: testInfo.outputPath("account-create-retry.png"),
 		fullPage: true,

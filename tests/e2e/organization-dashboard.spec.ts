@@ -18,6 +18,9 @@ test("organization tabs, retry keys, sensitive denial, and localized member acce
 	await dashboardSignUp(page, ownerEmail);
 	await page.getByRole("tab", { name: "Organizations", exact: true }).click();
 	await page
+		.getByRole("button", { name: "New organization", exact: true })
+		.click();
+	await page
 		.getByLabel("Organization name", { exact: true })
 		.fill(`Studio ${id}`);
 	await page.getByLabel("URL name", { exact: true }).fill(`studio-${id}`);

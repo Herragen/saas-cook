@@ -8,6 +8,7 @@ import deFeatureUi from "./messages/de/feature-ui.json";
 import deNavigation from "./messages/de/navigation.json";
 import deNotifications from "./messages/de/notifications.json";
 import deOrganizationSettings from "./messages/de/organization-settings.json";
+import deOrganizations from "./messages/de/organizations.json";
 import dePrivacy from "./messages/de/privacy.json";
 import deProjectSettings from "./messages/de/project-settings.json";
 import dePublicPages from "./messages/de/public-pages.json";
@@ -18,6 +19,7 @@ import enFeatureUi from "./messages/en/feature-ui.json";
 import enNavigation from "./messages/en/navigation.json";
 import enNotifications from "./messages/en/notifications.json";
 import enOrganizationSettings from "./messages/en/organization-settings.json";
+import enOrganizations from "./messages/en/organizations.json";
 import enPrivacy from "./messages/en/privacy.json";
 import enProjectSettings from "./messages/en/project-settings.json";
 import enPublicPages from "./messages/en/public-pages.json";
@@ -28,6 +30,7 @@ import esFeatureUi from "./messages/es/feature-ui.json";
 import esNavigation from "./messages/es/navigation.json";
 import esNotifications from "./messages/es/notifications.json";
 import esOrganizationSettings from "./messages/es/organization-settings.json";
+import esOrganizations from "./messages/es/organizations.json";
 import esPrivacy from "./messages/es/privacy.json";
 import esProjectSettings from "./messages/es/project-settings.json";
 import esPublicPages from "./messages/es/public-pages.json";
@@ -38,6 +41,7 @@ import frFeatureUi from "./messages/fr/feature-ui.json";
 import frNavigation from "./messages/fr/navigation.json";
 import frNotifications from "./messages/fr/notifications.json";
 import frOrganizationSettings from "./messages/fr/organization-settings.json";
+import frOrganizations from "./messages/fr/organizations.json";
 import frPrivacy from "./messages/fr/privacy.json";
 import frProjectSettings from "./messages/fr/project-settings.json";
 import frPublicPages from "./messages/fr/public-pages.json";
@@ -47,6 +51,7 @@ const catalogs = {
 		DataJobs: enDataJobs,
 		Privacy: enPrivacy,
 		OrganizationSettings: enOrganizationSettings,
+		Organizations: enOrganizations,
 		Notifications: enNotifications,
 		PublicPages: enPublicPages,
 		FeatureUi: enFeatureUi,
@@ -59,6 +64,7 @@ const catalogs = {
 		DataJobs: esDataJobs,
 		Privacy: esPrivacy,
 		OrganizationSettings: esOrganizationSettings,
+		Organizations: esOrganizations,
 		Notifications: esNotifications,
 		PublicPages: esPublicPages,
 		FeatureUi: esFeatureUi,
@@ -71,6 +77,7 @@ const catalogs = {
 		DataJobs: frDataJobs,
 		Privacy: frPrivacy,
 		OrganizationSettings: frOrganizationSettings,
+		Organizations: frOrganizations,
 		Notifications: frNotifications,
 		PublicPages: frPublicPages,
 		FeatureUi: frFeatureUi,
@@ -83,6 +90,7 @@ const catalogs = {
 		DataJobs: deDataJobs,
 		Privacy: dePrivacy,
 		OrganizationSettings: deOrganizationSettings,
+		Organizations: deOrganizations,
 		Notifications: deNotifications,
 		PublicPages: dePublicPages,
 		FeatureUi: deFeatureUi,

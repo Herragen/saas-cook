@@ -53,40 +53,33 @@
 	font-weight: 550;
 }
 .account-org-list {
-	margin-bottom: 24px;
+	padding: 0;
+	list-style: none;
 }
 .account-org-link {
 	display: flex;
 	align-items: center;
+	justify-content: space-between;
 	gap: 12px;
 	min-height: 76px;
-	padding: 14px 0;
-	border-bottom: 1px solid var(--border);
-	font-size: 14px;
+	padding: 16px;
 }
-.account-org-link:hover {
-	color: var(--primary);
+.account-org-link:hover .project-list-title {
+	text-decoration: underline;
+	text-underline-offset: 3px;
 }
-.account-org-link > span:nth-child(2) {
-	min-width: 0;
-	flex: 1;
-	overflow-wrap: anywhere;
+.account-org-link .project-list-identity {
+	align-items: center;
 }
-.account-org-link small {
-	display: block;
-	margin-top: 4px;
+.account-org-slug {
 	color: var(--muted-foreground);
 	font-size: 12px;
+	overflow-wrap: anywhere;
 }
 .account-create-form {
 	display: grid;
-	grid-template-columns: 1fr 1fr auto;
-	align-items: start;
-	gap: 14px;
-	margin-top: 16px;
-}
-.account-create-form button {
-	margin-top: 26px;
+	gap: 16px;
+	margin-top: 20px;
 }
 .account-create-form label,
 .account-dashboard form label {
@@ -200,7 +193,7 @@
 .account-dashboard .account-feedback {
 	margin-top: 14px;
 }
-.account-dashboard .account-feedback-error {
+.account-feedback-error {
 	color: var(--destructive);
 	border-color: var(--destructive);
 }
@@ -212,13 +205,6 @@
 	.account-security-row {
 		grid-template-columns: minmax(0, 1fr);
 		gap: 18px;
-	}
-	.account-create-form {
-		grid-template-columns: 1fr;
-	}
-	.account-create-form button {
-		margin-top: 0;
-		justify-self: start;
 	}
 	.account-identity-row {
 		display: grid;

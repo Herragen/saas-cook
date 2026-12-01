@@ -20,8 +20,8 @@ import { Archive, Power, PowerOff, Trash2 } from "lucide-react";
 import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { DashboardListSearch } from "./dashboard-list-search";
 import { DashboardShell } from "./dashboard-shell";
-import { ProjectListSearch } from "./project-list-search";
 import "./project-list-appearance.css";
 import "./projects-dashboard.css";
 
@@ -346,7 +346,7 @@ export function Projects({ organizationId }: { organizationId: string }) {
 			</header>
 			<section className="projects-section" aria-label={t("title")}>
 				<div className="project-list-toolbar pb-[22px]">
-					<ProjectListSearch
+					<DashboardListSearch
 						id="project-search"
 						maxLength={120}
 						aria-label={t("search")}

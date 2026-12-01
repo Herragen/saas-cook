@@ -2,7 +2,19 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { createApiClient } from "@saas-cook/api/client";
 import { organizationFields } from "@saas-cook/api-contracts/inputs/tenancy";
-import { Button, Input, useSlugSuggestion } from "@saas-cook/ui";
+import {
+	Button,
+	Dialog,
+	DialogClose,
+	DialogContent,
+	DialogDescription,
+	DialogFooter,
+	DialogHeader,
+	DialogTitle,
+	DialogTrigger,
+	Input,
+	useSlugSuggestion,
+} from "@saas-cook/ui";
 import { useLocale, useTranslations } from "next-intl";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
@@ -12,6 +24,7 @@ import { accountDashboardMessages } from "../i18n/account-dashboard";
 import { resolveLocale } from "../i18n/locales";
 import { identityClient } from "../lib/identity-client";
 import { IdentityRequestError, identityRequest } from "../lib/identity-request";
+import { AccountOrganizations } from "./account-organizations";
 import { AuthFrame, AuthHeader } from "./auth-ui";
 import { DashboardShell } from "./dashboard-shell";
 import {
@@ -44,6 +57,7 @@ type AccountSection =
 export function Account() {
 	const t = useTranslations("Account");
 	const navigation = useTranslations("Navigation");
+	const organizationsCopy = useTranslations("Organizations");
 	const sessionCopy = useTranslations("FeatureUi.sessions");
 	const reauthCopy = useTranslations("FeatureUi.reauthentication");
 	const locale = useLocale();
@@ -119,6 +133,7 @@ export function Account() {
 	const busy = busyScope !== null;
 	const [loading, setLoading] = useState(true);
 	const [loadFailed, setLoadFailed] = useState(false);
+	const [organizationEditor, setOrganizationEditor] = useState(false);
 	const [organizations, setOrganizations] = useState<
 		Array<{ id: string; name: string; slug: string }>
 	>([]);
@@ -212,6 +227,7 @@ export function Account() {
 		setSessions([]);
 		setSessionReauthRequired(false);
 		organizationAttempt.current = null;
+		setOrganizationEditor(false);
 		resetOrganization();
 		resetSlugSuggestion();
 	}, [accountId, resetOrganization, resetSlugSuggestion]);
@@ -439,127 +455,145 @@ export function Account() {
 							aria-labelledby="account-tab-organizations"
 							hidden={activeSection !== "organizations"}
 						>
-							<div className="account-section-intro">
-								<div>
-									<h2 id="organizations-title">{t("organizations")}</h2>
-									<p>{copy.organizationsDescription}</p>
-								</div>
-							</div>
-							{!loading && !loadFailed && organizations.length === 0 && (
-								<p className="dashboard-empty">{t("noOrganizations")}</p>
-							)}
-							<ul className="account-org-list">
-								{organizations.map((organization) => (
-									<li key={organization.id}>
-										<a
-											className="account-org-link"
-											href={`/${locale}/organizations/${organization.id}`}
-										>
-											<span className="account-avatar" aria-hidden="true">
-												{organization.name.slice(0, 2).toUpperCase()}
-											</span>
-											<span>
-												{organization.name}
-												<small>{copy.organizationDestination}</small>
-											</span>
-											<span aria-hidden="true">↗</span>
-										</a>
-									</li>
-								))}
-							</ul>
-							<h3 className="text-sm font-medium">{t("create")}</h3>
-							<p className="account-setting-description">
-								{copy.createDescription}
-							</p>
-							<form
-								className="account-create-form"
-								noValidate
-								aria-busy={busyScope === "organizations"}
-								onSubmit={organizationForm.handleSubmit(async (values) => {
-									const payload = JSON.stringify(values);
-									if (organizationAttempt.current?.payload !== payload)
-										organizationAttempt.current = {
-											payload,
-											key: crypto.randomUUID(),
-										};
-									const operationKey = organizationAttempt.current.key;
-									await perform("organizations", async (isCurrent) => {
-										const created = await createApiClient(
-											`${window.location.origin}/api/rpc`,
-										).organizations.create({ ...values, operationKey });
-										if (!isCurrent()) return;
-										window.location.assign(
-											`/${locale}/organizations/${created.id}`,
-										);
-									});
-								})}
+							<Dialog
+								open={activeSection === "organizations" && organizationEditor}
+								onOpenChange={(open) => {
+									if (!submitting.current) setOrganizationEditor(open);
+								}}
 							>
-								<div className="grid gap-2">
-									<label htmlFor="account-organization-name">
-										{t("organizationName")}
-									</label>
-									<Input
-										id="account-organization-name"
-										disabled={busy}
-										autoComplete="organization"
-										aria-invalid={Boolean(
-											organizationForm.formState.errors.name,
-										)}
-										aria-describedby={
-											organizationForm.formState.errors.name
-												? "account-name-error"
-												: undefined
-										}
-										{...organizationForm.register("name", {
-											onChange: onNameChange,
+								<AccountOrganizations
+									key={currentIdentity}
+									organizations={organizations}
+									loading={loading}
+									loadFailed={loadFailed}
+									createAction={
+										<DialogTrigger asChild>
+											<Button disabled={busy}>
+												<span aria-hidden="true">＋</span>{" "}
+												{organizationsCopy("newOrganization")}
+											</Button>
+										</DialogTrigger>
+									}
+								/>
+								<DialogContent
+									className="max-w-lg"
+									showCloseButton={false}
+									onInteractOutside={(event) => event.preventDefault()}
+								>
+									<DialogHeader>
+										<DialogTitle>
+											{organizationsCopy("newOrganization")}
+										</DialogTitle>
+										<DialogDescription>
+											{copy.createDescription}
+										</DialogDescription>
+									</DialogHeader>
+									<form
+										className="account-create-form"
+										noValidate
+										aria-busy={busyScope === "organizations"}
+										onSubmit={organizationForm.handleSubmit(async (values) => {
+											const payload = JSON.stringify(values);
+											if (organizationAttempt.current?.payload !== payload)
+												organizationAttempt.current = {
+													payload,
+													key: crypto.randomUUID(),
+												};
+											const operationKey = organizationAttempt.current.key;
+											await perform("organizations", async (isCurrent) => {
+												const created = await createApiClient(
+													`${window.location.origin}/api/rpc`,
+												).organizations.create({ ...values, operationKey });
+												if (!isCurrent()) return;
+												window.location.assign(
+													`/${locale}/organizations/${created.id}`,
+												);
+											});
 										})}
-									/>
-									{organizationForm.formState.errors.name && (
-										<span
-											id="account-name-error"
-											role="alert"
-											className="text-destructive"
-										>
-											{copy.nameInvalid}
-										</span>
-									)}
-								</div>
-								<div className="grid gap-2">
-									<label htmlFor="account-organization-slug">{t("slug")}</label>
-									<Input
-										id="account-organization-slug"
-										disabled={busy}
-										autoComplete="off"
-										spellCheck={false}
-										aria-invalid={Boolean(
-											organizationForm.formState.errors.slug,
-										)}
-										aria-describedby={`account-slug-hint${organizationForm.formState.errors.slug ? " account-slug-error" : ""}`}
-										{...organizationForm.register("slug", {
-											onChange: onSlugChange,
-										})}
-									/>
-									<span
-										id="account-slug-hint"
-										className="text-xs font-normal text-muted-foreground"
 									>
-										{copy.slugHelp}
-									</span>
-									{organizationForm.formState.errors.slug && (
-										<span
-											id="account-slug-error"
-											role="alert"
-											className="text-destructive"
-										>
-											{copy.slugInvalid}
-										</span>
-									)}
-								</div>
-								<Button disabled={busy} type="submit">
-									{busyScope === "organizations" ? copy.working : t("create")}
-								</Button>
-							</form>
-							{feedback("organizations")}
+										<div className="grid gap-2">
+											<label htmlFor="account-organization-name">
+												{t("organizationName")}
+											</label>
+											<Input
+												id="account-organization-name"
+												disabled={busy}
+												autoComplete="organization"
+												aria-invalid={Boolean(
+													organizationForm.formState.errors.name,
+												)}
+												aria-describedby={
+													organizationForm.formState.errors.name
+														? "account-name-error"
+														: undefined
+												}
+												{...organizationForm.register("name", {
+													onChange: onNameChange,
+												})}
+											/>
+											{organizationForm.formState.errors.name && (
+												<span
+													id="account-name-error"
+													role="alert"
+													className="text-destructive"
+												>
+													{copy.nameInvalid}
+												</span>
+											)}
+										</div>
+										<div className="grid gap-2">
+											<label htmlFor="account-organization-slug">
+												{t("slug")}
+											</label>
+											<Input
+												id="account-organization-slug"
+												disabled={busy}
+												autoComplete="off"
+												spellCheck={false}
+												aria-invalid={Boolean(
+													organizationForm.formState.errors.slug,
+												)}
+												aria-describedby={`account-slug-hint${organizationForm.formState.errors.slug ? " account-slug-error" : ""}`}
+												{...organizationForm.register("slug", {
+													onChange: onSlugChange,
+												})}
+											/>
+											<span
+												id="account-slug-hint"
+												className="text-xs font-normal text-muted-foreground"
+											>
+												{copy.slugHelp}
+											</span>
+											{organizationForm.formState.errors.slug && (
+												<span
+													id="account-slug-error"
+													role="alert"
+													className="text-destructive"
+												>
+													{copy.slugInvalid}
+												</span>
+											)}
+										</div>
+										{feedback("organizations")}
+										<DialogFooter>
+											<DialogClose asChild>
+												<Button
+													variant="secondary"
+													disabled={busy}
+													type="button"
+												>
+													{t("cancel")}
+												</Button>
+											</DialogClose>
+											<Button disabled={busy} type="submit">
+												{busyScope === "organizations"
+													? copy.working
+													: t("create")}
+											</Button>
+										</DialogFooter>
+									</form>
+								</DialogContent>
+							</Dialog>
 						</div>
 						<div
 							className="dashboard-section"

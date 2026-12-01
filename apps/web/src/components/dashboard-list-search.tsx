@@ -5,8 +5,12 @@ import { Search } from "lucide-react";
 import type { ComponentProps } from "react";
 import "./project-list-controls.css";
 
-/** Render the Projects search field with a decorative search icon. */
-export function ProjectListSearch(
+/**
+ * Renders a dashboard list search input with a decorative icon.
+ * @param props - The input label, value and change handler supplied by the caller.
+ * @returns A search input styled for dashboard list toolbars.
+ */
+export function DashboardListSearch(
 	props: Omit<ComponentProps<"input">, "type" | "className">,
 ) {
 	return (

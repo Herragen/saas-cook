@@ -7,7 +7,6 @@ export const accountDashboardMessages = {
 		verified: "Email verified",
 		organizationsDescription:
 			"Choose where you work, or start a new organization.",
-		organizationDestination: "Organization settings",
 		createDescription: "A separate space for your team and projects.",
 		slugHelp: "Use 2–63 lowercase letters, numbers, or hyphens.",
 		nameInvalid: "Enter an organization name (up to 80 characters).",
@@ -68,7 +67,6 @@ export const accountDashboardMessages = {
 		identityDescription: "La cuenta que utilizas en todas tus organizaciones.",
 		verified: "Correo verificado",
 		organizationsDescription: "Elige dónde trabajar o crea una organización.",
-		organizationDestination: "Ajustes de la organización",
 		createDescription:
 			"Un espacio independiente para tu equipo y tus proyectos.",
 		slugHelp: "Usa entre 2 y 63 letras minúsculas, números o guiones.",
@@ -134,7 +132,6 @@ export const accountDashboardMessages = {
 		verified: "Adresse e-mail vérifiée",
 		organizationsDescription:
 			"Choisissez votre espace de travail ou créez une organisation.",
-		organizationDestination: "Paramètres de l’organisation",
 		createDescription: "Un espace dédié à votre équipe et à vos projets.",
 		slugHelp: "Utilisez entre 2 et 63 lettres minuscules, chiffres ou tirets.",
 		nameInvalid: "Saisissez un nom d’organisation de 80 caractères maximum.",
@@ -199,7 +196,6 @@ export const accountDashboardMessages = {
 		verified: "E-Mail-Adresse bestätigt",
 		organizationsDescription:
 			"Wählen Sie, wo Sie arbeiten möchten, oder erstellen Sie eine neue Organisation.",
-		organizationDestination: "Organisationseinstellungen",
 		createDescription:
 			"Ein eigener Arbeitsbereich für Ihr Team und Ihre Projekte.",
 		slugHelp: "Verwenden Sie 2–63 Kleinbuchstaben, Ziffern oder Bindestriche.",

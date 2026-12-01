@@ -486,6 +486,9 @@ test("real registration, scanner confirmation, two memberships, per-tab isolatio
 	const link = await signUp(page, email);
 	await page.getByRole("tab", { name: "Organizations", exact: true }).click();
 	await page
+		.getByRole("button", { name: "New organization", exact: true })
+		.click();
+	await page
 		.getByLabel("Organization name", { exact: true })
 		.fill(`North ${id}`);
 	await page.getByLabel("URL name", { exact: true }).fill(`north-${id}`);
@@ -512,6 +515,9 @@ test("real registration, scanner confirmation, two memberships, per-tab isolatio
 	await page.getByRole("link", { name: "Account", exact: true }).click();
 	await page.getByRole("tab", { name: "Organizations", exact: true }).click();
 	await page
+		.getByRole("button", { name: "New organization", exact: true })
+		.click();
+	await page
 		.getByLabel("Organization name", { exact: true })
 		.fill(`South ${id}`);
 	await page.getByLabel("URL name", { exact: true }).fill(`south-${id}`);
@@ -521,6 +527,38 @@ test("real registration, scanner confirmation, two memberships, per-tab isolatio
 	await expect(
 		page.getByRole("heading", { name: `South ${id}`, exact: true }),
 	).toBeVisible();
+	const directory = await context.newPage();
+	try {
+		await directory.goto("/en/account#organizations");
+		const search = directory.getByRole("searchbox", {
+			name: "Search organizations",
+		});
+		const northRow = directory.getByRole("link", {
+			name: new RegExp(`North ${id}`),
+		});
+		const southRow = directory.getByRole("link", {
+			name: new RegExp(`South ${id}`),
+		});
+		await expect(northRow).toBeVisible();
+		await expect(southRow).toBeVisible();
+		await search.fill(`  NORTH ${id}  `);
+		await expect(northRow).toBeVisible();
+		await expect(southRow).toHaveCount(0);
+		await search.fill(`south-${id}`);
+		await expect(southRow).toBeVisible();
+		await expect(northRow).toHaveCount(0);
+		await search.fill("no-matching-organization");
+		await expect(directory.getByRole("status")).toContainText(
+			"No matching organizations",
+		);
+		await directory.getByRole("button", { name: "Clear search" }).click();
+		await expect(search).toHaveValue("");
+		await expect(northRow).toBeVisible();
+		await expect(southRow).toBeVisible();
+	} finally {
+		await directory.close();
+	}
+
 	const northTab = await context.newPage();
 	await northTab.goto(north);
 	await expect(
@@ -641,6 +679,9 @@ for (const outgoingRole of ["member", "inactive"] as const) {
 			await signUp(recipient, recipientEmail);
 			await page
 				.getByRole("tab", { name: "Organizations", exact: true })
+				.click();
+			await page
+				.getByRole("button", { name: "New organization", exact: true })
 				.click();
 			await page
 				.getByLabel("Organization name", { exact: true })
@@ -927,6 +968,9 @@ test("Project dashboard detects conflicts, filters archives and hides deleted pr
 	const id = randomUUID().slice(0, 8);
 	await signUp(page, `browser-project-${id}@example.test`);
 	await page.getByRole("tab", { name: "Organizations", exact: true }).click();
+	await page
+		.getByRole("button", { name: "New organization", exact: true })
+		.click();
 	await page
 		.getByLabel("Organization name", { exact: true })
 		.fill(`Projects ${id}`);
