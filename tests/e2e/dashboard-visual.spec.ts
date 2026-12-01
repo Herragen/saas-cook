@@ -152,14 +152,14 @@ test("authenticated pages: desktop/mobile, English/Spanish, light/dark and shell
 	await menu.focus();
 	await page.keyboard.press("Enter");
 	await expect(menu).toHaveAttribute("aria-expanded", "true");
-	await page.getByLabel("Language", { exact: true }).selectOption("es");
+	await page.goto(`/es${path}/projects#dashboard-content`);
 	await expect(page).toHaveURL(
 		new RegExp(`/es${path}/projects#dashboard-content$`),
 	);
 	await page
 		.getByRole("button", { name: "Mostrar u ocultar navegación", exact: true })
 		.click();
-	await page.getByLabel("Idioma", { exact: true }).focus();
+	await page.locator("#dashboard-sidebar [aria-current=page]").focus();
 	await page.keyboard.press("Escape");
 	await expect(
 		page.getByRole("button", {

@@ -15,7 +15,7 @@ import {
 	Input,
 	useSlugSuggestion,
 } from "@saas-cook/ui";
-import { useLocale, useTranslations } from "next-intl";
+import { useLocale, useTimeZone, useTranslations } from "next-intl";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import type { z } from "zod";
@@ -27,6 +27,7 @@ import { IdentityRequestError, identityRequest } from "../lib/identity-request";
 import { AccountOrganizations } from "./account-organizations";
 import { AuthFrame, AuthHeader } from "./auth-ui";
 import { DashboardShell } from "./dashboard-shell";
+import { LanguageRegionSettings } from "./language-region-settings";
 import {
 	AppearanceSettings,
 	ProfilePictureControls,
@@ -49,6 +50,7 @@ type Notice = {
 };
 type AccountSection =
 	| "identity"
+	| "language-region"
 	| "organizations"
 	| "privacy"
 	| "security"
@@ -57,6 +59,8 @@ type AccountSection =
 export function Account() {
 	const t = useTranslations("Account");
 	const navigation = useTranslations("Navigation");
+	const regionCopy = useTranslations("LanguageRegion");
+	const timeZone = useTimeZone();
 	const organizationsCopy = useTranslations("Organizations");
 	const sessionCopy = useTranslations("FeatureUi.sessions");
 	const reauthCopy = useTranslations("FeatureUi.reauthentication");
@@ -73,13 +77,17 @@ export function Account() {
 	);
 	const [section, setSection] = useState<AccountSection>("identity");
 	const activeSection =
-		pendingMfa && (section === "organizations" || section === "privacy")
+		pendingMfa &&
+		(section === "organizations" ||
+			section === "privacy" ||
+			section === "language-region")
 			? "security"
 			: section;
 	const tabs = [
 		{ id: "identity", label: copy.identity },
 		...(!pendingMfa
 			? [
+					{ id: "language-region", label: regionCopy("title") } as const,
 					{ id: "organizations", label: t("organizations") } as const,
 					{ id: "privacy", label: navigation("privacy") } as const,
 				]
@@ -93,6 +101,7 @@ export function Account() {
 			if (hash === "identity" || hash === "security") setSection(hash);
 			else if (
 				hash === "organizations" ||
+				hash === "language-region" ||
 				hash === "privacy" ||
 				hash === "sessions"
 			)
@@ -328,6 +337,7 @@ export function Account() {
 		return new Intl.DateTimeFormat(locale, {
 			dateStyle: "medium",
 			timeStyle: "short",
+			timeZone,
 		}).format(new Date(value));
 	}
 	// Background session refreshes must not remount forms and discard typed input.
@@ -448,6 +458,17 @@ export function Account() {
 								</Button>
 							</div>
 						)}
+						<div
+							className="dashboard-section"
+							id="language-region"
+							role="tabpanel"
+							aria-labelledby="account-tab-language-region"
+							hidden={activeSection !== "language-region"}
+						>
+							{activeSection === "language-region" && (
+								<LanguageRegionSettings key={currentIdentity} />
+							)}
+						</div>
 						<div
 							className="dashboard-section"
 							id="organizations"
@@ -1059,9 +1080,19 @@ export function Account() {
 														: t("otherSession")}
 												</strong>
 												<p>
-													{copy.signedIn} · {date(active.createdAt)}
+													{copy.signedIn} ·{" "}
+													<time
+														dateTime={new Date(active.createdAt).toISOString()}
+													>
+														{date(active.createdAt)}
+													</time>
 													<br />
-													{copy.expires} · {date(active.expiresAt)}
+													{copy.expires} ·{" "}
+													<time
+														dateTime={new Date(active.expiresAt).toISOString()}
+													>
+														{date(active.expiresAt)}
+													</time>
 												</p>
 											</div>
 											{active.id === session.session.id ? (

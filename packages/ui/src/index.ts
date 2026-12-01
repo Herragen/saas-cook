@@ -9,6 +9,7 @@ export {
 	CardTitle,
 } from "./card";
 export { Checkbox } from "./checkbox";
+export { Combobox } from "./combobox";
 export {
 	Dialog,
 	DialogClose,

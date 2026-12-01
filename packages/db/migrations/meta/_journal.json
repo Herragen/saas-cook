@@ -246,6 +246,13 @@
 			"when": 1796129194696,
 			"tag": "0034_organization_branding",
 			"breakpoints": true
+		},
+		{
+			"idx": 35,
+			"version": "7",
+			"when": 1796130220069,
+			"tag": "0035_account_language_region",
+			"breakpoints": true
 		}
 	]
 }

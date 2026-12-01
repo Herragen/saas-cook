@@ -17,7 +17,7 @@ import {
 } from "@saas-cook/ui";
 import { Archive, Power, PowerOff, Trash2 } from "lucide-react";
 import Link from "next/link";
-import { useLocale, useTranslations } from "next-intl";
+import { useLocale, useTimeZone, useTranslations } from "next-intl";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { DashboardListSearch } from "./dashboard-list-search";
 import { DashboardShell } from "./dashboard-shell";
@@ -30,6 +30,7 @@ type Confirmation = { project: ProjectDto };
 
 export function Projects({ organizationId }: { organizationId: string }) {
 	const locale = useLocale();
+	const timeZone = useTimeZone();
 	const t = useTranslations("Projects");
 	const [projects, setProjects] = useState<ProjectDto[]>([]);
 	const [nextCursor, setNextCursor] = useState<string | null>(null);
@@ -304,6 +305,7 @@ export function Projects({ organizationId }: { organizationId: string }) {
 			month: "short",
 			day: "numeric",
 			year: "numeric",
+			timeZone,
 		}).format(new Date(value));
 
 	return (

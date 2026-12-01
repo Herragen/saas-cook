@@ -166,6 +166,7 @@ test("account tabs show one section, support keyboard navigation and preserve dr
 			locale === "en"
 				? [
 						"Account identity",
+						"Language & region",
 						"Organizations",
 						"Privacy",
 						"Security",
@@ -173,6 +174,7 @@ test("account tabs show one section, support keyboard navigation and preserve dr
 					]
 				: [
 						"Identidad de la cuenta",
+						"Idioma y región",
 						"Organizaciones",
 						"Privacidad",
 						"Seguridad",
@@ -190,23 +192,25 @@ test("account tabs show one section, support keyboard navigation and preserve dr
 			);
 		};
 		await expectSection(0);
-		for (const index of [1, 2, 3, 4, 0]) {
+		for (const index of [1, 2, 3, 4, 5, 0]) {
 			await tabs.nth(index).click();
 			await expectSection(index);
 		}
 		await tabs.first().press("ArrowLeft");
-		await expectSection(4);
+		await expectSection(5);
 		await expect(tabs.last()).toBeFocused();
 		await tabs.last().press("ArrowRight");
 		await expectSection(0);
 		await tabs.first().press("End");
-		await expectSection(4);
+		await expectSection(5);
 		await tabs.last().press("Home");
 		await expectSection(0);
 		await tabs.first().press("ArrowRight");
 		await expectSection(1);
-		await expect(tabs.nth(1)).toBeFocused();
-		await tabs.nth(1).press("Tab");
+		await tabs.nth(1).press("ArrowRight");
+		await expectSection(2);
+		await expect(tabs.nth(2)).toBeFocused();
+		await tabs.nth(2).press("Tab");
 		const create = page.getByRole("button", {
 			name: locale === "en" ? "New organization" : "Nueva organización",
 			exact: true,
@@ -228,34 +232,103 @@ test("account tabs show one section, support keyboard navigation and preserve dr
 		await page.keyboard.press("Escape");
 		await expect(page.getByRole("dialog")).toHaveCount(0);
 		await expect(create).toBeFocused();
+		await tabs.nth(3).click();
 		await tabs.nth(2).click();
-		await tabs.nth(1).click();
 		await create.click();
 		await expect(organizationName).toHaveValue("Unfinished organization");
 		await expect(urlName).toHaveValue("my-studio");
 		await page.reload();
-		await expectSection(1);
+		await expectSection(2);
 		await page.goto(`/${locale}/account#privacy`);
-		await expectSection(2);
+		await expectSection(3);
 		await page.reload();
-		await expectSection(2);
+		await expectSection(3);
 		await page.goto(`/${locale}/account#security`);
-		await expectSection(3);
-		await page.goto(`/${locale}/account#sessions`);
 		await expectSection(4);
+		await page.goto(`/${locale}/account#sessions`);
+		await expectSection(5);
 		await page.goto(`/${locale}/account#reauthenticate`);
-		await expectSection(3);
+		await expectSection(4);
 		await expect(page.locator("#reauthenticate")).toBeVisible();
 		await page.goto(`/${locale}/account#organizations`);
-		await expectSection(1);
+		await expectSection(2);
 		await page.reload();
-		await expectSection(1);
+		await expectSection(2);
 		expect(
 			await page.evaluate(
 				() => document.documentElement.scrollWidth <= innerWidth,
 			),
 		).toBe(true);
 	}
+});
+
+test("account preferences persist and apply the selected language and time zone", async ({
+	page,
+}) => {
+	await dashboardSignUp(
+		page,
+		`account-region-${randomUUID().slice(0, 8)}@example.test`,
+	);
+	const sidebar = page.locator("#dashboard-sidebar");
+	await expect(sidebar.getByLabel("Language", { exact: true })).toHaveCount(0);
+	await page
+		.getByRole("tab", { name: "Language & region", exact: true })
+		.click();
+	await expect(page).toHaveURL(/#language-region$/);
+	await expect(page.getByLabel("Language", { exact: true })).toHaveValue("en");
+	const timeZone = page.getByRole("combobox", {
+		name: "Time zone",
+		exact: true,
+	});
+	await expect(timeZone).toHaveValue("UTC");
+	await timeZone.fill("No matching region");
+	await expect(
+		page.getByText("No matching time zones.", { exact: true }),
+	).toBeVisible();
+	await timeZone.press("Escape");
+	await expect(timeZone).toHaveValue("UTC");
+	await timeZone.fill("Los Angeles");
+	const option = page.getByRole("option", {
+		name: "America/Los Angeles",
+		exact: true,
+	});
+	await expect(option).toBeVisible();
+	await timeZone.press("ArrowDown");
+	await timeZone.press("Enter");
+	await expect(timeZone).toHaveValue("America/Los Angeles");
+	await page.getByRole("button", { name: "Save preferences" }).click();
+	await expect(page.getByRole("status")).toContainText("Preferences saved.");
+	await page.getByRole("tab", { name: "Sessions", exact: true }).click();
+	const sessionTime = page.locator("#sessions time").first();
+	const instant = await sessionTime.getAttribute("datetime");
+	expect(instant).toBeTruthy();
+	const date = new Date(instant ?? "");
+	const format = (zone: string) =>
+		new Intl.DateTimeFormat("en", {
+			timeZone: zone,
+			dateStyle: "medium",
+			timeStyle: "short",
+		}).format(date);
+	await expect(sessionTime).toHaveText(format("America/Los_Angeles"));
+	expect(format("America/Los_Angeles")).not.toBe(format("UTC"));
+
+	await page
+		.getByRole("tab", { name: "Language & region", exact: true })
+		.click();
+	await page.getByLabel("Language", { exact: true }).selectOption("es");
+	await page.getByRole("button", { name: "Save preferences" }).click();
+	await expect(page).toHaveURL(/\/es\/account#language-region$/);
+	await page.reload();
+	await expect(page.getByLabel("Idioma", { exact: true })).toHaveValue("es");
+	await expect(
+		page.getByRole("combobox", { name: "Zona horaria", exact: true }),
+	).toHaveValue("America/Los Angeles");
+	await expect(sidebar.getByLabel("Idioma", { exact: true })).toHaveCount(0);
+	const entry = await page.request.get("/", { maxRedirects: 0 });
+	expect(entry.headers().location).toBe("/es");
+	expect(entry.headers()["cache-control"]).toContain("no-store");
+	await page.goto("/");
+	await expect(page).toHaveURL(/\/es\/account$/);
 });
 
 test("organization creation retains values and its operation key after a committed response is lost", async ({

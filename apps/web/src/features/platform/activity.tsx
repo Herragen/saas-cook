@@ -1,7 +1,7 @@
 "use client";
 import { createApiClient } from "@saas-cook/api/client";
 import { Button } from "@saas-cook/ui";
-import { useLocale, useTranslations } from "next-intl";
+import { useLocale, useTimeZone, useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 import "./platform.css";
 
@@ -65,6 +65,7 @@ export function ActivityView({
 	onNext: () => void;
 }) {
 	const locale = useLocale();
+	const timeZone = useTimeZone();
 	const t = useTranslations("Discovery");
 
 	return (
@@ -87,9 +88,8 @@ export function ActivityView({
 									{new Intl.DateTimeFormat(locale, {
 										dateStyle: "medium",
 										timeStyle: "short",
-										timeZone: "UTC",
-									}).format(new Date(item.occurredAt))}{" "}
-									UTC
+										timeZone,
+									}).format(new Date(item.occurredAt))}
 								</time>
 							</li>
 						))}

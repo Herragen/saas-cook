@@ -131,7 +131,7 @@ test("real CRUD, URL queries, cursor navigation, keyboard dialogs and both local
 	await expect(page).toHaveURL(/status=active/);
 	await page.goBack();
 	await expect(page.getByLabel("Status", { exact: true })).toHaveValue("");
-	await page.getByLabel("Language", { exact: true }).selectOption("es");
+	await page.goto(page.url().replace("/en/", "/es/"));
 	await expect(
 		page.getByRole("heading", { name: "Clientes", exact: true }),
 	).toBeVisible();

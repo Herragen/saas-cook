@@ -366,6 +366,64 @@ describe("real PostgreSQL migration and runtime role boundary", () => {
 		await migration.query("SELECT backoffice.assert_compatibility()");
 	});
 
+	it("preserves existing accounts when adding region settings and clears them on deletion", async () => {
+		const f = await fixture();
+		await precedingSchema(f.migrator, 35);
+		const migration = new Pool({ connectionString: f.migrator });
+		cleanup.push(() => migration.end());
+		const id = randomUUID();
+		await migration.query(
+			`INSERT INTO identity."user"(id,name,email,theme_mode,theme_version) VALUES($1,'Existing account',$2,'dark',2)`,
+			[id, `${id}@example.test`],
+		);
+		await runMigrations({ databaseUrl: f.migrator });
+		await runMigrations({ databaseUrl: f.migrator });
+		const get = async () =>
+			(
+				await migration.query(
+					'SELECT ui_locale, time_zone, region_version, theme_mode, theme_version FROM identity."user" WHERE id=$1',
+					[id],
+				)
+			).rows[0];
+		expect(await get()).toEqual({
+			ui_locale: null,
+			time_zone: null,
+			region_version: 0,
+			theme_mode: "dark",
+			theme_version: 2,
+		});
+		await migration.query(
+			`UPDATE identity."user" SET ui_locale='es', time_zone='Europe/Madrid', region_version=1 WHERE id=$1`,
+			[id],
+		);
+		expect(
+			(
+				await migration.query("SELECT foundation.personal_export($1) AS data", [
+					id,
+				])
+			).rows[0].data.region,
+		).toEqual({ language: "es", timeZone: "Europe/Madrid" });
+		await migration.query(
+			`UPDATE identity."user" SET lifecycle_status='frozen' WHERE id=$1`,
+			[id],
+		);
+		expect(await get()).toMatchObject({
+			ui_locale: "es",
+			time_zone: "Europe/Madrid",
+			region_version: 1,
+		});
+		await migration.query(
+			`UPDATE identity."user" SET lifecycle_status='deleted' WHERE id=$1`,
+			[id],
+		);
+		expect(await get()).toMatchObject({
+			ui_locale: null,
+			time_zone: null,
+			region_version: 0,
+		});
+		await migration.query("SELECT backoffice.assert_compatibility()");
+	});
+
 	it("upgrades the populated 0024 schema without changing customer rows or readiness", async () => {
 		const f = await fixture();
 		await precedingSchema(f.migrator, 25);
@@ -809,7 +867,7 @@ describe("real PostgreSQL migration and runtime role boundary", () => {
 					"SELECT count(*)::int AS count FROM drizzle.__drizzle_migrations",
 				)
 			).rows[0],
-		).toEqual({ count: 35 });
+		).toEqual({ count: 36 });
 	});
 	it("upgrades Phase 2 to resource tables while preserving tenant and identity history", async () => {
 		const f = await fixture();

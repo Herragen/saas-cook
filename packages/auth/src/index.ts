@@ -817,7 +817,11 @@ CASE WHEN pg_input_is_valid(value,'jsonb') THEN value::jsonb->>'userId'=$1 OR va
 	): Promise<Response> {
 		const url = new URL(request.url);
 		if (
-			["/api/auth/personal-settings", "/api/auth/avatar"].includes(url.pathname)
+			[
+				"/api/auth/personal-settings",
+				"/api/auth/personal-settings/region",
+				"/api/auth/avatar",
+			].includes(url.pathname)
 		)
 			return personalSettings.handle(request);
 		const route = url.pathname.replace(/^\/api\/auth/, "");

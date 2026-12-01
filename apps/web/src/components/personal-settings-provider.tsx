@@ -1,5 +1,6 @@
 "use client";
 import type { PersonalSettings } from "@saas-cook/api/runtime";
+import type { languageRegionInput } from "@saas-cook/api-contracts/inputs/common";
 import type { ThemeConfig } from "@saas-cook/ui/theme";
 import {
 	createContext,
@@ -11,6 +12,7 @@ import {
 	useRef,
 	useState,
 } from "react";
+import type { z } from "zod";
 import { identityClient } from "../lib/identity-client";
 import { productTheme } from "../product-theme";
 
@@ -43,6 +45,9 @@ const PersonalContext = createContext<{
 	setMode: (mode: Mode) => void;
 	refresh: () => Promise<void>;
 	changeAvatar: (file: File | null) => Promise<void>;
+	changeRegion: (
+		input: z.infer<typeof languageRegionInput>,
+	) => Promise<boolean>;
 } | null>(null);
 export function usePersonalSettings() {
 	return useContext(PersonalContext);
@@ -72,6 +77,7 @@ export function PersonalSettingsProvider({
 	const desired = useRef<Mode | null>(null);
 	const draining = useRef(false);
 	const avatarSaving = useRef(false);
+	const regionSaving = useRef(false);
 	const mutation = useRef(0);
 	const refreshGeneration = useRef(0);
 	const channel = useRef<BroadcastChannel | null>(null);
@@ -100,7 +106,8 @@ export function PersonalSettingsProvider({
 			version !== mutation.current ||
 			generation !== refreshGeneration.current ||
 			draining.current ||
-			avatarSaving.current
+			avatarSaving.current ||
+			regionSaving.current
 		)
 			return;
 		if (!snapshot.current) setStatus("idle");
@@ -111,6 +118,7 @@ export function PersonalSettingsProvider({
 		desired.current = null;
 		draining.current = false;
 		avatarSaving.current = false;
+		regionSaving.current = false;
 		mutation.current++;
 		setOptimistic(null);
 		setStatus("idle");
@@ -265,6 +273,52 @@ export function PersonalSettingsProvider({
 			}
 		}
 	}
+	async function changeRegion(input: z.infer<typeof languageRegionInput>) {
+		if (!userId || snapshot.current?.userId !== userId)
+			throw new SettingsError("account_changed");
+		if (regionSaving.current) return false;
+		const key = identityKey;
+		regionSaving.current = true;
+		mutation.current++;
+		try {
+			const result = await settingsRequest(userId, "personal-settings/region", {
+				method: "POST",
+				headers: { "Content-Type": "application/json" },
+				body: JSON.stringify(input),
+			});
+			if (identity.current !== key) return false;
+			snapshot.current = {
+				...(snapshot.current ?? result),
+				region: result.region,
+			};
+			setSettings(snapshot.current);
+			channel.current?.postMessage("changed");
+			return true;
+		} catch (error) {
+			if (identity.current !== key) return false;
+			const result = await settingsRequest(userId);
+			if (identity.current !== key) return false;
+			snapshot.current = {
+				...(snapshot.current ?? result),
+				region: result.region,
+			};
+			setSettings(snapshot.current);
+			if (
+				result.region.language === input.language &&
+				result.region.timeZone === input.timeZone
+			) {
+				channel.current?.postMessage("changed");
+				return true;
+			}
+			throw error;
+		} finally {
+			if (identity.current === key) {
+				regionSaving.current = false;
+				mutation.current++;
+			}
+		}
+	}
+
 	return (
 		<PersonalContext.Provider
 			value={{
@@ -276,6 +330,7 @@ export function PersonalSettingsProvider({
 				},
 				refresh,
 				changeAvatar,
+				changeRegion,
 			}}
 		>
 			{children}

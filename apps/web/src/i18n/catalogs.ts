@@ -5,6 +5,7 @@ import deApiKeys from "./messages/de/api-keys.json";
 import deDataJobs from "./messages/de/data-jobs.json";
 import deDiscovery from "./messages/de/discovery.json";
 import deFeatureUi from "./messages/de/feature-ui.json";
+import deLanguageRegion from "./messages/de/language-region.json";
 import deNavigation from "./messages/de/navigation.json";
 import deNotifications from "./messages/de/notifications.json";
 import deOrganizationSettings from "./messages/de/organization-settings.json";
@@ -16,6 +17,7 @@ import enApiKeys from "./messages/en/api-keys.json";
 import enDataJobs from "./messages/en/data-jobs.json";
 import enDiscovery from "./messages/en/discovery.json";
 import enFeatureUi from "./messages/en/feature-ui.json";
+import enLanguageRegion from "./messages/en/language-region.json";
 import enNavigation from "./messages/en/navigation.json";
 import enNotifications from "./messages/en/notifications.json";
 import enOrganizationSettings from "./messages/en/organization-settings.json";
@@ -27,6 +29,7 @@ import esApiKeys from "./messages/es/api-keys.json";
 import esDataJobs from "./messages/es/data-jobs.json";
 import esDiscovery from "./messages/es/discovery.json";
 import esFeatureUi from "./messages/es/feature-ui.json";
+import esLanguageRegion from "./messages/es/language-region.json";
 import esNavigation from "./messages/es/navigation.json";
 import esNotifications from "./messages/es/notifications.json";
 import esOrganizationSettings from "./messages/es/organization-settings.json";
@@ -38,6 +41,7 @@ import frApiKeys from "./messages/fr/api-keys.json";
 import frDataJobs from "./messages/fr/data-jobs.json";
 import frDiscovery from "./messages/fr/discovery.json";
 import frFeatureUi from "./messages/fr/feature-ui.json";
+import frLanguageRegion from "./messages/fr/language-region.json";
 import frNavigation from "./messages/fr/navigation.json";
 import frNotifications from "./messages/fr/notifications.json";
 import frOrganizationSettings from "./messages/fr/organization-settings.json";
@@ -55,6 +59,7 @@ const catalogs = {
 		Notifications: enNotifications,
 		PublicPages: enPublicPages,
 		FeatureUi: enFeatureUi,
+		LanguageRegion: enLanguageRegion,
 		Discovery: enDiscovery,
 		ApiKeys: enApiKeys,
 		ProjectSettings: enProjectSettings,
@@ -68,6 +73,7 @@ const catalogs = {
 		Notifications: esNotifications,
 		PublicPages: esPublicPages,
 		FeatureUi: esFeatureUi,
+		LanguageRegion: esLanguageRegion,
 		Discovery: esDiscovery,
 		ApiKeys: esApiKeys,
 		ProjectSettings: esProjectSettings,
@@ -81,6 +87,7 @@ const catalogs = {
 		Notifications: frNotifications,
 		PublicPages: frPublicPages,
 		FeatureUi: frFeatureUi,
+		LanguageRegion: frLanguageRegion,
 		Discovery: frDiscovery,
 		ApiKeys: frApiKeys,
 		ProjectSettings: frProjectSettings,
@@ -94,6 +101,7 @@ const catalogs = {
 		Notifications: deNotifications,
 		PublicPages: dePublicPages,
 		FeatureUi: deFeatureUi,
+		LanguageRegion: deLanguageRegion,
 		Discovery: deDiscovery,
 		ApiKeys: deApiKeys,
 		ProjectSettings: deProjectSettings,

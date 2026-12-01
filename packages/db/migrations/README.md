@@ -186,3 +186,10 @@ palette or three valid colors with a positive version. Apply the migration
 before deploying the customer app that writes palettes. The existing
 Backoffice capabilities work with the reviewed schema through this migration,
 using the current operator model.
+
+`0035_account_language_region` adds nullable display language and time-zone
+preferences to the identity record with a revision starting at zero. It
+preserves existing preferences and credentials. Apply it before deploying the
+updated application. Personal export includes these values, and account
+deletion clears them when the identity becomes a tombstone. The Backoffice
+schema check recognizes this additive migration without changing its model.

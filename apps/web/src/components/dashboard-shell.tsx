@@ -13,12 +13,7 @@ import {
 } from "react";
 import { NotificationBell } from "../features/notifications/bell";
 import { dashboardMessages } from "../i18n/dashboard";
-import {
-	type Locale,
-	localeNames,
-	locales,
-	resolveLocale,
-} from "../i18n/locales";
+import { resolveLocale } from "../i18n/locales";
 import { identityClient } from "../lib/identity-client";
 import "./dashboard.css";
 import { UserAvatar } from "./user-avatar";
@@ -136,7 +131,6 @@ export function DashboardShell({
 	organizationId,
 	organizationName,
 	children,
-	onLocaleChange,
 }: {
 	section:
 		| "account"
@@ -152,7 +146,6 @@ export function DashboardShell({
 	organizationId?: string;
 	organizationName?: string;
 	children: ReactNode;
-	onLocaleChange?: (locale: Locale) => void;
 }) {
 	const { data: session } = identityClient.useSession();
 	const [organizations, setOrganizations] = useState<
@@ -192,7 +185,6 @@ export function DashboardShell({
 	return (
 		<DashboardFrame
 			section={section}
-			onLocaleChange={onLocaleChange}
 			organizationId={organizationId}
 			organizations={organizations.map((item) =>
 				item.id === organizationId && organizationName
@@ -219,7 +211,6 @@ export function DashboardFrame({
 	pendingMfa = false,
 	user,
 	onRetry,
-	onLocaleChange,
 }: {
 	section:
 		| "account"
@@ -244,7 +235,6 @@ export function DashboardFrame({
 		image?: string | null;
 	};
 	onRetry: () => void;
-	onLocaleChange?: (locale: Locale) => void;
 }) {
 	const locale = resolveLocale(useLocale());
 	const copy = dashboardMessages[locale];
@@ -439,37 +429,6 @@ export function DashboardFrame({
 							</div>
 						</>
 					)}
-					<div className="dashboard-preferences">
-						<label className="sr-only" htmlFor="dashboard-language">
-							{copy.language}
-						</label>
-						<NativeSelect
-							id="dashboard-language"
-							value={locale}
-							onChange={(event) => {
-								if (onLocaleChange) {
-									onLocaleChange(resolveLocale(event.target.value));
-									return;
-								}
-								const url = new URL(window.location.href);
-								url.pathname = url.pathname.replace(
-									/^\/[^/]+/,
-									`/${resolveLocale(event.target.value)}`,
-								);
-								window.location.assign(url.href);
-							}}
-						>
-							{locales.map((language) => (
-								<NativeSelectOption
-									key={language}
-									value={language}
-									lang={language}
-								>
-									{localeNames[language]}
-								</NativeSelectOption>
-							))}
-						</NativeSelect>
-					</div>
 				</div>
 			</aside>
 			<div className="dashboard-body">

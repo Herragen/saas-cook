@@ -1101,7 +1101,7 @@ test("Project dashboard detects conflicts, filters archives and hides deleted pr
 	).toBeVisible();
 	await page.getByLabel("Search projects", { exact: true }).fill("Website");
 	await expect(card).toBeVisible();
-	await page.getByLabel("Language", { exact: true }).selectOption("es");
+	await page.goto(page.url().replace("/en/", "/es/"));
 	await expect(
 		page.getByRole("heading", { name: "Proyectos", exact: true }),
 	).toBeVisible();

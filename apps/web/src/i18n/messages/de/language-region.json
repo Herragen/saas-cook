@@ -1,0 +1,17 @@
+{
+	"title": "Sprache und Region",
+	"description": "Wählen Sie Sprache und Zeitzone für Ihr Konto und Dashboard.",
+	"language": "Sprache",
+	"timeZone": "Zeitzone",
+	"searchTimeZones": "Zeitzonen suchen",
+	"showTimeZones": "Zeitzonen anzeigen",
+	"noTimeZones": "Keine passenden Zeitzonen gefunden.",
+	"invalidTimeZone": "Wählen Sie eine gültige Zeitzone aus.",
+	"save": "Einstellungen speichern",
+	"saving": "Wird gespeichert…",
+	"saved": "Einstellungen gespeichert.",
+	"conflict": "Die Einstellungen wurden an anderer Stelle geändert. Prüfen Sie sie und versuchen Sie es erneut.",
+	"failed": "Die Einstellungen konnten nicht gespeichert werden. Versuchen Sie es erneut.",
+	"loading": "Einstellungen werden geladen…",
+	"retry": "Erneut versuchen"
+}

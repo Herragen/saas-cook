@@ -40,6 +40,9 @@ export const user = identity.table(
 		image: text("image"),
 		themeMode: text("theme_mode"),
 		themeVersion: integer("theme_version").notNull().default(0),
+		uiLocale: text("ui_locale"),
+		timeZone: text("time_zone"),
+		regionVersion: integer("region_version").notNull().default(0),
 		twoFactorEnabled: boolean("two_factor_enabled").notNull().default(false),
 		lifecycleStatus: text("lifecycle_status").notNull().default("active"),
 		credentialEpoch: bigint("credential_epoch", { mode: "number" })
@@ -58,6 +61,12 @@ export const user = identity.table(
 			sql`${table.themeMode} IS NULL OR ${table.themeMode} IN ('light','dark','system')`,
 		),
 		check("user_theme_version_check", sql`${table.themeVersion}>=0`),
+		check(
+			"user_region_check",
+			sql`(${table.regionVersion} = 0 AND ${table.uiLocale} IS NULL AND ${table.timeZone} IS NULL) OR
+				(${table.regionVersion} > 0 AND ${table.uiLocale} IS NOT NULL AND ${table.uiLocale} IN ('en','es','fr','de')
+				AND ${table.timeZone} IS NOT NULL AND length(${table.timeZone}) BETWEEN 1 AND 100)`,
+		),
 	],
 );
 // Bounded private avatar storage; the identity user.image remains the display pointer.

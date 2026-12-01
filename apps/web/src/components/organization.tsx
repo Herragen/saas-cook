@@ -23,7 +23,7 @@ import {
 	NativeSelect,
 	NativeSelectOption,
 } from "@saas-cook/ui";
-import { useLocale, useTranslations } from "next-intl";
+import { useLocale, useTimeZone, useTranslations } from "next-intl";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import type { z } from "zod";
@@ -814,6 +814,7 @@ function SecurityPolicy({
 
 export function Organization({ organizationId }: { organizationId: string }) {
 	const { locale, t, copy } = useCopy();
+	const timeZone = useTimeZone();
 	const projects = useTranslations("Projects");
 	const navigation = useTranslations("Navigation");
 	const settings = useTranslations("OrganizationSettings");
@@ -1053,7 +1054,7 @@ export function Organization({ organizationId }: { organizationId: string }) {
 			expired: copy.expired,
 		})[status] ?? copy.unknownStatus;
 	const date = (value: string) =>
-		new Intl.DateTimeFormat(locale, { dateStyle: "medium" }).format(
+		new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeZone }).format(
 			new Date(value),
 		);
 
@@ -1062,16 +1063,6 @@ export function Organization({ organizationId }: { organizationId: string }) {
 			section="organization"
 			organizationId={organizationId}
 			organizationName={summary?.organization.name}
-			onLocaleChange={
-				acceptance
-					? (nextLocale) => {
-							const url = new URL(window.location.href);
-							url.pathname = url.pathname.replace(/^\/[^/]+/, `/${nextLocale}`);
-							url.searchParams.set(acceptance.kind, acceptance.value);
-							window.location.assign(url.href);
-						}
-					: undefined
-			}
 		>
 			<div className="org-page">
 				<header className="dashboard-page-header">

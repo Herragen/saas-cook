@@ -1,0 +1,17 @@
+{
+	"title": "Language & region",
+	"description": "Choose the language and time zone used to display your account and dashboard.",
+	"language": "Language",
+	"timeZone": "Time zone",
+	"searchTimeZones": "Search time zones",
+	"showTimeZones": "Show time zones",
+	"noTimeZones": "No matching time zones.",
+	"invalidTimeZone": "Choose a valid time zone.",
+	"save": "Save preferences",
+	"saving": "Saving…",
+	"saved": "Preferences saved.",
+	"conflict": "Preferences changed elsewhere. Review the latest settings and try again.",
+	"failed": "Could not save your preferences. Try again.",
+	"loading": "Loading preferences…",
+	"retry": "Try again"
+}

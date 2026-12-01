@@ -240,6 +240,37 @@ describe("production identity with real PostgreSQL and SMTP", () => {
 			}),
 		);
 	}
+	it("persists language and time zone only for the verified account at the current version", async () => {
+		const path = "personal-settings/region";
+		const update = {
+			language: "fr",
+			timeZone: "Europe/Paris",
+			expectedVersion: 0,
+		};
+		const save = (body: unknown, actor?: string) =>
+			runtime.handler(personalRequest(path, body, actor));
+		expect((await save({ ...update, timeZone: "Mars/Olympus" })).status).toBe(
+			400,
+		);
+		expect((await save({ ...update, language: "xx" })).status).toBe(400);
+		expect((await save(update, "other-user")).status).toBe(409);
+		const wrongOrigin = personalRequest(path, update);
+		wrongOrigin.headers.set("origin", "https://other.test");
+		expect((await runtime.handler(wrongOrigin)).status).toBe(403);
+		expect(
+			(await runtime.handler(request(`/api/auth/${path}`, update))).status,
+		).toBe(401);
+		expect((await save(update)).status).toBe(200);
+		expect((await save(update)).status).toBe(200);
+		expect((await save({ ...update, timeZone: "UTC" })).status).toBe(409);
+		expect(
+			await (await runtime.handler(personalRequest())).json(),
+		).toMatchObject({
+			userId,
+			region: { language: "fr", timeZone: "Europe/Paris", version: 1 },
+		});
+	});
+
 	it("persists personal color mode, rejects stale/arbitrary/other-account writes and disallows bearer fallback", async () => {
 		expect(
 			await (await runtime.handler(personalRequest())).json(),

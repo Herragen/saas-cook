@@ -276,7 +276,7 @@ test("organization tabs, retry keys, sensitive denial, and localized member acce
 			}),
 		).toBeVisible();
 		await expect(member).not.toHaveURL(/invite=/);
-		await member.getByLabel("Language", { exact: true }).selectOption("es");
+		await member.goto(invite.replace("/en/", "/es/"));
 		await expect(
 			member.getByRole("heading", {
 				name: "Aceptar invitación a la organización",

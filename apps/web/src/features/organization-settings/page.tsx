@@ -5,7 +5,7 @@ import {
 	webhookInput,
 } from "@saas-cook/api-contracts/inputs/organization-settings";
 import { Button, Input, NativeSelect, NativeSelectOption } from "@saas-cook/ui";
-import { useTranslations } from "next-intl";
+import { useTimeZone, useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
 import { DashboardShell } from "../../components/dashboard-shell";
 import { Status, useOperation } from "../../components/feature-ui";
@@ -29,6 +29,7 @@ export function OrganizationSettingsPage({
 }) {
 	const op = useOperation();
 	const { locale } = op;
+	const timeZone = useTimeZone();
 	const t = useTranslations("OrganizationSettings");
 	const reauthCopy = useTranslations("FeatureUi.reauthentication");
 	const [reauthentication, setReauthentication] = useState(false);
@@ -458,7 +459,11 @@ export function OrganizationSettingsPage({
 								<tbody>
 									{audit.items.map((r) => (
 										<tr key={r.id}>
-											<td>{new Date(r.occurredAt).toLocaleString(locale)}</td>
+											<td>
+												{new Date(r.occurredAt).toLocaleString(locale, {
+													timeZone,
+												})}
+											</td>
 											<td>{r.action}</td>
 											<td>{r.actor}</td>
 											<td>{r.targetId}</td>
