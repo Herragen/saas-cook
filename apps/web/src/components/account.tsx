@@ -118,6 +118,14 @@ export function Account() {
 	function selectSection(next: AccountSection) {
 		setSection(next);
 		window.history.replaceState(window.history.state, "", `#${next}`);
+		if (
+			next === "sessions" &&
+			activeSection !== next &&
+			!pendingMfa &&
+			!loading &&
+			!sessionReauthRequired
+		)
+			void refresh();
 	}
 	const accountId = session?.user.id;
 	const previousAccount = useRef(accountId);
@@ -138,6 +146,7 @@ export function Account() {
 	} | null>(null);
 	const challengeOpener = useRef<HTMLElement>(null);
 	const sessionsTitle = useRef<HTMLHeadingElement>(null);
+	const previousAccountSection = useRef<AccountSection>("identity");
 	const [busyScope, setBusyScope] = useState<string | null>(null);
 	const busy = busyScope !== null;
 	const [loading, setLoading] = useState(true);
@@ -150,7 +159,10 @@ export function Account() {
 		[],
 	);
 	const [sessions, setSessions] = useState<AccountSession[]>([]);
-	const [sessionReauthRequired, setSessionReauthRequired] = useState(false);
+	const [sessionReauthIdentity, setSessionReauthIdentity] = useState<
+		string | null
+	>(null);
+	const sessionReauthRequired = sessionReauthIdentity === currentIdentity;
 	const [mfaSetup, setMfaSetup] = useState<{
 		totpURI?: string;
 		backupCodes: string[];
@@ -185,7 +197,7 @@ export function Account() {
 			setOrganizations([]);
 			setKeys([]);
 			setSessions([]);
-			setSessionReauthRequired(false);
+			setSessionReauthIdentity(null);
 			setLoading(false);
 			return;
 		}
@@ -214,7 +226,7 @@ export function Account() {
 			setOrganizations(nextOrganizations);
 			setKeys(credentials.data ?? []);
 			setSessions(activeSessions.data ?? []);
-			setSessionReauthRequired(reauthRequired);
+			setSessionReauthIdentity(reauthRequired ? expectedIdentity : null);
 		} catch {
 			if (current()) setLoadFailed(true);
 		} finally {
@@ -234,12 +246,22 @@ export function Account() {
 		setOrganizations([]);
 		setKeys([]);
 		setSessions([]);
-		setSessionReauthRequired(false);
+		setSessionReauthIdentity(null);
 		organizationAttempt.current = null;
 		setOrganizationEditor(false);
 		resetOrganization();
 		resetSlugSuggestion();
 	}, [accountId, resetOrganization, resetSlugSuggestion]);
+
+	useEffect(() => {
+		if (activeSection !== "sessions") {
+			previousAccountSection.current = activeSection;
+			return;
+		}
+		if (!sessionReauthRequired) return;
+		challengeOpener.current = sessionsTitle.current;
+		setChallenge({ scope: "sessionInventory", requirement: "identity" });
+	}, [activeSection, sessionReauthRequired]);
 
 	async function perform(
 		scope: string,
@@ -876,7 +898,7 @@ export function Account() {
 									)}
 								</div>
 							)}
-							{(session.user.twoFactorEnabled || mfaSetup?.totpURI) && (
+							{(pendingMfa || mfaSetup?.totpURI) && (
 								<div className="mt-5">
 									<p className="account-setting-description mb-3">
 										{copy.verifyDescription}
@@ -922,7 +944,7 @@ export function Account() {
 									{feedback("verify")}
 								</div>
 							)}
-							{session.user.twoFactorEnabled && (
+							{pendingMfa && (
 								<details className="mt-5">
 									<summary>{t("useRecoveryCode")}</summary>
 									<p className="account-setting-description mb-3">
@@ -967,49 +989,6 @@ export function Account() {
 							)}
 						</div>
 					</div>
-					<div className="account-security-row" id="reauthenticate">
-						<div>
-							<h3>{copy.reauthenticateTitle}</h3>
-							<p className="account-setting-description">
-								{t("reauthenticate")}
-							</p>
-						</div>
-						<div className="account-security-content">
-							<div className="flex flex-wrap gap-3">
-								<Button
-									className="dashboard-secondary"
-									disabled={busy}
-									onClick={() =>
-										void perform(
-											"reauthenticate",
-											passkeySignIn,
-											copy.reauthenticated,
-										)
-									}
-								>
-									{t("passkey")}
-								</Button>
-								<Button
-									className="dashboard-secondary"
-									disabled={busy}
-									onClick={() =>
-										void perform(
-											"reauthenticate",
-											() =>
-												identityRequest("sign-in/magic-link", {
-													email: session.user.email,
-													locale,
-												}),
-											t("sent"),
-										)
-									}
-								>
-									{t("signIn")}
-								</Button>
-							</div>
-							{feedback("reauthenticate")}
-						</div>
-					</div>
 				</div>
 				<div
 					className="dashboard-section"
@@ -1046,24 +1025,6 @@ export function Account() {
 					</div>
 					{!pendingMfa && (
 						<>
-							{sessionReauthRequired && (
-								<div className="dashboard-notice" role="status">
-									<p>{copy.sessionsReauthRequired}</p>
-									<Button
-										variant="secondary"
-										className="mt-3"
-										onClick={(event) => {
-											challengeOpener.current = event.currentTarget;
-											setChallenge({
-												scope: "sessionInventory",
-												requirement: "identity",
-											});
-										}}
-									>
-										{copy.reauthenticateTitle}
-									</Button>
-								</div>
-							)}
 							<ul className="account-session-list">
 								{[...sessions]
 									.sort(
@@ -1173,7 +1134,16 @@ export function Account() {
 				<ReauthenticationDialog
 					requirement={challenge?.requirement ?? null}
 					returnFocus={challengeOpener.current}
-					onCancel={() => setChallenge(null)}
+					onCancel={() => {
+						if (challenge?.scope === "sessionInventory") {
+							const previous = previousAccountSection.current;
+							challengeOpener.current = document.getElementById(
+								`account-tab-${previous}`,
+							);
+							selectSection(previous);
+						}
+						setChallenge(null);
+					}}
 					onVerified={() => {
 						setChallenge(null);
 						if (!challenge) return;

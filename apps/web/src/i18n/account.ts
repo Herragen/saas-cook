@@ -127,8 +127,6 @@ export const accountMessages = {
 			"Account services are temporarily unavailable. Please try again shortly.",
 		saved: "Saved.",
 		security: "Security",
-		reauthenticate:
-			"Sensitive actions require recent authentication. Sign in again to refresh it.",
 		addPasskey: "Add a passkey",
 		passkeyName: "Passkey name",
 		remove: "Remove",
@@ -317,8 +315,6 @@ export const accountMessages = {
 			"Los servicios de cuenta no están disponibles temporalmente. Inténtalo de nuevo en unos momentos.",
 		saved: "Guardado.",
 		security: "Seguridad",
-		reauthenticate:
-			"Las acciones sensibles requieren autenticación reciente. Inicia sesión de nuevo para renovarla.",
 		addPasskey: "Añadir clave de acceso",
 		passkeyName: "Nombre de la clave",
 		remove: "Eliminar",
@@ -506,8 +502,6 @@ export const accountMessages = {
 			"Les services de compte sont temporairement indisponibles. Réessayez dans quelques instants.",
 		saved: "Enregistré.",
 		security: "Sécurité",
-		reauthenticate:
-			"Les actions sensibles nécessitent une authentification récente. Reconnectez-vous pour la renouveler.",
 		addPasskey: "Ajouter une clé d’accès",
 		passkeyName: "Nom de la clé d’accès",
 		remove: "Retirer",
@@ -703,8 +697,6 @@ export const accountMessages = {
 			"Die Kontodienste sind vorübergehend nicht verfügbar. Versuchen Sie es in Kürze erneut.",
 		saved: "Gespeichert.",
 		security: "Sicherheit",
-		reauthenticate:
-			"Sensible Aktionen erfordern eine aktuelle Authentifizierung. Melden Sie sich erneut an, um sie zu erneuern.",
 		addPasskey: "Passkey hinzufügen",
 		passkeyName: "Name des Passkeys",
 		remove: "Entfernen",

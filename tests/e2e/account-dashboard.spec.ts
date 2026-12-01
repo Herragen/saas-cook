@@ -48,12 +48,16 @@ test("an older sign-in keeps account settings available and opens verification w
 			organizations.getByRole("link", { name: new RegExp(organizationName) }),
 		).toBeVisible();
 		await expect(page.getByRole("main").getByRole("alert")).toHaveCount(0);
-		await page
-			.getByRole("tab", {
-				name: locale === "en" ? "Security" : "Seguridad",
-				exact: true,
-			})
-			.click();
+		const securityTab = page.getByRole("tab", {
+			name: locale === "en" ? "Security" : "Seguridad",
+			exact: true,
+		});
+		await securityTab.click();
+		const challengeTitle =
+			locale === "en" ? "Confirm your identity" : "Confirma tu identidad";
+		await expect(
+			page.getByRole("tabpanel").getByRole("heading", { name: challengeTitle }),
+		).toHaveCount(0);
 		await expect(page.getByRole("tabpanel")).toContainText(
 			locale === "en"
 				? "No passkeys added yet."
@@ -80,39 +84,48 @@ test("an older sign-in keeps account settings available and opens verification w
 				exact: true,
 			})
 			.click();
-		const sessions = page.getByRole("tabpanel");
-		await expect(sessions.getByRole("status")).toContainText(
-			locale === "en"
-				? "Confirm your identity to view and manage your active sessions."
-				: "Confirma tu identidad para ver y gestionar tus sesiones activas.",
-		);
-		await expect(sessions.getByRole("listitem")).toHaveCount(0);
-		await page.screenshot({
-			path: testInfo.outputPath(`account-sessions-confirm-${locale}.png`),
-			fullPage: true,
-		});
-		const confirm = sessions.getByRole("button", {
-			name: locale === "en" ? "Confirm your identity" : "Confirma tu identidad",
-		});
-		await confirm.click();
-		const challenge = page.getByRole("dialog", {
-			name: locale === "en" ? "Confirm your identity" : "Confirma tu identidad",
-		});
+		const challenge = page.getByRole("dialog", { name: challengeTitle });
 		await expect(challenge).toBeVisible();
+		await challenge.screenshot({
+			animations: "disabled",
+			path: testInfo.outputPath(`identity-methods-${locale}.png`),
+		});
 		await page.keyboard.press("Escape");
 		await expect(challenge).not.toBeVisible();
-		await expect(confirm).toBeFocused();
+		await expect(securityTab).toBeFocused();
+		await expect(securityTab).toHaveAttribute("aria-selected", "true");
+		await expect(page).toHaveURL(/#security$/);
 	}
 	await page.goto("/en/account#sessions");
-	const panel = page.getByRole("tabpanel");
-	await panel.getByRole("button", { name: "Confirm your identity" }).click();
 	const challenge = page.getByRole("dialog", { name: "Confirm your identity" });
 	await challenge.getByRole("button", { name: "Use your password" }).click();
-	await challenge
-		.getByLabel("Password", { exact: true })
-		.fill("Browser test password 2026!");
-	await challenge.getByRole("button", { name: "Verify", exact: true }).click();
+	const password = challenge.getByLabel("Password", { exact: true });
+	await expect(password).toBeFocused();
+	const desktopViewport = page.viewportSize();
+	await page.setViewportSize({ width: 320, height: 600 });
+	await page.emulateMedia({ colorScheme: "dark" });
+	await expect(
+		challenge.getByRole("button", { name: "Verify" }),
+	).toBeInViewport();
+	await expect
+		.poll(async () => (await challenge.boundingBox())?.width)
+		.toBeLessThanOrEqual(288);
+	expect(
+		await challenge.evaluate(
+			(dialog) => dialog.scrollWidth <= dialog.clientWidth,
+		),
+	).toBe(true);
+	await challenge.screenshot({
+		animations: "disabled",
+		path: testInfo.outputPath("identity-password-mobile-dark.png"),
+	});
+	await password.fill("Browser test password 2026!");
+	await password.press("Enter");
 	await expect(challenge).not.toBeVisible();
+	const panel = page.getByRole("tabpanel");
+	await expect(panel.getByRole("heading", { name: "Sessions" })).toBeFocused();
+	if (desktopViewport) await page.setViewportSize(desktopViewport);
+	await page.emulateMedia({ colorScheme: null });
 	await expect(panel.getByRole("listitem")).toHaveCount(1);
 	await expect(
 		panel.getByRole("button", { name: "Confirm your identity" }),
@@ -249,7 +262,7 @@ test("account tabs show one section, support keyboard navigation and preserve dr
 		await expectSection(5);
 		await page.goto(`/${locale}/account#reauthenticate`);
 		await expectSection(4);
-		await expect(page.locator("#reauthenticate")).toBeVisible();
+		await expect(page.locator("#reauthenticate")).toHaveCount(0);
 		await page.goto(`/${locale}/account#organizations`);
 		await expectSection(2);
 		await page.reload();

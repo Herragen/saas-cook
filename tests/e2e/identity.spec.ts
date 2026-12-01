@@ -269,6 +269,12 @@ test("password registration, sign-in, localized reset, and preserved MFA recover
 	await expect(
 		page.getByRole("button", { name: "Disable authenticator", exact: true }),
 	).toBeVisible();
+	await expect(
+		page.getByLabel("Verification code", { exact: true }),
+	).toHaveCount(0);
+	await expect(
+		page.getByText("Use a recovery code", { exact: true }),
+	).toHaveCount(0);
 	await page
 		.getByRole("tab", { name: "Account identity", exact: true })
 		.click();

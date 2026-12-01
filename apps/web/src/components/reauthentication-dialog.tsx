@@ -5,15 +5,57 @@ import {
 	Dialog,
 	DialogContent,
 	DialogDescription,
+	DialogFooter,
+	DialogHeader,
 	DialogTitle,
 	Input,
 } from "@saas-cook/ui";
+import {
+	ChevronRight,
+	KeyRound,
+	LoaderCircle,
+	LockKeyhole,
+	type LucideIcon,
+	Mail,
+	ShieldCheck,
+} from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { type FormEvent, useEffect, useId, useRef, useState } from "react";
 import { identityClient } from "../lib/identity-client";
 import { IdentityRequestError, identityRequest } from "../lib/identity-request";
 
 type Requirement = "identity" | "mfa" | "passkey" | "authenticator";
+
+function VerificationMethod({
+	icon: Icon,
+	label,
+	disabled,
+	onClick,
+}: {
+	icon: LucideIcon;
+	label: string;
+	disabled: boolean;
+	onClick: () => void;
+}) {
+	return (
+		<Button
+			className="w-full justify-start gap-3 bg-transparent px-3 text-start"
+			variant="secondary"
+			disabled={disabled}
+			onClick={onClick}
+		>
+			<Icon
+				aria-hidden="true"
+				className="size-4 shrink-0 text-muted-foreground"
+			/>
+			<span className="flex-1">{label}</span>
+			<ChevronRight
+				aria-hidden="true"
+				className="size-4 shrink-0 text-muted-foreground rtl:rotate-180"
+			/>
+		</Button>
+	);
+}
 
 /**
  * Runs the selected identity challenge in a modal and returns control to the pending form.
@@ -45,13 +87,17 @@ export function ReauthenticationDialog({
 	const authenticated = data?.session as { mfa?: boolean } | undefined;
 	const showIdentity = requirement === "identity";
 	const showFactor = requirement !== "passkey" && data?.user.twoFactorEnabled;
+	const showPassword = password && showIdentity && !showFactor;
+	const showIdentityMethods =
+		showIdentity && data && !data.user.twoFactorEnabled && !authenticated?.mfa;
+	const formId = `${input}-verification`;
 
 	const passwordInput = useRef<HTMLInputElement>(null);
 	const codeInput = useRef<HTMLInputElement>(null);
 
 	useEffect(() => {
-		if (password) passwordInput.current?.focus();
-	}, [password]);
+		if (showPassword) passwordInput.current?.focus();
+	}, [showPassword]);
 
 	function close(verified: boolean) {
 		setError("");
@@ -135,7 +181,7 @@ export function ReauthenticationDialog({
 			}}
 		>
 			<DialogContent
-				className="sm:max-w-md"
+				className="p-0! sm:max-w-md"
 				showCloseButton={false}
 				onInteractOutside={(event) => event.preventDefault()}
 				onCloseAutoFocus={(event) => {
@@ -145,50 +191,56 @@ export function ReauthenticationDialog({
 					}
 				}}
 			>
-				<DialogTitle>{t("title")}</DialogTitle>
-				<DialogDescription>
-					{t(
-						requirement === "passkey"
-							? "passkeyRequired"
-							: showIdentity
-								? "identityRequired"
-								: "mfaRequired",
-					)}
-				</DialogDescription>
-				{showFactor && (
-					<form
-						aria-busy={busy}
-						className="grid gap-3"
-						onSubmit={(event) =>
-							submit(
-								event,
-								recovery
-									? "two-factor/verify-backup-code"
-									: "two-factor/verify-totp",
-							)
-						}
-					>
-						<label htmlFor={input}>
-							{t(recovery ? "recoveryCode" : "code")}
-						</label>
-						<Input
-							key={String(recovery)}
-							ref={codeInput}
-							id={input}
-							name="code"
-							required
-							disabled={busy}
-							autoComplete={recovery ? "off" : "one-time-code"}
-							inputMode={recovery ? "text" : "numeric"}
-						/>
-						<div className="flex flex-wrap gap-2">
-							<Button disabled={busy} type="submit">
-								{t("verify")}
-							</Button>
+				<div className="space-y-5 p-5 sm:p-6">
+					<DialogHeader className="text-start">
+						<div className="mb-1 flex size-10 items-center justify-center rounded-md border bg-[light-dark(var(--accent),var(--muted))] text-foreground">
+							<ShieldCheck aria-hidden="true" className="size-5" />
+						</div>
+						<DialogTitle className="leading-tight tracking-tight">
+							{t("title")}
+						</DialogTitle>
+						<DialogDescription className="leading-relaxed">
+							{t(
+								requirement === "passkey"
+									? "passkeyRequired"
+									: showIdentity
+										? "identityRequired"
+										: "mfaRequired",
+							)}
+						</DialogDescription>
+					</DialogHeader>
+					{showFactor && (
+						<form
+							id={formId}
+							aria-busy={busy}
+							className="grid gap-2"
+							onSubmit={(event) =>
+								submit(
+									event,
+									recovery
+										? "two-factor/verify-backup-code"
+										: "two-factor/verify-totp",
+								)
+							}
+						>
+							<label className="text-sm font-medium" htmlFor={input}>
+								{t(recovery ? "recoveryCode" : "code")}
+							</label>
+							<Input
+								key={String(recovery)}
+								ref={codeInput}
+								id={input}
+								name="code"
+								required
+								disabled={busy}
+								autoComplete={recovery ? "off" : "one-time-code"}
+								inputMode={recovery ? "text" : "numeric"}
+							/>
 							<Button
 								disabled={busy}
-								type="button"
-								variant="secondary"
+								variant="link"
+								size="plain"
+								className="justify-self-start text-start"
 								onClick={() => {
 									setRecovery(!recovery);
 									requestAnimationFrame(() => codeInput.current?.focus());
@@ -196,86 +248,121 @@ export function ReauthenticationDialog({
 							>
 								{t(recovery ? "useAuthenticator" : "useRecovery")}
 							</Button>
-						</div>
-					</form>
-				)}
-				{password && showIdentity && (
-					<form
-						className="grid gap-3"
-						onSubmit={(event) => submit(event, "reauthenticate/password")}
-					>
-						<label htmlFor={`${input}-password`}>{t("password")}</label>
-						<Input
-							id={`${input}-password`}
-							ref={passwordInput}
-							name="password"
-							type="password"
-							autoComplete="current-password"
-							required
-							disabled={busy}
-						/>
-						<Button disabled={busy} type="submit">
-							{t("verify")}
-						</Button>
-					</form>
-				)}
-				{emailSent && <p role="status">{t("emailSent")}</p>}
-				{busy && <p role="status">{t("working")}</p>}
-				{(error || (!data && !isPending)) && (
-					<p role="alert" className="text-destructive">
-						{error || t("expired")}
-					</p>
-				)}
-				<div className="flex flex-wrap gap-2">
-					{requirement !== "authenticator" && (
-						<Button
-							variant="secondary"
-							disabled={busy || !data}
-							onClick={() =>
-								void verify(async () => {
-									const result = await identityClient.signIn.passkey({
-										fetchOptions: {
-											headers: { "x-saas-cook-reauthenticate": "1" },
-										},
-									});
-									if (result.error)
-										throw new IdentityRequestError(result.error.status);
-								})
-							}
-						>
-							{t("passkey")}
-						</Button>
+						</form>
 					)}
-					{showIdentity &&
-						data &&
-						!data.user.twoFactorEnabled &&
-						!authenticated?.mfa && (
-							<>
-								{!password && (
-									<Button
-										variant="secondary"
+					{showPassword && (
+						<form
+							id={formId}
+							aria-busy={busy}
+							className="grid gap-2"
+							onSubmit={(event) => submit(event, "reauthenticate/password")}
+						>
+							<label
+								className="text-sm font-medium"
+								htmlFor={`${input}-password`}
+							>
+								{t("password")}
+							</label>
+							<Input
+								id={`${input}-password`}
+								ref={passwordInput}
+								name="password"
+								type="password"
+								autoComplete="current-password"
+								required
+								disabled={busy}
+							/>
+						</form>
+					)}
+					{requirement !== "authenticator" && (
+						<div className="grid gap-2">
+							<VerificationMethod
+								icon={KeyRound}
+								label={t("passkey")}
+								disabled={busy || !data}
+								onClick={() =>
+									void verify(async () => {
+										const result = await identityClient.signIn.passkey({
+											fetchOptions: {
+												headers: { "x-saas-cook-reauthenticate": "1" },
+											},
+										});
+										if (result.error)
+											throw new IdentityRequestError(result.error.status);
+									})
+								}
+							/>
+							{showIdentityMethods && (
+								<>
+									{!showPassword && (
+										<VerificationMethod
+											icon={LockKeyhole}
+											label={t("usePassword")}
+											disabled={busy}
+											onClick={() => setPassword(true)}
+										/>
+									)}
+									<VerificationMethod
+										icon={Mail}
+										label={t(emailSent ? "emailContinue" : "email")}
 										disabled={busy}
-										onClick={() => setPassword(true)}
-									>
-										{t("usePassword")}
-									</Button>
-								)}
-								<Button
-									variant="secondary"
-									disabled={busy}
-									onClick={emailSent ? continueAfterEmail : sendEmail}
-								>
-									{t(emailSent ? "emailContinue" : "email")}
-								</Button>
-							</>
-						)}
-					<Button variant="ghost" disabled={busy} onClick={() => close(false)}>
+										onClick={emailSent ? continueAfterEmail : sendEmail}
+									/>
+								</>
+							)}
+						</div>
+					)}
+					{emailSent && (
+						<p
+							role="status"
+							className="rounded-md border bg-muted px-3 py-2 text-sm leading-relaxed text-muted-foreground"
+						>
+							{t("emailSent")}
+						</p>
+					)}
+					{busy && (
+						<p
+							role="status"
+							className="flex items-center gap-2 text-sm text-muted-foreground"
+						>
+							<LoaderCircle
+								aria-hidden="true"
+								className="size-4 shrink-0 motion-safe:animate-spin"
+							/>
+							{t("working")}
+						</p>
+					)}
+					{(error || (!data && !isPending)) && (
+						<p
+							role="alert"
+							className="rounded-md border border-destructive/25 bg-destructive/5 px-3 py-2 text-sm leading-relaxed text-destructive"
+						>
+							{error || t("expired")}
+						</p>
+					)}
+					{requirement === "authenticator" && !showFactor && (
+						<p
+							role="status"
+							className="text-sm leading-relaxed text-muted-foreground"
+						>
+							{t("authenticatorUnavailable")}
+						</p>
+					)}
+				</div>
+				<DialogFooter className="flex-row flex-wrap justify-end border-t bg-[light-dark(var(--accent),var(--muted))] px-5 py-3 sm:px-6">
+					<Button
+						variant="secondary"
+						disabled={busy}
+						onClick={() => close(false)}
+					>
 						{t("cancel")}
 					</Button>
-				</div>
-				{requirement === "authenticator" && !showFactor && (
-					<p role="status">{t("authenticatorUnavailable")}</p>
-				)}
+					{(showFactor || showPassword) && (
+						<Button disabled={busy} type="submit" form={formId}>
+							{t("verify")}
+						</Button>
+					)}
+				</DialogFooter>
 			</DialogContent>
 		</Dialog>
 	);
