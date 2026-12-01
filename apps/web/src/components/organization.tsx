@@ -318,7 +318,7 @@ export function RenameOrganizationForm({
 					</p>
 				)}
 			</div>
-			<Button type="submit" className="dashboard-secondary" disabled={busy}>
+			<Button type="submit" disabled={busy}>
 				{t("saveName")}
 			</Button>
 		</form>
@@ -420,7 +420,7 @@ export function OrganizationBrandingForm({
 					);
 				})}
 			</div>
-			<Button type="submit" className="dashboard-secondary" disabled={busy}>
+			<Button type="submit" disabled={busy}>
 				{t("saveBranding")}
 			</Button>
 		</form>
