@@ -23,7 +23,7 @@ async function ageSessionAssurance(page: Page) {
 	return session.id as string;
 }
 
-test("an older sign-in keeps account settings available and opens verification where fresh assurance is needed", async ({
+test("an older sign-in can view sessions while adding a passkey requires verification", async ({
 	page,
 }, testInfo) => {
 	const id = randomUUID().slice(0, 8);
@@ -40,9 +40,9 @@ test("an older sign-in keeps account settings available and opens verification w
 	});
 	expect(created.status()).toBe(200);
 	const sessionId = await ageSessionAssurance(page);
-	const restricted = await page.request.get("/api/auth/list-sessions");
-	expect(restricted.status()).toBe(403);
-	expect((await restricted.json()).code).toBe("SESSION_NOT_FRESH");
+	const inventory = await page.request.get("/api/auth/list-sessions");
+	expect(inventory.ok()).toBe(true);
+	expect(await inventory.json()).toMatchObject([{ id: sessionId }]);
 
 	for (const locale of ["en", "es"] as const) {
 		await page.goto(`/${locale}/account#organizations`);
@@ -88,31 +88,16 @@ test("an older sign-in keeps account settings available and opens verification w
 		});
 		await sessionsTab.click();
 		const sessions = page.getByRole("tabpanel");
-		const verify = sessions.getByRole("button", {
-			name:
-				locale === "en"
-					? "Verify to view sessions"
-					: "Verifica tu identidad para ver las sesiones",
-			exact: true,
-		});
 		const challenge = page.getByRole("dialog", { name: challengeTitle });
-		await expect(verify).toBeVisible();
+		await expect(sessions.getByRole("listitem")).toHaveCount(1);
 		await expect(challenge).toBeHidden();
-		await expect(sessions.getByRole("listitem")).toHaveCount(0);
-		await verify.click();
-		await expect(challenge).toBeVisible();
-		await challenge.screenshot({
-			animations: "disabled",
-			path: testInfo.outputPath(`identity-methods-${locale}.png`),
-		});
-		await page.keyboard.press("Escape");
-		await expect(challenge).not.toBeVisible();
-		await expect(verify).toBeFocused();
 		await expect(sessionsTab).toHaveAttribute("aria-selected", "true");
 		await expect(page).toHaveURL(/#sessions$/);
 	}
-	await page.goto("/en/account#sessions");
-	await page.getByRole("button", { name: "Verify to view sessions" }).click();
+	await page.goto("/en/account#security");
+	await page.getByLabel("Passkey name", { exact: true }).fill("Draft passkey");
+	const addPasskey = page.getByRole("button", { name: "Add a passkey" });
+	await addPasskey.click();
 	const challenge = page.getByRole("dialog", { name: "Confirm your identity" });
 	await challenge.getByRole("button", { name: "Use your password" }).click();
 	const password = challenge.getByLabel("Password", { exact: true });
@@ -138,14 +123,12 @@ test("an older sign-in keeps account settings available and opens verification w
 	await password.fill("Browser test password 2026!");
 	await password.press("Enter");
 	await expect(challenge).not.toBeVisible();
-	const panel = page.getByRole("tabpanel");
-	await expect(panel.getByRole("heading", { name: "Sessions" })).toBeFocused();
+	await expect(addPasskey).toBeFocused();
 	if (desktopViewport) await page.setViewportSize(desktopViewport);
 	await page.emulateMedia({ colorScheme: null });
-	await expect(panel.getByRole("listitem")).toHaveCount(1);
-	await expect(
-		panel.getByRole("button", { name: "Verify to view sessions" }),
-	).toHaveCount(0);
+	await expect(page.getByLabel("Passkey name", { exact: true })).toHaveValue(
+		"Draft passkey",
+	);
 	expect(
 		(await (await page.request.get("/api/auth/get-session")).json()).session.id,
 	).toBe(sessionId);
@@ -521,11 +504,7 @@ test("session revocation confirms consequences, keeps the current session and si
 		await signBackIn(other);
 		await ageSessionAssurance(page);
 		await page.reload();
-		const verify = sessions.getByRole("button", {
-			name: "Verify to view sessions",
-		});
-		await expect(verify).toBeVisible();
-		await expect(sessions.getByRole("listitem")).toHaveCount(0);
+		await expect(sessions.getByRole("listitem")).toHaveCount(2);
 		await sessions
 			.getByRole("button", { name: "Sign out", exact: true })
 			.click();
@@ -544,8 +523,7 @@ test("session revocation confirms consequences, keeps the current session and si
 		await signBackIn(page);
 		await ageSessionAssurance(page);
 		await page.getByRole("tab", { name: "Sessions", exact: true }).click();
-		await expect(verify).toBeVisible();
-		await expect(sessions.getByRole("listitem")).toHaveCount(0);
+		await expect(sessions.getByRole("listitem")).toHaveCount(2);
 		page.once("dialog", async (dialog) => {
 			expect(dialog.message()).toContain("including this one");
 			await dialog.accept();

@@ -5,6 +5,10 @@ import {
 	type Locale,
 	resolveLocale,
 } from "@saas-cook/api-contracts/inputs/common";
+import {
+	accountSessionInventory,
+	revokeAccountSessionInput,
+} from "@saas-cook/api-contracts/inputs/identity";
 import { identitySchema } from "@saas-cook/db/schema";
 import { enqueueIdentityEmail } from "@saas-cook/email";
 import { logEvent } from "@saas-cook/observability";
@@ -280,8 +284,7 @@ SELECT id FROM identity.rate_limit WHERE last_request<$1 ORDER BY last_request F
 		session: {
 			expiresIn: 86400 * 7,
 			updateAge: 3600,
-			// The allowlisted session inventory and passkey enrollment use verified
-			// authentication time so an in-place challenge can refresh the same session.
+			// Sensitive routes check verified authentication time at the app boundary.
 			freshAge: 0,
 			cookieCache: { enabled: false },
 			additionalFields: {
@@ -1166,6 +1169,17 @@ CASE WHEN pg_input_is_valid(value,'jsonb') THEN value::jsonb->>'userId'=$1 OR va
 				}
 				if (!anonymous && !actor)
 					return json({ error: "Authentication required" }, 401);
+				const revokeSession = route === "/revoke-session";
+				const revocation = revokeSession
+					? revokeAccountSessionInput.safeParse(body)
+					: undefined;
+				if (revocation) {
+					if (request.method !== "POST")
+						return json({ error: "Method not allowed" }, 405);
+					if (!revocation.success) return json({ error: "Invalid input" }, 400);
+					if (actor && !(await throttle(`revoke-session:${actor.userId}`, 60)))
+						return json({ error: "Try again later" }, 429);
+				}
 				if (
 					passwordConfirmation &&
 					(!actor ||
@@ -1181,7 +1195,6 @@ CASE WHEN pg_input_is_valid(value,'jsonb') THEN value::jsonb->>'userId'=$1 OR va
 				)
 					return json({ error: "Try again later" }, 429);
 				stage = "assurance";
-				if (route === "/list-sessions" && actor) requireFreshAssurance(actor);
 				if (
 					actor &&
 					[
@@ -1291,11 +1304,10 @@ CASE WHEN pg_input_is_valid(value,'jsonb') THEN value::jsonb->>'userId'=$1 OR va
 							actor &&
 							(passwordConfirmation ||
 								passkeyConfirmation ||
+								revokeSession ||
 								route === "/list-sessions")
 						)
 							await assertCurrent(actor);
-						if (actor && route === "/list-sessions")
-							requireFreshAssurance(actor);
 						if (actor && credentialMutation) {
 							await assertCurrent(actor);
 							requireFreshAssurance(actor, {
@@ -1372,6 +1384,12 @@ CASE WHEN pg_input_is_valid(value,'jsonb') THEN value::jsonb->>'userId'=$1 OR va
 							);
 							result = json({ status: true });
 						}
+					} else if (revocation?.success && guard && actor) {
+						await guard.query(
+							"DELETE FROM identity.session WHERE id=$1 AND user_id=$2",
+							[revocation.data.sessionId, actor.userId],
+						);
+						result = json({ status: true });
 					} else result = await provider.handler(request);
 					if (passkeyConfirmation && guard && actor && result.ok) {
 						// The provider has issued a replacement. Revoke the old session
@@ -1408,6 +1426,30 @@ CASE WHEN pg_input_is_valid(value,'jsonb') THEN value::jsonb->>'userId'=$1 OR va
 				const headers = new Headers(result.headers);
 				for (const [key, value] of Object.entries(protectedHeaders))
 					headers.set(key, value);
+				if (
+					result.ok &&
+					headers.get("content-type")?.startsWith("application/json")
+				) {
+					const payload = await result.json();
+					headers.delete("content-length");
+					if (route === "/list-sessions")
+						return Response.json(accountSessionInventory.parse(payload), {
+							status: result.status,
+							headers,
+						});
+					// Browser authentication uses the signed HttpOnly cookie. Provider
+					// sign-in and session responses can also include raw session tokens.
+					if (
+						payload &&
+						typeof payload === "object" &&
+						!Array.isArray(payload)
+					) {
+						delete payload.token;
+						if (payload.session && typeof payload.session === "object")
+							delete payload.session.token;
+					}
+					return Response.json(payload, { status: result.status, headers });
+				}
 				return new Response(result.body, { status: result.status, headers });
 			});
 		} catch (error) {
@@ -1440,12 +1482,7 @@ CASE WHEN pg_input_is_valid(value,'jsonb') THEN value::jsonb->>'userId'=$1 OR va
 			if (error instanceof FreshAssuranceError)
 				return json(
 					{
-						code:
-							route === "/list-sessions"
-								? "SESSION_NOT_FRESH"
-								: error.mfa
-									? "MFA_REQUIRED"
-									: "ASSURANCE",
+						code: error.mfa ? "MFA_REQUIRED" : "ASSURANCE",
 						error: "Fresh permitted authentication required",
 					},
 					403,

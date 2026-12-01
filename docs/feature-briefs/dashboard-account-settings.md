@@ -6,7 +6,9 @@ Organization owners and administrators can change the display name in the Organi
 
 Account Sessions offers current-session sign-out and all-session revocation through the existing identity adapter. Both return the current browser to localized sign-in. Organization policy and privacy prompts reuse existing authenticator, recovery-code and passkey ceremonies. Privacy also supports the current password for sessions without MFA assurance, or the existing email sign-in confirmation. The password check updates only the current session under the identity fence. Verification leaves organization policy changes and destructive deletion confirmation pending on the original page. Authenticator enrollment opens the identity dialog before generating setup details. A password entered in the dialog also satisfies the provider’s current-password check, and a fresh verified passkey satisfies enrollment without a password.
 
-Account credential changes and organization settings use the dialog when the server requires recent authentication. When authentication is stale, the Sessions tab still offers sign-out for the current session or all sessions. Users can choose to verify their identity to view the session inventory in place. Other failures use retry feedback without requesting identity verification.
+Account credential changes and organization settings use the dialog when the server requires recent authentication. A valid authenticated session can open the Sessions tab, view its account's session inventory, and sign out the current session or all sessions.
+
+The session inventory returns only IDs and sign-in and expiration times. The current signed cookie authenticates session commands. The server resolves individual revocations by session ID within the authenticated account and revokes the account's sessions directly for all-session sign-out.
 
 Passkey confirmation replaces the current session. The new session and revocation of the previous session commit together under the exclusive user lifecycle fence before the browser receives the replacement cookie.
 

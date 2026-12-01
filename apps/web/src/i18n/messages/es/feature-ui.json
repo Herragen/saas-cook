@@ -29,7 +29,6 @@
 		"authenticatorUnavailable": "Esta política requiere un código de autenticación o de recuperación. Configura un autenticador en la sección Seguridad de tu cuenta."
 	},
 	"sessions": {
-		"verifyToView": "Verifica tu identidad para ver las sesiones",
 		"signOutAll": "Cerrar todas las sesiones",
 		"confirmAll": "¿Quieres cerrar la sesión en todos los dispositivos, incluido este?"
 	}

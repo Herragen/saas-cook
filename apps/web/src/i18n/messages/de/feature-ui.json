@@ -29,7 +29,6 @@
 		"authenticatorUnavailable": "Diese Richtlinie erfordert einen Authenticator- oder Wiederherstellungscode. Richten Sie in den Sicherheitseinstellungen Ihres Kontos einen Authenticator ein."
 	},
 	"sessions": {
-		"verifyToView": "Identität bestätigen, um Sitzungen anzuzeigen",
 		"signOutAll": "Alle Sitzungen abmelden",
 		"confirmAll": "Auf allen Geräten abmelden, einschließlich dieses Geräts?"
 	}

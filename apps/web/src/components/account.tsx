@@ -1,6 +1,10 @@
 "use client";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { createApiClient } from "@saas-cook/api/client";
+import {
+	accountSessionInventory,
+	type revokeAccountSessionInput,
+} from "@saas-cook/api-contracts/inputs/identity";
 import { organizationFields } from "@saas-cook/api-contracts/inputs/tenancy";
 import {
 	Button,
@@ -38,12 +42,7 @@ import { SignIn } from "./sign-in";
 import { UserAvatar } from "./user-avatar";
 import "./account-dashboard.css";
 
-type AccountSession = {
-	id: string;
-	token: string;
-	createdAt: Date;
-	expiresAt: Date;
-};
+type AccountSession = z.infer<typeof accountSessionInventory>[number];
 type Notice = {
 	scope: string;
 	text: string;
@@ -123,8 +122,7 @@ export function Account() {
 			next === "sessions" &&
 			activeSection !== next &&
 			!pendingMfa &&
-			!loading &&
-			!sessionReauthRequired
+			!loading
 		)
 			void refresh();
 	}
@@ -146,7 +144,6 @@ export function Account() {
 		requirement: "identity" | "mfa" | "passkey";
 	} | null>(null);
 	const challengeOpener = useRef<HTMLElement>(null);
-	const sessionsTitle = useRef<HTMLHeadingElement>(null);
 	const authenticatorTitle = useRef<HTMLHeadingElement>(null);
 	const [busyScope, setBusyScope] = useState<string | null>(null);
 	const busy = busyScope !== null;
@@ -160,10 +157,6 @@ export function Account() {
 		[],
 	);
 	const [sessions, setSessions] = useState<AccountSession[]>([]);
-	const [sessionReauthIdentity, setSessionReauthIdentity] = useState<
-		string | null
-	>(null);
-	const sessionReauthRequired = sessionReauthIdentity === currentIdentity;
 	const [mfaSetup, setMfaSetup] = useState<{
 		totpURI?: string;
 		backupCodes: string[];
@@ -198,7 +191,6 @@ export function Account() {
 			setOrganizations([]);
 			setKeys([]);
 			setSessions([]);
-			setSessionReauthIdentity(null);
 			setLoading(false);
 			return;
 		}
@@ -214,20 +206,18 @@ export function Account() {
 				await Promise.all([
 					api.organizations.list({}),
 					identityClient.passkey.listUserPasskeys(),
-					identityClient.listSessions(),
+					identityClient.listSessions({
+						fetchOptions: { jsonParser: JSON.parse },
+					}),
 				]);
 			if (!current()) return;
-			// Session inventory requires a recent sign-in; an older, valid session
-			// can still load organizations and passkeys.
-			const reauthRequired =
-				activeSessions.error?.status === 403 &&
-				activeSessions.error.code === "SESSION_NOT_FRESH";
-			if (credentials.error || (activeSessions.error && !reauthRequired))
-				throw new Error("account");
+			if (credentials.error || activeSessions.error) throw new Error("account");
+			const inventory = accountSessionInventory.parse(
+				activeSessions.data ?? [],
+			);
 			setOrganizations(nextOrganizations);
 			setKeys(credentials.data ?? []);
-			setSessions(activeSessions.data ?? []);
-			setSessionReauthIdentity(reauthRequired ? expectedIdentity : null);
+			setSessions(inventory);
 		} catch {
 			if (current()) setLoadFailed(true);
 		} finally {
@@ -247,7 +237,6 @@ export function Account() {
 		setOrganizations([]);
 		setKeys([]);
 		setSessions([]);
-		setSessionReauthIdentity(null);
 		organizationAttempt.current = null;
 		setOrganizationEditor(false);
 		resetOrganization();
@@ -346,7 +335,7 @@ export function Account() {
 			</div>
 		);
 	}
-	function date(value: Date) {
+	function date(value: string) {
 		return new Intl.DateTimeFormat(locale, {
 			dateStyle: "medium",
 			timeStyle: "short",
@@ -987,9 +976,7 @@ export function Account() {
 				>
 					<div className="account-section-intro">
 						<div>
-							<h2 id="sessions-title" tabIndex={-1} ref={sessionsTitle}>
-								{t("sessions")}
-							</h2>
+							<h2>{t("sessions")}</h2>
 							<p>{copy.sessionsDescription}</p>
 						</div>
 					</div>
@@ -1011,22 +998,7 @@ export function Account() {
 							</Button>
 						)}
 					</div>
-					{!pendingMfa && sessionReauthRequired && (
-						<Button
-							className="dashboard-secondary mt-5"
-							disabled={busy}
-							onClick={(event) => {
-								challengeOpener.current = event.currentTarget;
-								setChallenge({
-									scope: "sessionInventory",
-									requirement: "identity",
-								});
-							}}
-						>
-							{sessionCopy("verifyToView")}
-						</Button>
-					)}
-					{!pendingMfa && !sessionReauthRequired && (
+					{!pendingMfa && (
 						<>
 							<ul className="account-session-list">
 								{[...sessions]
@@ -1071,15 +1043,11 @@ export function Account() {
 														if (!window.confirm(copy.sessionRevokeConfirm))
 															return;
 														void perform("sessions", async (isCurrent) => {
-															const result = await identityClient.revokeSession(
-																{
-																	token: active.token,
-																},
-															);
-															if (result.error)
-																throw new IdentityRequestError(
-																	result.error.status,
-																);
+															await identityRequest("revoke-session", {
+																sessionId: active.id,
+															} satisfies z.infer<
+																typeof revokeAccountSessionInput
+															>);
 															if (!isCurrent()) return;
 															await refresh();
 														});
@@ -1153,15 +1121,11 @@ export function Account() {
 					onVerified={() => {
 						setChallenge(null);
 						if (!challenge || challenge.scope === "authenticatorSetup") return;
-						if (challenge.scope === "sessionInventory") {
-							challengeOpener.current = sessionsTitle.current;
-							void refresh();
-						} else
-							setNotice({
-								scope: challenge.scope,
-								text: reauthCopy("reviewChanges"),
-								kind: "success",
-							});
+						setNotice({
+							scope: challenge.scope,
+							text: reauthCopy("reviewChanges"),
+							kind: "success",
+						});
 					}}
 				/>
 			</div>

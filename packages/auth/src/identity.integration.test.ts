@@ -220,6 +220,80 @@ describe("production identity with real PostgreSQL and SMTP", () => {
 		result.headers.set("x-personal-user", user);
 		return result;
 	}
+	it("lists session metadata and revokes only the authenticated account's sessions", async () => {
+		const getSession = async (cookie: string) => {
+			const result = await runtime.handler(
+				request("/api/auth/get-session", undefined, cookie),
+			);
+			expect(result.ok).toBe(true);
+			const payload = await result.json();
+			expect(payload.session).not.toHaveProperty("token");
+			return payload.session.id as string;
+		};
+		const signIn = async (email: string, path?: string) => {
+			const issued = await issue(email, path);
+			const response = await runtime.handler(
+				request("/api/auth/confirm", { token: issued.token }),
+			);
+			expect(response.ok).toBe(true);
+			return cookies(response);
+		};
+		const currentId = await getSession(signedInCookie);
+		const otherCookie = await signIn("owner@example.test");
+		const otherId = await getSession(otherCookie);
+		const remainingCookie = await signIn("owner@example.test");
+		const remainingId = await getSession(remainingCookie);
+		const unrelatedCookie = await signIn(
+			"unrelated@example.test",
+			"/api/auth/register",
+		);
+		const unrelatedId = await getSession(unrelatedCookie);
+		await pool.query(
+			"UPDATE identity.session SET authenticated_at=now()-interval '6 minutes' WHERE id=$1",
+			[currentId],
+		);
+		const inventory = await runtime.handler(
+			request("/api/auth/list-sessions", undefined, signedInCookie),
+		);
+		expect(inventory.ok).toBe(true);
+		const sessions = await inventory.json();
+		expect(sessions).toHaveLength(3);
+		expect(sessions).toEqual(
+			expect.arrayContaining(
+				[currentId, otherId, remainingId].map((id) => ({
+					id,
+					createdAt: expect.any(String),
+					expiresAt: expect.any(String),
+				})),
+			),
+		);
+		const revoke = (body: unknown) =>
+			runtime.handler(
+				request("/api/auth/revoke-session", body, signedInCookie),
+			);
+		expect((await revoke({ token: otherId })).status).toBe(400);
+		expect((await revoke({ sessionId: unrelatedId })).ok).toBe(true);
+		expect(await getSession(unrelatedCookie)).toBe(unrelatedId);
+		expect((await revoke({ sessionId: otherId })).ok).toBe(true);
+		expect(
+			await runtime.session(new Headers({ cookie: otherCookie })),
+		).toBeNull();
+		const revokeAll = await runtime.handler(
+			request("/api/auth/revoke-sessions", {}, signedInCookie),
+		);
+		expect(revokeAll.ok).toBe(true);
+		expect(await revokeAll.json()).toEqual({ status: true });
+		for (const cookie of [signedInCookie, remainingCookie])
+			expect(await runtime.session(new Headers({ cookie }))).toBeNull();
+		expect(
+			(
+				await runtime.handler(
+					request("/api/auth/list-sessions", undefined, signedInCookie),
+				)
+			).status,
+		).toBe(401);
+		expect(await getSession(unrelatedCookie)).toBe(unrelatedId);
+	});
 	async function avatarRequest(
 		bytes: Buffer,
 		expectedVersion: string | null,
@@ -762,6 +836,7 @@ CREATE TRIGGER test_rate_limit_delay BEFORE INSERT ON identity.rate_limit FOR EA
 		signedInCookie = cookies(signed.result);
 		await register(testAuthenticator(), "Backup");
 		expect(signed.result.status).toBe(200);
+		expect((await signed.result.json()).session).not.toHaveProperty("token");
 		const actor = await runtime.session(
 			new Headers({ cookie: cookies(signed.result) }),
 		);
