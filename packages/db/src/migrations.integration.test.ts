@@ -1,3 +1,4 @@
+import { execFile } from "node:child_process";
 import { randomUUID } from "node:crypto";
 import {
 	copyFile,
@@ -10,6 +11,7 @@ import {
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { promisify } from "node:util";
 import { organizations } from "@saas-cook/testing";
 import { Pool } from "pg";
 import { afterEach, describe, expect, it } from "vitest";
@@ -79,6 +81,39 @@ async function precedingSchema(databaseUrl: string, count: number) {
 }
 
 describe("real PostgreSQL migration and runtime role boundary", () => {
+	it("reports the failed SQL statement and SQLSTATE without echoing the statement", async () => {
+		const f = await fixture();
+		const folder = await mkdtemp(path.join(tmpdir(), "migration-diagnostics-"));
+		cleanup.push(() => rm(folder, { recursive: true, force: true }));
+		await mkdir(path.join(folder, "meta"));
+		await writeFile(
+			path.join(folder, "meta/_journal.json"),
+			JSON.stringify({ entries: [{ tag: "0000_diagnostic", when: 1 }] }),
+		);
+		await writeFile(
+			path.join(folder, "0000_diagnostic.sql"),
+			"SELECT 1;\n--> statement-breakpoint\nSELECT * FROM private_diagnostic_table;",
+		);
+		await expect(
+			promisify(execFile)(
+				process.execPath,
+				["--import", "tsx", "scripts/phase1/command.ts", "migrate"],
+				{
+					env: {
+						PATH: process.env.PATH,
+						NODE_ENV: "test",
+						MIGRATION_DATABASE_URL: f.migrator,
+						MIGRATIONS_DIR: folder,
+					},
+				},
+			),
+		).rejects.toMatchObject({
+			code: 1,
+			stderr: expect.stringMatching(
+				/^Migration failed \(sql, journal entry 1, statement 2\)\. A required table or view is missing\..*\(SQLSTATE 42P01\)\n$/,
+			),
+		});
+	});
 	it.each([
 		{ precedingCount: 30, existing: "es", added: "fr" },
 		{ precedingCount: 31, existing: "fr", added: "de" },

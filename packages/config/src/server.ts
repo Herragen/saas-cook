@@ -5,7 +5,7 @@ import { publicConfig } from "./client";
 
 type Environment = Record<string, string | undefined>;
 
-class RuntimeConfigurationError extends Error {
+export class RuntimeConfigurationError extends Error {
 	// The Docker entrypoint loads separate bundles and identifies safe errors by code.
 	readonly code = "SAAS_COOK_RUNTIME_CONFIGURATION";
 }

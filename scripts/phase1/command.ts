@@ -5,16 +5,18 @@ import {
 	upgradeAuthorization,
 } from "@saas-cook/authz/commands";
 import {
+	RuntimeConfigurationError,
 	readAuthorizationCommandEnv,
 	readMigrationEnv,
 	readOperatorCommandEnv,
 } from "@saas-cook/config/server";
-import { runMigrations } from "@saas-cook/db/migrate";
+import { MigrationError, runMigrations } from "@saas-cook/db/migrate";
 import { enqueueIdentityEmail } from "@saas-cook/email";
 import { initializeObservability, logEvent } from "@saas-cook/observability";
 import { Pool } from "pg";
 import { PgBoss } from "pg-boss";
 import { runOwnerCommand } from "../phase2/owner-command";
+import { migrationFailure } from "./migration-diagnostics";
 
 const mode = process.argv[2];
 const modes = [
@@ -151,13 +153,17 @@ if (!mode || !modes.includes(mode)) {
 		await Promise.all([applicationPool?.end(), controlPool?.end()]);
 	}
 } else {
+	let operation = "configuration";
 	try {
 		const env = readMigrationEnv();
+		operation = "logging";
 		initializeObservability("command");
+		operation = "schema";
 		await runMigrations({
 			databaseUrl: env.MIGRATION_DATABASE_URL,
 			migrationsFolder: process.env.MIGRATIONS_DIR,
 		});
+		operation = "queue_start";
 		const boss = new PgBoss({
 			connectionString: env.MIGRATION_DATABASE_URL,
 			migrate: true,
@@ -165,24 +171,44 @@ if (!mode || !modes.includes(mode)) {
 			supervise: false,
 			schedule: false,
 		});
-		boss.on("error", () => {
-			logEvent("migration.queue_failed");
+		boss.on("error", (error) => {
+			logEvent("migration.queue_failed", {
+				service: "command",
+				operation,
+				status: migrationFailure(error).status,
+			});
 		});
 		try {
 			await boss.start();
+			operation = "queue_create";
 			await boss.createQueue("runtime-probe", {
 				retryLimit: 3,
 				retryDelay: 1,
 				expireInSeconds: 30,
 			});
-		} finally {
-			await boss.stop();
+		} catch (error) {
+			// Keep the original startup or provisioning failure if cleanup also fails.
+			await boss.stop().catch(() => {});
+			throw error;
 		}
+		operation = "queue_stop";
+		await boss.stop();
 		logEvent("migration.completed");
-	} catch {
-		process.stderr.write(
-			"Migration failed; verify configuration, database access and migration state.\n",
-		);
+	} catch (error) {
+		if (error instanceof RuntimeConfigurationError) {
+			process.stderr.write(
+				`Migration failed (configuration). ${error.message}\n`,
+			);
+		} else {
+			const { detail } = migrationFailure(error);
+			const step = error instanceof MigrationError ? error.step : operation;
+			const location =
+				error instanceof MigrationError ? error.location : undefined;
+			const context = location
+				? `${step}, journal entry ${location.journalEntry}, statement ${location.statement}`
+				: step;
+			process.stderr.write(`Migration failed (${context}). ${detail}\n`);
+		}
 		process.exitCode = 1;
 	}
 }
