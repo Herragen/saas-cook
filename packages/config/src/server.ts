@@ -1,7 +1,40 @@
 import { seatCapacity } from "@saas-cook/api-contracts/inputs/tenancy";
-import { createEnv } from "@t3-oss/env-core";
+import { createEnv, type StandardSchemaV1 } from "@t3-oss/env-core";
 import { z } from "zod";
 import { publicConfig } from "./client";
+
+type Environment = Record<string, string | undefined>;
+
+class RuntimeConfigurationError extends Error {
+	// The Docker entrypoint loads separate bundles and identifies safe errors by code.
+	readonly code = "SAAS_COOK_RUNTIME_CONFIGURATION";
+}
+
+function requireSettings<T>(
+	env: T,
+	fields: ReadonlyArray<keyof T>,
+	context: string,
+) {
+	const missing = fields.filter((field) => !env[field]);
+	if (missing.length)
+		throw new RuntimeConfigurationError(
+			`${context}. Missing: ${missing.join(", ")}`,
+		);
+}
+
+function invalidSettings(
+	issues: ReadonlyArray<{ readonly path?: ReadonlyArray<unknown> }>,
+	runtimeEnv: Environment,
+): never {
+	// Issue messages can include input values. Only report schema field names.
+	const fields = new Set(issues.map((issue) => issue.path?.[0]));
+	const settings = [...fields]
+		.filter((name): name is string => typeof name === "string")
+		.map((name) => `${name} (${runtimeEnv[name] ? "invalid" : "missing"})`);
+	throw new RuntimeConfigurationError(
+		`Invalid runtime configuration: ${settings.join(", ")}`,
+	);
+}
 
 const databaseUrl = z.url().refine((url) => {
 	const parsed = URL.parse(url);
@@ -21,10 +54,11 @@ function validateAuthorization<
 	T extends { AUTHORIZATION_BACKEND: string; OPENFGA_API_URL?: string },
 >(env: T): T {
 	if (env.AUTHORIZATION_BACKEND === "openfga" && !env.OPENFGA_API_URL)
-		throw new Error("OpenFGA backend requires OPENFGA_API_URL");
+		throw new RuntimeConfigurationError(
+			"OpenFGA backend requires OPENFGA_API_URL (missing)",
+		);
 	return env;
 }
-type Environment = Record<string, string | undefined>;
 const authorization = {
 	CONTROL_DATABASE_URL: databaseUrl,
 	INSTALLATION_ID: z.uuid(),
@@ -83,31 +117,37 @@ function validatePlatform<
 		POSTHOG_PERSONAL_KEY?: string;
 	},
 >(env: T): T {
-	if (
-		env.PLATFORM_ENABLED === "true" &&
-		(!env.LIFECYCLE_DATABASE_URL || !env.JOURNAL_DATABASE_URL)
-	)
-		throw new Error(
+	if (env.PLATFORM_ENABLED === "true")
+		requireSettings(
+			env,
+			["LIFECYCLE_DATABASE_URL", "JOURNAL_DATABASE_URL"],
 			"Platform requires restricted lifecycle and journal writer credentials",
 		);
 	if (
 		env.LIFECYCLE_DATABASE_URL &&
 		new URL(env.LIFECYCLE_DATABASE_URL).username !== "saas_cook_lifecycle"
 	)
-		throw new Error("Dedicated lifecycle role required");
+		throw new RuntimeConfigurationError(
+			"LIFECYCLE_DATABASE_URL requires the dedicated saas_cook_lifecycle role",
+		);
 	if (
 		env.JOURNAL_DATABASE_URL &&
 		new URL(env.JOURNAL_DATABASE_URL).username !== "saas_cook_journal_writer"
 	)
-		throw new Error("Dedicated journal writer required");
-	if (
-		env.ANALYTICS_ENABLED === "true" &&
-		(env.PLATFORM_ENABLED !== "true" ||
-			!env.POSTHOG_PROJECT_ID ||
-			!env.POSTHOG_TOKEN ||
-			!env.POSTHOG_PERSONAL_KEY)
-	)
-		throw new Error("Analytics requires configured capture and deletion APIs");
+		throw new RuntimeConfigurationError(
+			"JOURNAL_DATABASE_URL requires the dedicated saas_cook_journal_writer role",
+		);
+	if (env.ANALYTICS_ENABLED === "true") {
+		if (env.PLATFORM_ENABLED !== "true")
+			throw new RuntimeConfigurationError(
+				"ANALYTICS_ENABLED requires PLATFORM_ENABLED=true",
+			);
+		requireSettings(
+			env,
+			["POSTHOG_PROJECT_ID", "POSTHOG_TOKEN", "POSTHOG_PERSONAL_KEY"],
+			"Analytics requires configured capture and deletion APIs",
+		);
+	}
 	return env;
 }
 const billing = {
@@ -157,39 +197,51 @@ function validateOptionalModules<
 		FILES_S3_FINALIZER_SECRET?: string;
 	},
 >(env: T): T {
-	if (
-		env.BILLING_ENABLED === "true" &&
-		(!env.STRIPE_SECRET_KEY?.startsWith(
-			env.STRIPE_MODE === "test" ? "sk_test_" : "sk_live_",
-		) ||
-			!env.STRIPE_WEBHOOK_SECRET?.startsWith("whsec_") ||
-			!env.STRIPE_ACCOUNT_ID ||
-			!env.STRIPE_PORTAL_CONFIGURATION_ID)
-	)
-		throw new Error(
-			"Invalid billing configuration; enabled Stripe requires matching mode, key, account, webhook and portal configuration",
+	if (env.BILLING_ENABLED === "true") {
+		requireSettings(
+			env,
+			[
+				"STRIPE_SECRET_KEY",
+				"STRIPE_WEBHOOK_SECRET",
+				"STRIPE_ACCOUNT_ID",
+				"STRIPE_PORTAL_CONFIGURATION_ID",
+			],
+			"Invalid billing configuration",
 		);
-	if (
-		env.FILES_ENABLED === "true" &&
-		(!env.FILES_S3_BUCKET ||
-			!env.FILES_S3_UPLOAD_KEY ||
-			!env.FILES_S3_UPLOAD_SECRET ||
-			!env.FILES_S3_FINALIZER_KEY ||
-			!env.FILES_S3_FINALIZER_SECRET)
-	)
-		throw new Error(
-			"Invalid file storage configuration; enabled files require private versioned storage and separate credentials",
+		if (
+			!env.STRIPE_SECRET_KEY?.startsWith(
+				env.STRIPE_MODE === "test" ? "sk_test_" : "sk_live_",
+			)
+		)
+			throw new RuntimeConfigurationError(
+				"Invalid billing configuration: STRIPE_SECRET_KEY must match STRIPE_MODE",
+			);
+		if (!env.STRIPE_WEBHOOK_SECRET?.startsWith("whsec_"))
+			throw new RuntimeConfigurationError(
+				"Invalid billing configuration: STRIPE_WEBHOOK_SECRET must start with whsec_",
+			);
+	}
+	if (env.FILES_ENABLED === "true")
+		requireSettings(
+			env,
+			[
+				"FILES_S3_BUCKET",
+				"FILES_S3_UPLOAD_KEY",
+				"FILES_S3_UPLOAD_SECRET",
+				"FILES_S3_FINALIZER_KEY",
+				"FILES_S3_FINALIZER_SECRET",
+			],
+			"Invalid file storage configuration",
 		);
 	return env;
 }
-const options = {
-	emptyStringAsUndefined: true,
-	onValidationError: () => {
-		throw new Error(
-			"Invalid runtime configuration; check required environment variables",
-		);
-	},
-};
+function options(runtimeEnv: Environment) {
+	return {
+		emptyStringAsUndefined: true,
+		onValidationError: (issues: readonly StandardSchemaV1.Issue[]) =>
+			invalidSettings(issues, runtimeEnv),
+	};
+}
 const dashboardToggle = z
 	.enum(["true", "false"])
 	.default("true")
@@ -204,7 +256,11 @@ const dashboard = {
 
 /** Validates the dashboard switches and returns only the booleans safe to send to the browser. */
 export function readDashboardFeatures(runtimeEnv: Environment = process.env) {
-	const env = createEnv({ ...options, server: dashboard, runtimeEnv });
+	const env = createEnv({
+		...options(runtimeEnv),
+		server: dashboard,
+		runtimeEnv,
+	});
 	return {
 		search: env.DASHBOARD_SEARCH_ENABLED,
 		customers: env.DASHBOARD_CUSTOMERS_ENABLED,
@@ -219,13 +275,12 @@ export function readWebEnv(runtimeEnv: Environment = process.env) {
 	// serving health checks or pages, without logging the supplied values.
 	try {
 		publicConfig(runtimeEnv);
-	} catch {
-		throw new Error(
-			"Invalid runtime configuration; check required environment variables",
-		);
+	} catch (error) {
+		if (error instanceof z.ZodError) invalidSettings(error.issues, runtimeEnv);
+		throw error;
 	}
 	const env = createEnv({
-		...options,
+		...options(runtimeEnv),
 		server: {
 			DATABASE_URL: databaseUrl,
 			APP_ORIGIN: origin,
@@ -251,7 +306,9 @@ export function readWebEnv(runtimeEnv: Environment = process.env) {
 		runtimeEnv,
 	});
 	if (env.AUTH_INGRESS_SECRET === env.AUTH_SECRET) {
-		throw new Error("Authentication and ingress signing keys must differ");
+		throw new RuntimeConfigurationError(
+			"Authentication and ingress signing keys must differ (AUTH_SECRET and AUTH_INGRESS_SECRET)",
+		);
 	}
 	return validateAuthorization(validatePlatform(validateOptionalModules(env)));
 }
@@ -260,7 +317,7 @@ export function readWorkerEnv(runtimeEnv: Environment = process.env) {
 		validatePlatform(
 			validateOptionalModules(
 				createEnv({
-					...options,
+					...options(runtimeEnv),
 					server: {
 						WORKER_DATABASE_URL: databaseUrl,
 						APP_ORIGIN: origin.default("http://localhost:3000"),
@@ -290,7 +347,7 @@ export function readWorkerEnv(runtimeEnv: Environment = process.env) {
 }
 export function readMigrationEnv(runtimeEnv: Environment = process.env) {
 	return createEnv({
-		...options,
+		...options(runtimeEnv),
 		server: { MIGRATION_DATABASE_URL: databaseUrl },
 		runtimeEnv,
 	});
@@ -307,7 +364,7 @@ export function readAuthorizationCommandEnv(
 	switchTarget?: "rbac" | "openfga",
 ) {
 	const env = createEnv({
-		...options,
+		...options(runtimeEnv),
 		server: {
 			MIGRATION_DATABASE_URL: databaseUrl,
 			CONTROL_ADMIN_DATABASE_URL: databaseUrl,
@@ -322,7 +379,7 @@ export function readAuthorizationCommandEnv(
 export function readOperatorCommandEnv(runtimeEnv: Environment = process.env) {
 	return validateAuthorization(
 		createEnv({
-			...options,
+			...options(runtimeEnv),
 			server: {
 				DATABASE_URL: databaseUrl,
 				CONTROL_ADMIN_DATABASE_URL: databaseUrl,
@@ -344,28 +401,30 @@ export function readServeEnv(runtimeEnv: Environment = process.env) {
 		new URL(web.DATABASE_URL).username ===
 		new URL(worker.WORKER_DATABASE_URL).username
 	) {
-		throw new Error("Web and worker database roles must differ");
-	}
-	if (
-		runtimeEnv.MIGRATION_DATABASE_URL ||
-		runtimeEnv.AUTHZ_PUBLISH_TOKEN ||
-		runtimeEnv.TEST_DATABASE_ADMIN_URL ||
-		runtimeEnv.CONTROL_ADMIN_DATABASE_URL ||
-		runtimeEnv.RECOVERY_DATABASE_URL ||
-		runtimeEnv.PLATFORM_OPERATOR_DATABASE_URL ||
-		runtimeEnv.JOURNAL_ADMIN_DATABASE_URL ||
-		runtimeEnv.OWNER_RECOVERY_SECRET
-	) {
-		throw new Error(
-			"Privileged command credentials must not be provided to serve",
+		throw new RuntimeConfigurationError(
+			"Web and worker database roles must differ (DATABASE_URL and WORKER_DATABASE_URL)",
 		);
 	}
+	const privileged = [
+		"MIGRATION_DATABASE_URL",
+		"AUTHZ_PUBLISH_TOKEN",
+		"TEST_DATABASE_ADMIN_URL",
+		"CONTROL_ADMIN_DATABASE_URL",
+		"RECOVERY_DATABASE_URL",
+		"PLATFORM_OPERATOR_DATABASE_URL",
+		"JOURNAL_ADMIN_DATABASE_URL",
+		"OWNER_RECOVERY_SECRET",
+	].filter((name) => runtimeEnv[name]);
+	if (privileged.length)
+		throw new RuntimeConfigurationError(
+			`Privileged command credentials must not be provided to serve: ${privileged.join(", ")}`,
+		);
 	return { ...web, ...worker };
 }
 
 export function readPlatformCommandEnv(runtimeEnv: Environment = process.env) {
 	return createEnv({
-		...options,
+		...options(runtimeEnv),
 		server: {
 			...files,
 			...billing,

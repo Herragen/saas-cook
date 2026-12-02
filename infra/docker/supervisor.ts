@@ -9,7 +9,14 @@ let result = 0;
 let killTimer: NodeJS.Timeout | undefined;
 const heartbeat =
 	process.env.WORKER_HEARTBEAT_PATH ?? "/tmp/saas-cook-worker.json";
-rmSync(heartbeat, { force: true });
+try {
+	rmSync(heartbeat, { force: true });
+} catch {
+	process.stderr.write(
+		"Application startup failed. Could not clear the worker heartbeat file. Check write access for WORKER_HEARTBEAT_PATH (defaults to /tmp/saas-cook-worker.json).\n",
+	);
+	process.exit(1);
+}
 function stop(code: number) {
 	if (stopping) return;
 	stopping = true;
@@ -35,10 +42,17 @@ for (const [name, script, env] of [
 ] as const) {
 	const child = spawn(process.execPath, [script], { stdio: "inherit", env });
 	children.push(child);
-	writeFileSync(`/tmp/saas-cook-${name}.pid`, String(child.pid));
-	child.once("error", () => stop(1));
-	child.once("exit", () => {
-		if (!stopping) stop(1);
+	child.once("error", () => {
+		process.stderr.write(`Could not start the ${name} process.\n`);
+		stop(1);
+	});
+	child.once("exit", (code, signal) => {
+		if (!stopping) {
+			process.stderr.write(
+				`The ${name} process exited unexpectedly (${signal ?? `exit code ${code}`}).\n`,
+			);
+			stop(1);
+		}
 		if (
 			children.every(
 				(process) => process.exitCode !== null || process.signalCode !== null,
@@ -48,6 +62,15 @@ for (const [name, script, env] of [
 			process.exit(result);
 		}
 	});
+	try {
+		writeFileSync(`/tmp/saas-cook-${name}.pid`, String(child.pid));
+	} catch {
+		process.stderr.write(
+			`Application startup failed. Could not write the ${name} PID file. Check write access to /tmp.\n`,
+		);
+		stop(1);
+		break;
+	}
 }
 process.once("SIGTERM", () => stop(0));
 process.once("SIGINT", () => stop(0));
