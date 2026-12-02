@@ -1,6 +1,7 @@
 import { customerMessages } from "../features/example-customers/messages";
 export const dashboardMessages = {
 	en: {
+		breadcrumb: "Breadcrumb",
 		account: "Account",
 		billing: "Billing",
 		usage: "Usage",
@@ -24,6 +25,7 @@ export const dashboardMessages = {
 		selected: "Selected organization",
 	},
 	es: {
+		breadcrumb: "Ruta de navegación",
 		account: "Cuenta",
 		billing: "Facturación",
 		usage: "Uso",
@@ -47,6 +49,7 @@ export const dashboardMessages = {
 		selected: "Organización seleccionada",
 	},
 	fr: {
+		breadcrumb: "Fil d’Ariane",
 		account: "Compte",
 		billing: "Facturation",
 		usage: "Utilisation",
@@ -70,6 +73,7 @@ export const dashboardMessages = {
 		selected: "Organisation sélectionnée",
 	},
 	de: {
+		breadcrumb: "Brotkrumennavigation",
 		account: "Konto",
 		billing: "Abrechnung",
 		usage: "Nutzung",

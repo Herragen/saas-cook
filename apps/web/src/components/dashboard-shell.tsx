@@ -3,6 +3,7 @@
 import { createApiClient } from "@saas-cook/api/client";
 import type { readDashboardFeatures } from "@saas-cook/config/server";
 import { Button, NativeSelect, NativeSelectOption } from "@saas-cook/ui";
+import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
 import {
 	createContext,
@@ -16,6 +17,7 @@ import { dashboardMessages } from "../i18n/dashboard";
 import { resolveLocale } from "../i18n/locales";
 import { identityClient } from "../lib/identity-client";
 import "./dashboard.css";
+import "./breadcrumbs.css";
 import { UserAvatar } from "./user-avatar";
 
 type DashboardFeatures = ReturnType<typeof readDashboardFeatures>;
@@ -130,6 +132,7 @@ export function DashboardShell({
 	section,
 	organizationId,
 	organizationName,
+	projectName,
 	children,
 }: {
 	section:
@@ -145,6 +148,7 @@ export function DashboardShell({
 		| "settings";
 	organizationId?: string;
 	organizationName?: string;
+	projectName?: string;
 	children: ReactNode;
 }) {
 	const { data: session } = identityClient.useSession();
@@ -186,6 +190,7 @@ export function DashboardShell({
 		<DashboardFrame
 			section={section}
 			organizationId={organizationId}
+			projectName={projectName}
 			organizations={organizations.map((item) =>
 				item.id === organizationId && organizationName
 					? { ...item, name: organizationName }
@@ -205,6 +210,7 @@ export function DashboardShell({
 export function DashboardFrame({
 	section,
 	organizationId,
+	projectName,
 	children,
 	organizations,
 	state,
@@ -224,6 +230,7 @@ export function DashboardFrame({
 		| "data"
 		| "settings";
 	organizationId?: string;
+	projectName?: string;
 	children: ReactNode;
 	organizations: Array<{ id: string; name: string }>;
 	state: "loading" | "ready" | "error";
@@ -432,13 +439,41 @@ export function DashboardFrame({
 				</div>
 			</aside>
 			<div className="dashboard-body">
-				<div className="dashboard-location">
-					<span>
-						{!organizationId ? copy.personal : (current?.name ?? copy.selected)}
-					</span>
-					<span aria-hidden="true">/</span>
-					<strong>{sectionLabel}</strong>
-				</div>
+				{projectName && organizationId ? (
+					<nav
+						className="dashboard-location breadcrumbs"
+						aria-label={copy.breadcrumb}
+					>
+						<span className="breadcrumbs-label">
+							{current?.name ?? copy.selected}
+						</span>
+						<span className="breadcrumbs-separator" aria-hidden="true">
+							/
+						</span>
+						<Link
+							className="breadcrumbs-link"
+							href={`${organizationPath}/projects`}
+						>
+							{sectionLabel}
+						</Link>
+						<span className="breadcrumbs-separator" aria-hidden="true">
+							/
+						</span>
+						<strong className="breadcrumbs-current" aria-current="page">
+							{projectName}
+						</strong>
+					</nav>
+				) : (
+					<div className="dashboard-location">
+						<span>
+							{!organizationId
+								? copy.personal
+								: (current?.name ?? copy.selected)}
+						</span>
+						<span aria-hidden="true">/</span>
+						<strong>{sectionLabel}</strong>
+					</div>
+				)}
 				<main
 					id="dashboard-content"
 					tabIndex={-1}
