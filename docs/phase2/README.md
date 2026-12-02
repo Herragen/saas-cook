@@ -72,6 +72,8 @@ Do not rerun bootstrap on an already initialized installation or remove its bind
 | `SMTP_SECURE`, `SMTP_USERNAME`, `SMTP_PASSWORD` | Optional implicit TLS/authenticated SMTP; credentials require TLS |
 | `OWNER_RECOVERY_PUBLIC_KEY` | Dedicated command verification key; see the [operator runbook](authorization.md) |
 
+When `IDENTITY_DATABASE_URL` or `WORKER_DATABASE_URL` is blank or unset, the process warns and uses `DATABASE_URL`. The fallback role needs the PostgreSQL permissions for the service using it. The example web role lacks those grants. Production deployments use dedicated restricted roles.
+
 The independent control database runs on a separate PostgreSQL instance at port 55434. It must retain a separate production recovery lifecycle. The ordinary runtime cannot write independent epochs/readiness or operator approvals. `serve` rejects migration/control administrator credentials; its supervisor removes worker credentials from the web child and identity credentials from the worker child.
 
 `bootstrap` accepts an empty, migrated installation or retries its recorded interrupted initialization. It refuses existing identities, tenants, completed installations and mismatched restored bindings. `authz-publish` validates the immutable model and source-commit readiness; it cannot reopen recovery. Health and mail delivery require matching independent readiness. Existing application data must follow the recovery contract; never delete binding/control records to make bootstrap accept a restored installation.

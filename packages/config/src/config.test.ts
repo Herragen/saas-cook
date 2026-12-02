@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { publicConfig } from "./client";
 import {
 	readDashboardFeatures,
@@ -36,6 +36,37 @@ describe("runtime configuration", () => {
 			"MIGRATION_DATABASE_URL (missing)",
 		);
 	});
+	it.each(["", " ", undefined])(
+		"falls back to DATABASE_URL with warnings when dedicated URLs are %j",
+		(value) => {
+			const env = {
+				...valid,
+				IDENTITY_DATABASE_URL: value,
+				WORKER_DATABASE_URL: value,
+			};
+			const identityWarning =
+				"Warning: IDENTITY_DATABASE_URL is unset or blank. Using DATABASE_URL.";
+			const workerWarning =
+				"Warning: WORKER_DATABASE_URL is unset or blank. Using DATABASE_URL.";
+			const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+			try {
+				expect(readWebEnv(env).IDENTITY_DATABASE_URL).toBe(valid.DATABASE_URL);
+				expect(readWorkerEnv(env).WORKER_DATABASE_URL).toBe(valid.DATABASE_URL);
+				expect(readServeEnv(env)).toMatchObject({
+					IDENTITY_DATABASE_URL: valid.DATABASE_URL,
+					WORKER_DATABASE_URL: valid.DATABASE_URL,
+				});
+				expect(warn.mock.calls).toEqual([
+					[identityWarning],
+					[workerWarning],
+					[identityWarning],
+					[workerWarning],
+				]);
+			} finally {
+				warn.mockRestore();
+			}
+		},
+	);
 	it("rejects malformed configuration without leaking values", () => {
 		expect(() =>
 			readWebEnv({
@@ -49,6 +80,12 @@ describe("runtime configuration", () => {
 		expect(() =>
 			readWebEnv({ ...valid, APP_ORIGIN: "https://example.test/path" }),
 		).toThrow();
+		expect(() =>
+			readWebEnv({ ...valid, IDENTITY_DATABASE_URL: "secret-password" }),
+		).toThrow("IDENTITY_DATABASE_URL (invalid)");
+		expect(() =>
+			readWorkerEnv({ ...valid, WORKER_DATABASE_URL: "secret-password" }),
+		).toThrow("WORKER_DATABASE_URL (invalid)");
 		expect(() =>
 			readServeEnv({ ...valid, WORKER_DATABASE_URL: valid.DATABASE_URL }),
 		).toThrow("roles must differ (DATABASE_URL and WORKER_DATABASE_URL)");

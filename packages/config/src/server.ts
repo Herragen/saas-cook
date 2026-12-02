@@ -242,6 +242,15 @@ function options(runtimeEnv: Environment) {
 			invalidSettings(issues, runtimeEnv),
 	};
 }
+function withDatabaseFallback(
+	runtimeEnv: Environment,
+	field: "IDENTITY_DATABASE_URL" | "WORKER_DATABASE_URL",
+): Environment {
+	if (runtimeEnv[field]?.trim() || !runtimeEnv.DATABASE_URL?.trim())
+		return runtimeEnv;
+	console.warn(`Warning: ${field} is unset or blank. Using DATABASE_URL.`);
+	return { ...runtimeEnv, [field]: runtimeEnv.DATABASE_URL };
+}
 const dashboardToggle = z
 	.enum(["true", "false"])
 	.default("true")
@@ -270,6 +279,12 @@ export function readDashboardFeatures(runtimeEnv: Environment = process.env) {
 	};
 }
 
+/**
+ * Validate web settings before startup and warn when a blank or unset identity URL falls back to DATABASE_URL.
+ * @param runtimeEnv - Environment values to validate, defaulting to the process environment.
+ * @returns Validated web configuration, including the resolved identity URL.
+ * @throws If any required configuration is missing or invalid.
+ */
 export function readWebEnv(runtimeEnv: Environment = process.env) {
 	// Public values are runtime inputs too: reject invalid locale/branding before
 	// serving health checks or pages, without logging the supplied values.
@@ -279,8 +294,9 @@ export function readWebEnv(runtimeEnv: Environment = process.env) {
 		if (error instanceof z.ZodError) invalidSettings(error.issues, runtimeEnv);
 		throw error;
 	}
+	const resolvedEnv = withDatabaseFallback(runtimeEnv, "IDENTITY_DATABASE_URL");
 	const env = createEnv({
-		...options(runtimeEnv),
+		...options(resolvedEnv),
 		server: {
 			DATABASE_URL: databaseUrl,
 			APP_ORIGIN: origin,
@@ -303,7 +319,7 @@ export function readWebEnv(runtimeEnv: Environment = process.env) {
 			...files,
 			...platform,
 		},
-		runtimeEnv,
+		runtimeEnv: resolvedEnv,
 	});
 	if (env.AUTH_INGRESS_SECRET === env.AUTH_SECRET) {
 		throw new RuntimeConfigurationError(
@@ -312,12 +328,19 @@ export function readWebEnv(runtimeEnv: Environment = process.env) {
 	}
 	return validateAuthorization(validatePlatform(validateOptionalModules(env)));
 }
+/**
+ * Validate worker settings before startup and warn when a blank or unset worker URL falls back to DATABASE_URL.
+ * @param runtimeEnv - Environment values to validate, defaulting to the process environment.
+ * @returns Validated worker configuration, including the resolved worker URL.
+ * @throws If any required configuration is missing or invalid.
+ */
 export function readWorkerEnv(runtimeEnv: Environment = process.env) {
+	const resolvedEnv = withDatabaseFallback(runtimeEnv, "WORKER_DATABASE_URL");
 	return validateAuthorization(
 		validatePlatform(
 			validateOptionalModules(
 				createEnv({
-					...options(runtimeEnv),
+					...options(resolvedEnv),
 					server: {
 						WORKER_DATABASE_URL: databaseUrl,
 						APP_ORIGIN: origin.default("http://localhost:3000"),
@@ -339,7 +362,7 @@ export function readWorkerEnv(runtimeEnv: Environment = process.env) {
 						SMTP_PASSWORD: z.string().optional(),
 						...authorization,
 					},
-					runtimeEnv,
+					runtimeEnv: resolvedEnv,
 				}),
 			),
 		),
@@ -394,12 +417,19 @@ export function readOperatorCommandEnv(runtimeEnv: Environment = process.env) {
 		}),
 	);
 }
+/**
+ * Validate settings for combined web and worker startup, including their database fallbacks.
+ * @param runtimeEnv - Environment values to validate, defaulting to the process environment.
+ * @returns Validated settings for both processes.
+ * @throws If settings are invalid, an explicit worker URL shares the web role, or privileged credentials are present.
+ */
 export function readServeEnv(runtimeEnv: Environment = process.env) {
 	const web = readWebEnv(runtimeEnv);
 	const worker = readWorkerEnv(runtimeEnv);
 	if (
+		runtimeEnv.WORKER_DATABASE_URL?.trim() &&
 		new URL(web.DATABASE_URL).username ===
-		new URL(worker.WORKER_DATABASE_URL).username
+			new URL(worker.WORKER_DATABASE_URL).username
 	) {
 		throw new RuntimeConfigurationError(
 			"Web and worker database roles must differ (DATABASE_URL and WORKER_DATABASE_URL)",

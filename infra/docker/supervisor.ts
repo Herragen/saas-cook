@@ -2,7 +2,7 @@ import { type ChildProcess, spawn } from "node:child_process";
 import { rmSync, writeFileSync } from "node:fs";
 import { readServeEnv } from "@saas-cook/config/server";
 
-readServeEnv();
+const settings = readServeEnv();
 const children: ChildProcess[] = [];
 let stopping = false;
 let result = 0;
@@ -28,11 +28,17 @@ function stop(code: number) {
 		process.exit(1);
 	}, 15_000);
 }
-const webEnv = { ...process.env };
+const webEnv: NodeJS.ProcessEnv = {
+	...process.env,
+	IDENTITY_DATABASE_URL: settings.IDENTITY_DATABASE_URL,
+};
 delete webEnv.WORKER_DATABASE_URL;
 delete webEnv.SMTP_USERNAME;
 delete webEnv.SMTP_PASSWORD;
-const workerEnv = { ...process.env };
+const workerEnv: NodeJS.ProcessEnv = {
+	...process.env,
+	WORKER_DATABASE_URL: settings.WORKER_DATABASE_URL,
+};
 delete workerEnv.DATABASE_URL;
 delete workerEnv.IDENTITY_DATABASE_URL;
 delete workerEnv.AUTH_INGRESS_SECRET;
