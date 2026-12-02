@@ -475,86 +475,92 @@ export function MemberRow({
 					{copy.manage}
 				</summary>
 				<div className="org-member-menu-content">
-					<form
-						onSubmit={(event) => {
-							event.preventDefault();
-							confirm(
-								"members",
-								{
-									action: "membership",
-									membershipId: member.id,
-									status: member.status === "active" ? "active" : "inactive",
-									role,
-									billable:
-										role === member.role ? member.billable : role !== "billing",
-								},
-								copy.confirmRole,
-								`${copy.saveRole}: ${member.email}`,
-							);
-						}}
-					>
-						<label htmlFor={`role-${member.id}`}>{t("role")}</label>
-						<NativeSelect
-							id={`role-${member.id}`}
-							value={role}
-							disabled={busy}
-							onChange={(event) =>
-								setRole(event.target.value as typeof member.role)
-							}
-						>
-							{member.role === "owner" && (
-								<NativeSelectOption value="owner">
-									{t("owner")}
-								</NativeSelectOption>
-							)}
-							<NativeSelectOption value="admin">
-								{t("admin")}
-							</NativeSelectOption>
-							<NativeSelectOption value="member">
-								{t("member")}
-							</NativeSelectOption>
-							<NativeSelectOption value="billing">
-								{t("billing")}
-							</NativeSelectOption>
-						</NativeSelect>
-						<Button
-							type="submit"
-							className="dashboard-secondary"
-							disabled={busy || role === member.role}
-						>
-							{copy.saveRole}
-						</Button>
-					</form>
-					<Button
-						className={
-							member.status === "active"
-								? "dashboard-danger"
-								: "dashboard-secondary"
-						}
-						disabled={busy}
-						onClick={() => {
-							const value = {
-								action: "membership" as const,
-								membershipId: member.id,
-								role: member.role,
-								billable: member.billable,
-								status:
+					{member.role === "owner" ? (
+						<p className="dashboard-description">
+							{copy.ownerTransferRequired}
+						</p>
+					) : (
+						<>
+							<form
+								onSubmit={(event) => {
+									event.preventDefault();
+									confirm(
+										"members",
+										{
+											action: "membership",
+											membershipId: member.id,
+											status:
+												member.status === "active" ? "active" : "inactive",
+											role,
+											billable:
+												role === member.role
+													? member.billable
+													: role !== "billing",
+										},
+										copy.confirmRole,
+										`${copy.saveRole}: ${member.email}`,
+									);
+								}}
+							>
+								<label htmlFor={`role-${member.id}`}>{t("role")}</label>
+								<NativeSelect
+									id={`role-${member.id}`}
+									value={role}
+									disabled={busy}
+									onChange={(event) =>
+										setRole(event.target.value as typeof member.role)
+									}
+								>
+									<NativeSelectOption value="admin">
+										{t("admin")}
+									</NativeSelectOption>
+									<NativeSelectOption value="member">
+										{t("member")}
+									</NativeSelectOption>
+									<NativeSelectOption value="billing">
+										{t("billing")}
+									</NativeSelectOption>
+								</NativeSelect>
+								<Button
+									type="submit"
+									className="dashboard-secondary"
+									disabled={busy || role === member.role}
+								>
+									{copy.saveRole}
+								</Button>
+							</form>
+							<Button
+								className={
 									member.status === "active"
-										? ("inactive" as const)
-										: ("active" as const),
-							};
-							if (member.status === "active")
-								confirm(
-									"members",
-									value,
-									copy.confirmDeactivate,
-									`${t("suspend")}: ${member.email}`,
-								);
-							else void run("members", value);
-						}}
-					>
-						{t(member.status === "active" ? "suspend" : "activate")}
-					</Button>
+										? "dashboard-danger"
+										: "dashboard-secondary"
+								}
+								disabled={busy}
+								onClick={() => {
+									const value = {
+										action: "membership" as const,
+										membershipId: member.id,
+										role: member.role,
+										billable: member.billable,
+										status:
+											member.status === "active"
+												? ("inactive" as const)
+												: ("active" as const),
+									};
+									if (member.status === "active")
+										confirm(
+											"members",
+											value,
+											copy.confirmDeactivate,
+											`${t("suspend")}: ${member.email}`,
+										);
+									else void run("members", value);
+								}}
+							>
+								{t(member.status === "active" ? "suspend" : "activate")}
+							</Button>
+						</>
+					)}
 				</div>
 			</details>
 		</li>
@@ -967,8 +973,9 @@ export function Organization({ organizationId }: { organizationId: string }) {
 			const message =
 				failure.message === "CAPACITY"
 					? t("capacityDenied")
-					: failure.message === "LAST_OWNER"
-						? t("lastOwnerDenied")
+					: failure.message === "OWNER_TRANSFER_REQUIRED" ||
+							failure.message === "LAST_OWNER"
+						? copy.ownerTransferRequired
 						: failure.message === "EXPIRED"
 							? copy.expiredLink
 							: failure.code === "CONFLICT"

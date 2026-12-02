@@ -21,6 +21,8 @@ export const organizationDashboardCopy = {
 		noMatches: "No matches in this list. Try another search.",
 		manage: "Manage",
 		manageMember: "Manage member",
+		ownerTransferRequired:
+			"An owner’s role cannot be changed. Transfer ownership to another member first.",
 		saveRole: "Save role",
 		you: "You",
 		active: "Active",
@@ -114,6 +116,8 @@ export const organizationDashboardCopy = {
 		noMatches: "No hay coincidencias en esta lista. Prueba otra búsqueda.",
 		manage: "Gestionar",
 		manageMember: "Gestionar miembro",
+		ownerTransferRequired:
+			"El rol de un propietario no se puede cambiar. Primero transfiere la propiedad a otro miembro.",
 		saveRole: "Guardar rol",
 		you: "Tú",
 		active: "Activo",
@@ -209,6 +213,8 @@ export const organizationDashboardCopy = {
 		noMatches: "Aucun résultat dans cette liste. Essayez une autre recherche.",
 		manage: "Gérer",
 		manageMember: "Gérer le membre",
+		ownerTransferRequired:
+			"Le rôle d’un propriétaire ne peut pas être modifié. Transférez d’abord la propriété à un autre membre.",
 		saveRole: "Enregistrer le rôle",
 		you: "Vous",
 		active: "Actif",
@@ -305,6 +311,8 @@ export const organizationDashboardCopy = {
 			"Keine Treffer in dieser Liste. Versuchen Sie einen anderen Suchbegriff.",
 		manage: "Verwalten",
 		manageMember: "Mitglied verwalten",
+		ownerTransferRequired:
+			"Die Rolle eines Eigentümers kann nicht geändert werden. Übertrage zuerst die Inhaberschaft an ein anderes Mitglied.",
 		saveRole: "Rolle speichern",
 		you: "Sie",
 		active: "Aktiv",

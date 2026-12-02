@@ -13,3 +13,5 @@ The session inventory returns only IDs and sign-in and expiration times. The cur
 Passkey confirmation replaces the current session. The new session and revocation of the previous session commit together under the exclusive user lifecycle fence before the browser receives the replacement cookie.
 
 Organization identity also stores a branding palette with primary, secondary, and accent colors. Owners and administrators edit the palette under the current organization manage permission. All three fields require six-digit hex colors and are saved together. Existing organizations start with an unset palette. The palette is available in the managed organization snapshot for use by future branding surfaces. A version check prevents overwriting a newer palette, and an identical command retry keeps the original result.
+
+The Members menu directs owners and administrators to transfer ownership before changing an owner’s membership. The organization membership command rejects direct changes to owner memberships and direct assignment of the owner role. The dedicated transfer flow applies the outgoing role when the recipient accepts.

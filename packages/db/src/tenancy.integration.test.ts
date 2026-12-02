@@ -533,11 +533,20 @@ describe("production tenancy, lifecycle fences and local seats with PostgreSQL/O
 				billable: false,
 				operationKey: "bypass",
 			}),
-		).rejects.toMatchObject({ code: "INVALID" });
+		).rejects.toMatchObject({ code: "OWNER_TRANSFER_REQUIRED" });
 		const active = snapshot.members.find(
 			(row) => row.userId !== f.owner.userId && row.status === "active",
 		);
 		if (!active) throw new Error("Missing winning member");
+		await expect(
+			f.service.transitionMembership(f.owner, f.org.id, {
+				membershipId: active.id,
+				status: "active",
+				role: "owner",
+				billable: true,
+				operationKey: "direct-promotion",
+			}),
+		).rejects.toMatchObject({ code: "OWNER_TRANSFER_REQUIRED" });
 		await Promise.all(
 			[1, 2].map(() =>
 				f.service.transitionMembership(f.owner, f.org.id, {
@@ -595,7 +604,7 @@ describe("production tenancy, lifecycle fences and local seats with PostgreSQL/O
 				billable: true,
 				operationKey: "last",
 			}),
-		).rejects.toMatchObject({ code: "LAST_OWNER" });
+		).rejects.toMatchObject({ code: "OWNER_TRANSFER_REQUIRED" });
 	});
 	it.each(["admin", "member", "billing", "inactive"] as const)(
 		"completes transfer with outgoing %s access, seats, source publication and replay",
