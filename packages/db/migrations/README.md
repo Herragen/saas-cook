@@ -193,3 +193,18 @@ preserves existing preferences and credentials. Apply it before deploying the
 updated application. Personal export includes these values, and account
 deletion clears them when the identity becomes a tombstone. The Backoffice
 schema check recognizes this additive migration without changing its model.
+
+`0036_project_websites` adds optional Project hostname claims and Project-scoped
+Pages. It preserves existing Projects and statuses. The migration uses forced
+tenant RLS, scoped runtime grants and deferred claim references. The web-only
+delivery function checks exact publications before active published ancestors
+with subpage coverage and suppresses delivery for inactive or archived Projects.
+Soft deletion releases hostname claims while retaining the saved hostnames.
+Restore reclaims them atomically or fails on a collision.
+
+Apply `0036` after the reviewed main migration and before starting the LayerZ
+web and worker processes. Projects can be created and imported without a domain.
+Configure a primary hostname before connecting a Page or enabling website
+delivery. Backoffice expects 37 migration entries. Databases that already
+applied the old LayerZ branch journal require a separate migration plan before
+using this journal.

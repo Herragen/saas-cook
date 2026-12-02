@@ -17,6 +17,7 @@ let org: string, other: string, member: string;
 const projectInput = () => ({
 	name: "Discovery project",
 	slug: `p-${randomUUID()}`,
+	primaryDomain: `p-${randomUUID()}.example.test`,
 	operationKey: randomUUID(),
 });
 beforeAll(async () => {

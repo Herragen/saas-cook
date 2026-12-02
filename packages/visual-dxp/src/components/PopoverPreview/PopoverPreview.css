@@ -1,0 +1,87 @@
+.dxp-popover-preview {
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+  display: flex;
+  flex-direction: column;
+  background: var(--dxp-surface);
+  animation: dxp-fade 0.16s ease;
+}
+.dxp-popover-preview-website {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+}
+.dxp-popover-preview-website > iframe {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  background: var(--dxp-surface-muted);
+}
+.dxp-popover-preview-loading {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  background: var(--dxp-canvas);
+  color: var(--dxp-muted);
+}
+.dxp-popover-preview-error {
+  padding: 12px 24px;
+  background: var(--dxp-danger-soft);
+  border-bottom: 1px solid var(--dxp-danger-border);
+  color: var(--dxp-danger);
+  font-size: 12px;
+}
+
+.dxp-popover-preview-website {
+  background: var(--dxp-canvas);
+}
+.dxp-popover-preview-mobile > iframe {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: min(390px, calc(100% - 32px));
+  height: calc(100% - 32px);
+  max-height: 844px;
+  border-radius: 12px;
+  box-shadow:
+    0 0 0 1px var(--dxp-line),
+    0 8px 24px var(--dxp-shadow-strong);
+}
+.dxp-popover-preview-loading {
+  z-index: 1;
+}
+.dxp-popover-preview-website:has(> .dxp-hosted-preview-offer) > .dxp-popover-preview-loading {
+  display: none;
+}
+.dxp-popover-editor-panel h3 {
+  margin: 0 0 22px;
+  font-size: 15px;
+}
+.dxp-popover-editor-panel input,
+.dxp-popover-editor-panel textarea,
+.dxp-popover-editor-panel select {
+  width: 100%;
+  min-width: 0;
+  padding: 9px 10px;
+  border: 1px solid var(--dxp-line);
+  border-radius: 6px;
+  color: var(--dxp-text);
+  background: var(--dxp-surface);
+  font: inherit;
+  line-height: 1.55;
+}
+.dxp-popover-editor-panel textarea {
+  resize: vertical;
+  min-height: 140px;
+  font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', monospace;
+}
+.dxp-popover-editor-panel :is(input, textarea):focus {
+  outline: 2px solid var(--dxp-focus);
+  outline-offset: 1px;
+}

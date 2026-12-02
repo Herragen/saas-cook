@@ -1,3 +1,4 @@
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@saas-cook/ui";
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { expect, fn, userEvent, within } from "storybook/test";
 import { DashboardFrame } from "./dashboard-shell";
@@ -32,6 +33,33 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 export const OrganizationContext: Story = {};
+export const ProjectDetails: Story = {
+	args: {
+		projectName: "Website refresh",
+		children: (
+			<Tabs defaultValue="pages">
+				<TabsList variant="line" aria-label="Project tabs">
+					<TabsTrigger value="pages">Pages</TabsTrigger>
+					<TabsTrigger value="settings">Settings</TabsTrigger>
+					<TabsTrigger value="integration">Integration</TabsTrigger>
+					<TabsTrigger value="activity">Activity</TabsTrigger>
+				</TabsList>
+				<TabsContent value="pages">This Project has no Pages yet.</TabsContent>
+				<TabsContent value="settings">Primary domain: example.test</TabsContent>
+				<TabsContent value="integration">Website installation</TabsContent>
+				<TabsContent value="activity">No recent activity.</TabsContent>
+			</Tabs>
+		),
+	},
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		canvas.getByRole("tab", { name: "Pages" }).focus();
+		await userEvent.keyboard("{ArrowRight}");
+		await expect(
+			canvas.getByRole("tabpanel", { name: "Settings" }),
+		).toBeVisible();
+	},
+};
 export const PersonalAccount: Story = {
 	args: {
 		section: "account",

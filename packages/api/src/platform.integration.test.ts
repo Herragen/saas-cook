@@ -20,6 +20,7 @@ beforeAll(async () => {
 		await f.resources.createProject(owner, org, {
 			name: "Public label",
 			slug: "public-label",
+			primaryDomain: "public-label.example.test",
 			description: "private-description",
 			operationKey: randomUUID(),
 		})

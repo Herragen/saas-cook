@@ -66,6 +66,7 @@ beforeAll(async () => {
 		await f.resources.createProject(owner, org, {
 			name: "Files",
 			slug: "files",
+			primaryDomain: "files.example.test",
 			operationKey: randomUUID(),
 		})
 	).id;

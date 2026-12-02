@@ -18,3 +18,8 @@ artifacts/
 dist/
 storybook-static/
 *.log
+
+# Compiled Visual DXP website assets
+/apps/web/public/bridge.js
+/apps/web/public/dxp/runtime-*.js
+/apps/web/public/dxp/visual-dxp-license.txt

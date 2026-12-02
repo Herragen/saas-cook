@@ -36,6 +36,7 @@ it("bootstraps RBAC and exercises sharing, lists, revocation and isolation witho
 	const project = await f.resources.createProject(owner, org, {
 		name: "RBAC",
 		slug: "rbac",
+		primaryDomain: "rbac.example.test",
 		operationKey: randomUUID(),
 	});
 	await expect(

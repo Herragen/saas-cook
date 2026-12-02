@@ -15,5 +15,7 @@ export default async function Page({
 	const { locale, organizationId, projectId } = await params;
 	if ([organizationId, projectId].some((id) => !publicId.safeParse(id).success))
 		notFound();
-	redirect(`/${locale}/organizations/${organizationId}/projects/${projectId}`);
+	redirect(
+		`/${locale}/organizations/${organizationId}/projects/${projectId}?tab=settings`,
+	);
 }

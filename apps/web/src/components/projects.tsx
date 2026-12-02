@@ -250,6 +250,7 @@ export function Projects({ organizationId }: { organizationId: string }) {
 					organizationId,
 					name: value.name,
 					slug: value.slug,
+					primaryDomain: value.primaryDomain,
 					description: value.description,
 					operationKey: operationKey(signature),
 				}),
@@ -387,6 +388,7 @@ export function Projects({ organizationId }: { organizationId: string }) {
 						aria-hidden="true"
 					>
 						<span>{t("project")}</span>
+						<span>{t("primaryDomain")}</span>
 						<span>{t("status")}</span>
 						<span>{t("updated")}</span>
 						<span />
@@ -421,6 +423,10 @@ export function Projects({ organizationId }: { organizationId: string }) {
 										)}
 									</div>
 								</div>
+								<span className="projects-domain">
+									<span className="sr-only">{t("primaryDomain")}: </span>
+									{project.primaryDomain ?? "—"}
+								</span>
 								<span
 									className={`dashboard-badge projects-status projects-status-${project.status}`}
 								>

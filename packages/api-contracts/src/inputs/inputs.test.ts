@@ -29,7 +29,7 @@ it("retains bulk cross-field checks when route context is composed into the sche
 		operationKey: key,
 		projectId: id,
 		fileId: id,
-		mapping: { name: "Name", slug: "Slug" },
+		mapping: { name: "Name", slug: "Slug", primaryDomain: "Domain" },
 		duplicates: "reject",
 	};
 	expect(request.parse(valid)).toEqual(valid);

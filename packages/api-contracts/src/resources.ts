@@ -2,7 +2,19 @@ import { oc } from "@orpc/contract";
 import { z } from "zod";
 import { operationKey, publicId, resourceSlug } from "./inputs/common";
 import {
+	projectCreateDomains,
+	projectPageCreate,
+	projectPageManage,
+	projectPageReference,
+	projectPageSave,
+	projectPageSearch,
+	projectPageStatus,
+	projectPageVersion,
+	workflowDocument,
+} from "./inputs/project-pages";
+import {
 	projectDescription,
+	projectSettingsUpdate,
 	projectStatus,
 	resourceName,
 } from "./inputs/resources";
@@ -48,6 +60,7 @@ const projectDto = z.object({
 	description: z.string(),
 	status,
 	ownerMembershipId: publicId.nullable(),
+	primaryDomain: z.string().nullable(),
 	version,
 	createdAt: z.string(),
 	updatedAt: z.string(),
@@ -60,8 +73,132 @@ const grantSubject = z.strictObject({
 	kind: z.enum(["membership", "team"]),
 	id: publicId,
 });
+const settingsDto = z.object({
+	name: z.string(),
+	description: z.string(),
+	primaryDomain: z.string().nullable(),
+	additionalDomains: z.array(z.string()),
+	version,
+});
+const pageSummary = z.object({
+	id: publicId,
+	path: z.string(),
+	publishedPath: z.string().nullable(),
+	status: projectPageStatus,
+	includeSubpages: z.boolean(),
+	hasUnpublishedChanges: z.boolean(),
+	updatedAt: z.iso.datetime(),
+	version,
+});
+const pageRoute = `${projectPath}/{projectId}/pages`;
+const pageItemRoute = `${pageRoute}/{pageId}`;
+const pageLifecycleInput = projectPageVersion.extend({ organizationId });
+
 export const resourcesContract = {
+	pages: {
+		list: protectedOperation
+			.route({
+				method: "GET",
+				path: pageRoute,
+				summary: "List Pages in an authorized Project",
+			})
+			.input(
+				z.strictObject({
+					organizationId,
+					projectId: publicId,
+					cursor,
+					search: projectPageSearch.optional(),
+					includeArchived: z.boolean().optional(),
+				}),
+			)
+			.output(
+				z.object({
+					primaryDomain: z.string().nullable(),
+					items: z.array(pageSummary),
+					nextCursor: z.string().nullable(),
+				}),
+			),
+		get: protectedOperation
+			.route({
+				method: "GET",
+				path: pageItemRoute,
+				summary: "Read a Page draft",
+			})
+			.input(projectPageReference.extend({ organizationId }))
+			.output(
+				pageSummary.extend({
+					primaryDomain: z.string().nullable(),
+					workflow: workflowDocument,
+				}),
+			),
+		create: protectedOperation
+			.route({
+				method: "POST",
+				path: pageRoute,
+				summary: "Create a Page at an available path",
+			})
+			.input(projectPageCreate.extend({ organizationId }))
+			.output(pageSummary),
+		save: protectedOperation
+			.route({
+				method: "PUT",
+				path: `${pageItemRoute}/draft`,
+				summary: "Save a Page draft at its expected version",
+			})
+			.input(projectPageSave.extend({ organizationId }))
+			.output(pageSummary),
+		manage: protectedOperation
+			.route({
+				method: "POST",
+				path: `${pageItemRoute}/manage`,
+				summary: "Change a Page path, lifecycle or subpage coverage",
+			})
+			.input(projectPageManage.extend({ organizationId }))
+			.output(pageSummary),
+		publish: protectedOperation
+			.route({
+				method: "POST",
+				path: `${pageItemRoute}/publish`,
+				summary: "Publish the saved Page draft",
+			})
+			.input(pageLifecycleInput)
+			.output(pageSummary),
+		unpublish: protectedOperation
+			.route({
+				method: "POST",
+				path: `${pageItemRoute}/unpublish`,
+				summary: "Take a Page offline and keep its draft",
+			})
+			.input(pageLifecycleInput)
+			.output(pageSummary),
+		delete: protectedOperation
+			.route({
+				method: "DELETE",
+				path: pageItemRoute,
+				summary: "Delete a Page and release its paths",
+			})
+			.input(pageLifecycleInput)
+			.output(pageSummary),
+	},
+
 	projects: {
+		domains: protectedOperation
+			.route({
+				method: "GET",
+				path: `${projectPath}/{id}/domains`,
+				summary: "Read managed Project settings",
+			})
+			.input(z.strictObject(projectReference))
+			.output(settingsDto),
+		setDomains: protectedOperation
+			.route({
+				method: "PUT",
+				path: `${projectPath}/{id}/domains`,
+				summary:
+					"Replace Project hostnames and optionally edit Project details at the current version",
+			})
+			.input(projectSettingsUpdate.safeExtend({ organizationId }))
+			.output(settingsDto),
 		list: protectedOperation
 			.route({
 				method: "GET",
@@ -101,7 +238,7 @@ export const resourcesContract = {
 					"Create a Project with authorization, capacity and scoped idempotency",
 			})
 			.input(
-				z.strictObject({
+				projectCreateDomains.safeExtend({
 					organizationId,
 					name,
 					slug,

@@ -55,6 +55,7 @@ it("restores a real full application backup, replays post-backup deletions and o
 		const project = await f.resources.createProject(owner, keep, {
 			name: "Surviving organization data",
 			slug: "surviving",
+			primaryDomain: "surviving.example.test",
 			operationKey: randomUUID(),
 		});
 		const direct = await f.resources.grant(owner, keep, {

@@ -11,11 +11,13 @@ it("parses bounded quoted CSV and refuses malformed/mismatched records", () => {
 });
 it("maps only declared fields and surfaces duplicate/validation row errors", () => {
 	const rows = mappedProjects(
-		"Title,Key\nHello,hello\nWorld,hello\nBad,UPPER",
-		{ name: "Title", slug: "Key" },
+		"Title,Key,Domain\nHello,hello,hello.example.test\nWorld,hello,world.example.test\nBad,UPPER,bad.example.test",
+		{ name: "Title", slug: "Key", primaryDomain: "Domain" },
 	);
 	expect(rows.map((r) => r.errors)).toEqual([[], ["duplicate"], ["slug"]]);
-	expect(() => mappedProjects("a,b\nc,d", { name: "a", slug: "a" })).toThrow();
+	expect(() =>
+		mappedProjects("a,b\nc,d", { name: "a", slug: "a", primaryDomain: "b" }),
+	).toThrow();
 });
 it("neutralizes formula prefixes including leading whitespace while preserving quoted content", () => {
 	const csv = csvDocument(

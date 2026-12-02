@@ -27,6 +27,7 @@ it("purges real tenant content and credentials only after journaled cleanup; sha
 		const project = await f.resources.createProject(owner, org, {
 			name: "Delete this content",
 			slug: "delete-this",
+			primaryDomain: "delete-this.example.test",
 			operationKey: randomUUID(),
 		});
 

@@ -24,6 +24,7 @@ async function fixture() {
 	const project = await f.resources.createProject(owner, org, {
 		name: "Protected",
 		slug: "protected",
+		primaryDomain: "protected.example.test",
 		operationKey: randomUUID(),
 	});
 	const publication = await getPublication(
@@ -183,6 +184,7 @@ describe("session expiry across protected resource transactions", () => {
 			resources.createProject(f.actor, f.org, {
 				name: "Must roll back",
 				slug: "must-rollback",
+				primaryDomain: "must-rollback.example.test",
 				operationKey: randomUUID(),
 			}),
 		).rejects.toThrow("DENIED");
@@ -192,6 +194,7 @@ describe("session expiry across protected resource transactions", () => {
 			await f.resources.createProject(f.owner, f.org, {
 				name: "Fresh operation",
 				slug: "fresh-operation",
+				primaryDomain: "fresh-operation.example.test",
 				operationKey: randomUUID(),
 			}),
 		).toMatchObject({ name: "Fresh operation" });

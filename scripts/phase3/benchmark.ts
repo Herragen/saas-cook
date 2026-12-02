@@ -295,7 +295,12 @@ function resourceApi(transport: "rpc" | "rest") {
 		createProject: (
 			actor: TenantActor,
 			org: string,
-			input: { name: string; slug: string; operationKey: string },
+			input: {
+				name: string;
+				slug: string;
+				primaryDomain: string;
+				operationKey: string;
+			},
 		) =>
 			transport === "rpc"
 				? rpcClient(actor).projects.create({ organizationId: org, ...input })
@@ -564,8 +569,12 @@ try {
 				[org, batch],
 			);
 			await source.query(
-				"INSERT INTO tenancy.projects(id,organization_id,name,slug,description,owner_membership_id) SELECT id,$1,'Synthetic Project','p-'||id,'Synthetic benchmark content',$3 FROM unnest($2::uuid[]) id",
+				"INSERT INTO tenancy.projects(id,organization_id,name,slug,description,owner_membership_id,primary_domain) SELECT id,$1,'Synthetic Project','p-'||id,'Synthetic benchmark content',$3,'p-'||id||'.example.test' FROM unnest($2::uuid[]) id",
 				[org, batch, memberships[index][0]],
+			);
+			await source.query(
+				"INSERT INTO tenancy.project_domains(organization_id,project_id,hostname) SELECT $1,id,'p-'||id||'.example.test' FROM unnest($2::uuid[]) id",
+				[org, batch],
 			);
 			await source.query(
 				"INSERT INTO tenancy.resource_grants(id,organization_id,resource_id,relation,membership_id) SELECT gen_random_uuid(),$1,id,'manager',$3 FROM unnest($2::uuid[]) id",
@@ -751,6 +760,7 @@ try {
 								const result = await resources.createProject(actor, org, {
 									name: "Created under load",
 									slug: `p-${randomUUID()}`,
+									primaryDomain: `p-${randomUUID()}.example.test`,
 									operationKey: randomUUID(),
 								});
 								created.set(tenant, { id: result.id, version: result.version });

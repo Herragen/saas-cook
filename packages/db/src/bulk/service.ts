@@ -160,9 +160,18 @@ export function createBulkService(
 					[org, rows.map((r) => r.slug)],
 				)
 			).rows;
+			const claims = await c.query<{ hostname: string }>(
+				"SELECT hostname FROM tenancy.project_domains WHERE organization_id=$1 AND claimed AND hostname=ANY($2::text[])",
+				[org, rows.map((r) => r.primaryDomain)],
+			);
+			const domains = new Set(claims.rows.map((r) => r.hostname));
 			const duplicates = new Set(existing.map((r) => r.slug));
 			for (const r of rows)
-				if (duplicates.has(r.slug) && !r.errors.includes("duplicate"))
+				if (
+					(duplicates.has(r.slug) ||
+						(r.primaryDomain !== undefined && domains.has(r.primaryDomain))) &&
+					!r.errors.includes("duplicate")
+				)
 					r.errors.push("duplicate");
 		});
 		return rows;
@@ -399,6 +408,7 @@ export function createBulkService(
 								const created = await options.resources.createProject(a, org, {
 									name: row.name,
 									slug: row.slug,
+									primaryDomain: row.primaryDomain,
 									description: row.description,
 									operationKey: `bulk:${id}:${row.row}`,
 								});
@@ -561,13 +571,14 @@ export function createBulkService(
 							});
 						}
 						return csvDocument(
-							["id", "name", "slug", "description", "status"],
+							["id", "name", "slug", "description", "status", "primaryDomain"],
 							projects.map((p) => [
 								p.id,
 								p.name,
 								p.slug,
 								p.description,
 								p.status,
+								p.primaryDomain,
 							]),
 						);
 					});

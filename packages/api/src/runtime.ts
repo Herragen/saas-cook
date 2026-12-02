@@ -122,6 +122,21 @@ function createRuntime() {
 		identity.backgroundActor,
 	);
 	const keys = createApiKeyService({ pool: applicationPool, authorization });
+	async function ready(store: Pick<Pool, "query"> = applicationPool) {
+		const publication = await readiness();
+		const binding = await store.query(
+			"SELECT 1 FROM foundation.installation WHERE installation_id=$1 AND binding_id=$2 AND recovery_epoch=$3 AND backend=$4 AND authorization_generation=$5",
+			[
+				publication.installationId,
+				publication.bindingId,
+				publication.epoch,
+				publication.backend,
+				publication.generation,
+			],
+		);
+		if (binding.rowCount !== 1)
+			throw new Error("Application readiness required");
+	}
 	return {
 		platformModules,
 		feedbackSecret: env.OPTIONAL_EMAIL_FEEDBACK_SECRET,
@@ -173,20 +188,33 @@ function createRuntime() {
 				controlPool.end(),
 			]);
 		},
-		async ready() {
-			const publication = await readiness();
-			const binding = await applicationPool.query(
-				"SELECT 1 FROM foundation.installation WHERE installation_id=$1 AND binding_id=$2 AND recovery_epoch=$3 AND backend=$4 AND authorization_generation=$5",
-				[
-					publication.installationId,
-					publication.bindingId,
-					publication.epoch,
-					publication.backend,
-					publication.generation,
-				],
-			);
-			if (binding.rowCount !== 1)
-				throw new Error("Application readiness required");
+		ready,
+		/** Resolve an already normalized anonymous hostname and path under the recovery fence. */
+		async websiteDelivery(
+			projectId: string,
+			hostname: string,
+			path: string | null,
+		) {
+			const client = await applicationPool.connect();
+			try {
+				await client.query("BEGIN READ ONLY");
+				await client.query("SET LOCAL statement_timeout = '5s'");
+				await client.query("SELECT pg_advisory_xact_lock_shared(1849202603)");
+				await ready(client);
+				const result = (
+					await client.query<{ workflow: Record<string, unknown> | null }>(
+						"SELECT workflow FROM tenancy.website_delivery($1,$2,$3)",
+						[projectId, hostname, path],
+					)
+				).rows[0];
+				await client.query("COMMIT");
+				return result;
+			} catch (error) {
+				await client.query("ROLLBACK").catch(() => undefined);
+				throw error;
+			} finally {
+				client.release();
+			}
 		},
 	};
 }

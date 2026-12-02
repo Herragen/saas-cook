@@ -13,6 +13,7 @@
 	"select": "Auswählen",
 	"verifiedFile": "Geprüfte CSV-Datei",
 	"nameColumn": "Spalte für den Namen",
+	"domainColumn": "Spalte für die primäre Domain",
 	"slugColumn": "Spalte für den Slug",
 	"descriptionColumn": "Spalte für die Beschreibung (optional)",
 	"duplicates": "Duplikate",

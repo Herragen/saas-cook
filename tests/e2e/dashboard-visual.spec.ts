@@ -39,6 +39,7 @@ test("authenticated pages: desktop/mobile, English/Spanish, light/dark and shell
 			data: {
 				name,
 				slug: `project-${index}-${id}`,
+				primaryDomain: `project-${index}-${id}.example.test`,
 				description: [
 					"A clearer home for our product and the people who use it.",
 					"Shared foundations for consistent product experiences.",

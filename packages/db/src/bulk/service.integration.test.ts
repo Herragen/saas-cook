@@ -46,6 +46,7 @@ beforeAll(async () => {
 		await f.resources.createProject(actor, org, {
 			name: "Import source",
 			slug: "import-source",
+			primaryDomain: "import-source.example.test",
 			operationKey: randomUUID(),
 		})
 	).id;
@@ -102,10 +103,11 @@ afterAll(async () => {
 });
 it("dry runs mapped CSV, resumes chunk receipts and does not duplicate Projects", async () => {
 	const csv = Buffer.from(
-		"Title,Slug\n" +
-			Array.from({ length: 25 }, (_, i) => `Imported ${i},import-${i}`).join(
-				"\n",
-			),
+		"Title,Slug,Domain\n" +
+			Array.from(
+				{ length: 25 },
+				(_, i) => `Imported ${i},import-${i},import-${i}.example.test`,
+			).join("\n"),
 	);
 	const upload = await files.initiate(actor, org, {
 		projectId: parent,
@@ -130,7 +132,7 @@ it("dry runs mapped CSV, resumes chunk receipts and does not duplicate Projects"
 		operationKey: randomUUID(),
 		projectId: parent,
 		fileId: upload.file.id,
-		mapping: { name: "Title", slug: "Slug" },
+		mapping: { name: "Title", slug: "Slug", primaryDomain: "Domain" },
 		duplicates: "skip" as const,
 	};
 	expect(

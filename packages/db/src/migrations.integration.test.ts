@@ -79,6 +79,82 @@ async function precedingSchema(databaseUrl: string, count: number) {
 }
 
 describe("real PostgreSQL migration and runtime role boundary", () => {
+	it("adds website claims while preserving Projects from main migration 0035", async () => {
+		const f = await fixture();
+		await precedingSchema(f.migrator, 36);
+		const admin = new Pool({ connectionString: f.migrator });
+		cleanup.push(() => admin.end());
+		const org = randomUUID(),
+			project = randomUUID();
+		await admin.query(
+			"INSERT INTO tenancy.organizations(id,name,slug) VALUES($1,'Website upgrade','website-upgrade')",
+			[org],
+		);
+		await admin.query(
+			"INSERT INTO tenancy.resource_registry(id,organization_id,resource_type) VALUES($1,$2,'project')",
+			[project, org],
+		);
+		await admin.query(
+			"INSERT INTO tenancy.projects(id,organization_id,name,slug,status) VALUES($1,$2,'Existing Project','existing','inactive')",
+			[project, org],
+		);
+		await runMigrations({ databaseUrl: f.migrator });
+		await runMigrations({ databaseUrl: f.migrator });
+		await admin.query("SELECT backoffice.assert_compatibility()");
+		const legacy = await admin.query(
+			"UPDATE tenancy.projects SET description='Kept' WHERE id=$1 RETURNING primary_domain,description,status",
+			[project],
+		);
+		expect(legacy.rows[0]).toEqual({
+			primary_domain: null,
+			description: "Kept",
+			status: "inactive",
+		});
+		const next = randomUUID();
+		await admin.query(
+			"INSERT INTO tenancy.resource_registry(id,organization_id,resource_type) VALUES($1,$2,'project')",
+			[next, org],
+		);
+		const created = await admin.query(
+			"INSERT INTO tenancy.projects(id,organization_id,name,slug) VALUES($1,$2,'New','new') RETURNING primary_domain",
+			[next, org],
+		);
+		expect(created.rows).toEqual([{ primary_domain: null }]);
+		await expect(
+			admin.query(
+				"UPDATE tenancy.projects SET primary_domain='unclaimed.example.test' WHERE id=$1",
+				[project],
+			),
+		).rejects.toMatchObject({ code: "23503" });
+		const client = await admin.connect();
+		try {
+			await client.query("BEGIN");
+			await client.query(
+				"UPDATE tenancy.projects SET primary_domain='legacy.example.test' WHERE id=$1",
+				[project],
+			);
+			await client.query(
+				"INSERT INTO tenancy.project_domains(organization_id,project_id,hostname) VALUES($1,$2,'legacy.example.test')",
+				[org, project],
+			);
+			await client.query("COMMIT");
+		} finally {
+			await client.query("ROLLBACK");
+			client.release();
+		}
+		expect(
+			(await f.web.pool.query("SELECT * FROM tenancy.project_domains"))
+				.rowCount,
+		).toBe(0);
+		expect(
+			(
+				await f.web.pool.query(
+					"SELECT * FROM tenancy.website_delivery($1,'legacy.example.test','/')",
+					[project],
+				)
+			).rows,
+		).toEqual([{ workflow: null }]);
+	});
 	it.each([
 		{ precedingCount: 30, existing: "es", added: "fr" },
 		{ precedingCount: 31, existing: "fr", added: "de" },
@@ -648,7 +724,7 @@ describe("real PostgreSQL migration and runtime role boundary", () => {
 		expect(
 			(
 				await migration.query(
-					"SELECT to_jsonb(p) AS row FROM tenancy.projects p ORDER BY id",
+					"SELECT to_jsonb(p)-'primary_domain'-'domains_claimed' AS row FROM tenancy.projects p ORDER BY id",
 				)
 			).rows,
 		).toEqual(beforeProjects);
@@ -867,7 +943,7 @@ describe("real PostgreSQL migration and runtime role boundary", () => {
 					"SELECT count(*)::int AS count FROM drizzle.__drizzle_migrations",
 				)
 			).rows[0],
-		).toEqual({ count: 36 });
+		).toEqual({ count: 37 });
 	});
 	it("upgrades Phase 2 to resource tables while preserving tenant and identity history", async () => {
 		const f = await fixture();

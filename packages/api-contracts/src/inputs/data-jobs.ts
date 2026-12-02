@@ -10,6 +10,7 @@ export const bulkKind = z.enum([
 export const bulkMapping = z.strictObject({
 	name: z.string().min(1).max(100),
 	slug: z.string().min(1).max(100),
+	primaryDomain: z.string().min(1).max(100).optional(),
 	description: z.string().min(1).max(100).optional(),
 });
 /** Import references are required together; exports cannot carry import fields. */

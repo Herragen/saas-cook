@@ -76,6 +76,7 @@ describe("independent journal and deletion", () => {
 		const project = await f.resources.createProject(owner, org.id, {
 			name: "Keep shared content",
 			slug: `p-${randomUUID()}`,
+			primaryDomain: `p-${randomUUID()}.example.test`,
 			operationKey: randomUUID(),
 		});
 		const request = await service.request(departing, {

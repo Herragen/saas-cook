@@ -12,7 +12,8 @@
 			"!bun.lock",
 			"!spikes/phase0",
 			"!scripts/phase0",
-			"!docs/phase0"
+			"!docs/phase0",
+			"!packages/visual-dxp"
 		]
 	},
 	"formatter": { "enabled": true, "indentStyle": "tab" },

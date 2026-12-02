@@ -642,6 +642,88 @@ export const router = api.router({
 		),
 	},
 
+	pages: {
+		list: api.pages.list.handler(
+			({ context, input: { organizationId, ...input } }) =>
+				resourceOperation(
+					context,
+					organizationId,
+					{ mutate: false, serviceAccounts: false },
+					(runtime, actor) =>
+						runtime.resources.pages.list(actor, organizationId, input),
+				),
+		),
+		get: api.pages.get.handler(
+			({ context, input: { organizationId, ...input } }) =>
+				resourceOperation(
+					context,
+					organizationId,
+					{ mutate: false, serviceAccounts: false },
+					(runtime, actor) =>
+						runtime.resources.pages.get(actor, organizationId, input),
+				),
+		),
+		create: api.pages.create.handler(
+			({ context, input: { organizationId, ...input } }) =>
+				resourceOperation(
+					context,
+					organizationId,
+					{ mutate: true, serviceAccounts: false },
+					(runtime, actor) =>
+						runtime.resources.pages.create(actor, organizationId, input),
+				),
+		),
+		save: api.pages.save.handler(
+			({ context, input: { organizationId, ...input } }) =>
+				resourceOperation(
+					context,
+					organizationId,
+					{ mutate: true, serviceAccounts: false },
+					(runtime, actor) =>
+						runtime.resources.pages.save(actor, organizationId, input),
+				),
+		),
+		manage: api.pages.manage.handler(
+			({ context, input: { organizationId, ...input } }) =>
+				resourceOperation(
+					context,
+					organizationId,
+					{ mutate: true, serviceAccounts: false },
+					(runtime, actor) =>
+						runtime.resources.pages.manage(actor, organizationId, input),
+				),
+		),
+		publish: api.pages.publish.handler(
+			({ context, input: { organizationId, ...input } }) =>
+				resourceOperation(
+					context,
+					organizationId,
+					{ mutate: true, serviceAccounts: false },
+					(runtime, actor) =>
+						runtime.resources.pages.publish(actor, organizationId, input),
+				),
+		),
+		unpublish: api.pages.unpublish.handler(
+			({ context, input: { organizationId, ...input } }) =>
+				resourceOperation(
+					context,
+					organizationId,
+					{ mutate: true, serviceAccounts: false },
+					(runtime, actor) =>
+						runtime.resources.pages.unpublish(actor, organizationId, input),
+				),
+		),
+		delete: api.pages.delete.handler(
+			({ context, input: { organizationId, ...input } }) =>
+				resourceOperation(
+					context,
+					organizationId,
+					{ mutate: true, serviceAccounts: false },
+					(runtime, actor) =>
+						runtime.resources.pages.delete(actor, organizationId, input),
+				),
+		),
+	},
 	projects: {
 		list: api.projects.list.handler(
 			({ context, input: { organizationId, ...input } }) =>
@@ -651,6 +733,22 @@ export const router = api.router({
 					{ mutate: false, serviceAccounts: true },
 					(runtime, actor) =>
 						runtime.resources.listProjects(actor, organizationId, input),
+				),
+		),
+		domains: api.projects.domains.handler(
+			({ context, input: { organizationId, id } }) =>
+				resourceOperation(
+					context,
+					organizationId,
+					{ mutate: false, serviceAccounts: false },
+					(runtime, actor) =>
+						runtime.resources.getProjectDomains(actor, organizationId, id),
+				),
+		),
+		setDomains: api.projects.setDomains.handler(
+			({ context, input: { organizationId, ...input } }) =>
+				humanOperation(context, organizationId, (runtime, actor) =>
+					runtime.resources.updateProjectDomains(actor, organizationId, input),
 				),
 		),
 		get: api.projects.get.handler(

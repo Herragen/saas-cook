@@ -1,0 +1,32 @@
+.project-canvas-shell {
+	display: flex;
+	flex-direction: column;
+	min-height: 100dvh;
+}
+
+.project-canvas-toolbar {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0.75rem;
+	padding: 0.75rem 1rem;
+	border-bottom: 1px solid var(--border);
+}
+
+.project-canvas-status {
+	margin-inline-start: auto;
+	color: var(--muted-foreground);
+	font-size: 0.75rem;
+}
+
+.project-canvas-disclosure {
+	margin: 0;
+	padding: 0.4rem 1rem;
+	font-size: 0.875rem;
+	color: var(--muted-foreground);
+}
+
+.project-canvas-frame {
+	height: max(620px, calc(100dvh - 7rem));
+	min-width: 0;
+}

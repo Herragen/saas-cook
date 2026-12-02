@@ -4,6 +4,7 @@ import { createHmac, randomUUID } from "node:crypto";
 import { mkdir, writeFile } from "node:fs/promises";
 import { setTimeout as delay } from "node:timers/promises";
 import { promisify } from "node:util";
+import { bridgePath, runtimePath } from "../../apps/web/src/dxp/assets.mts";
 import { createTestFileStorage } from "../../packages/testing/src/file-storage";
 import { sourceFingerprint } from "./source-fingerprint";
 
@@ -408,11 +409,27 @@ try {
 		slug: `image-${randomUUID()}`,
 		operationKey: randomUUID(),
 	});
-	await post(`/api/v1/organizations/${organization.id}/projects`, {
-		name: "Image exported project",
-		slug: "image-exported",
-		operationKey: randomUUID(),
-	});
+	const project = await post(
+		`/api/v1/organizations/${organization.id}/projects`,
+		{
+			name: "Image exported project",
+			slug: "image-exported",
+			primaryDomain: "image.example.test",
+			operationKey: randomUUID(),
+		},
+	);
+	for (const path of [
+		runtimePath,
+		bridgePath,
+		`/dxp/projects/${project.id}/loader.js`,
+	]) {
+		const script = await fetch(new URL(path, origin));
+		assert.equal(script.status, 200, `Packaged script ${path}`);
+		assert.match(script.headers.get("content-type") ?? "", /javascript/);
+		assert((await script.text()).length > 100);
+	}
+	checks.push("visual-dxp-runtime-bridge-and-project-loader");
+
 	const job = await post("/api/v1/platform/bulkStart", {
 		organizationId: organization.id,
 		kind: "organization.export",

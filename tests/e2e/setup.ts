@@ -115,6 +115,10 @@ export default async function setup(config: FullConfig) {
 			});
 		}
 
+		const preview = new URL(baseURL);
+		preview.hostname =
+			preview.hostname === "localhost" ? "127.0.0.1" : "localhost";
+
 		server = spawn(
 			process.execPath,
 			["apps/web/.next/standalone/apps/web/server.js"],
@@ -127,6 +131,8 @@ export default async function setup(config: FullConfig) {
 					HOSTNAME: "127.0.0.1",
 					PORT: port,
 					APP_ORIGIN: baseURL,
+					PREVIEW_PROXY_ORIGIN: preview.origin,
+					PREVIEW_PROXY_SECRET: `synthetic-dxp-${installation.env.INSTALLATION_ID}`,
 					DEFAULT_LOCALE: "en",
 					DASHBOARD_DATA_ENABLED: String(readDashboardFeatures().data),
 					DATABASE_URL: installation.env.DATABASE_URL,

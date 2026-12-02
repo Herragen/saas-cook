@@ -1,12 +1,14 @@
 import type { ComponentProps } from "react";
 import { cn } from "./classes";
 
-/** Displays a compact label; variant selects a neutral, accent or success treatment, never authority. */
+/** Displays a compact status or descriptive label using the selected theme colors. */
 export function Badge({
 	className,
 	variant = "neutral",
 	...props
-}: ComponentProps<"span"> & { variant?: "neutral" | "accent" | "success" }) {
+}: ComponentProps<"span"> & {
+	variant?: "neutral" | "accent" | "success" | "warning";
+}) {
 	return (
 		<span
 			data-slot="badge"
@@ -17,6 +19,8 @@ export function Badge({
 					accent: "border-transparent bg-accent text-accent-foreground",
 					success:
 						"border-transparent bg-success-surface text-success-foreground",
+					warning:
+						"border-transparent bg-warning-surface text-warning-foreground",
 				}[variant],
 				className,
 			)}

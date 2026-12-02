@@ -150,6 +150,7 @@ describe.each(["rbac", "openfga"] as const)(
 			const command = {
 				name: "Create only",
 				slug: "create-only",
+				primaryDomain: "create-only.example.test",
 				operationKey: randomUUID(),
 			};
 			const project = await f.resources.createProject(actor, f.org, command);
@@ -226,6 +227,7 @@ describe.each(["rbac", "openfga"] as const)(
 			const humanProject = await f.resources.createProject(f.owner, f.org, {
 				name: "Private",
 				slug: "private",
+				primaryDomain: "private.example.test",
 				operationKey: randomUUID(),
 			});
 			await expect(
@@ -234,6 +236,7 @@ describe.each(["rbac", "openfga"] as const)(
 			const own = await f.resources.createProject(actor, f.org, {
 				name: "Machine",
 				slug: "machine",
+				primaryDomain: "machine.example.test",
 				operationKey: randomUUID(),
 			});
 			expect(
@@ -269,6 +272,7 @@ describe.each(["rbac", "openfga"] as const)(
 			const project = await f.resources.createProject(actor, f.org, {
 				name: "Machine",
 				slug: "machine",
+				primaryDomain: "machine.example.test",
 				operationKey: randomUUID(),
 			});
 			const other = (await f.organization(f.owner)).id;
@@ -311,7 +315,12 @@ describe.each(["rbac", "openfga"] as const)(
 				f.resources.createProject(
 					{ ...actor, scopes: ["project:create"] },
 					f.org,
-					{ name: "No", slug: "no", operationKey: randomUUID() },
+					{
+						name: "No",
+						slug: "no",
+						primaryDomain: "no.example.test",
+						operationKey: randomUUID(),
+					},
 				),
 			).rejects.toThrow();
 			const restricted = await f.keys.createAccount(f.owner, f.org, {
@@ -329,7 +338,12 @@ describe.each(["rbac", "openfga"] as const)(
 				f.resources.createProject(
 					await f.keys.authenticate(f.org, limited.secret),
 					f.org,
-					{ name: "No", slug: "no", operationKey: randomUUID() },
+					{
+						name: "No",
+						slug: "no",
+						primaryDomain: "no.example.test",
+						operationKey: randomUUID(),
+					},
 				),
 			).rejects.toThrow();
 			await f.app.query(
@@ -383,6 +397,7 @@ describe.each(["rbac", "openfga"] as const)(
 				f.resources.createProject(actor, f.org, {
 					name: "No",
 					slug: "no",
+					primaryDomain: "no.example.test",
 					operationKey: randomUUID(),
 				}),
 			).rejects.toThrow();

@@ -1,4 +1,4 @@
-import { spawn } from "node:child_process";
+import { spawn, spawnSync } from "node:child_process";
 import { readServeEnv } from "@saas-cook/config/server";
 
 const env = { ...process.env };
@@ -14,6 +14,12 @@ delete webEnv.SMTP_PASSWORD;
 const workerEnv = { ...env };
 delete workerEnv.DATABASE_URL;
 delete workerEnv.IDENTITY_DATABASE_URL;
+const assets = spawnSync(process.execPath, ["scripts/build-dxp.mjs"], {
+	cwd: "apps/web",
+	stdio: "inherit",
+	env: webEnv,
+});
+if (assets.status !== 0) process.exit(assets.status ?? 1);
 const children = [
 	spawn(
 		process.execPath,

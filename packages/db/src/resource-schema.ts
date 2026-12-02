@@ -1,15 +1,19 @@
 // Reviewed Phase 3 schema; SQL migration additionally forces RLS and restricts runtime privileges.
 import { sql } from "drizzle-orm";
 import {
+	boolean,
 	check,
+	customType,
 	foreignKey,
 	index,
 	integer,
+	jsonb,
 	pgPolicy,
 	primaryKey,
 	text,
 	timestamp,
 	unique,
+	uniqueIndex,
 	uuid,
 } from "drizzle-orm/pg-core";
 import { memberships, organizations, teams, tenancy } from "./tenancy-schema";
@@ -120,6 +124,10 @@ export const projects = tenancy
 			name: text().notNull(),
 			slug: text().notNull(),
 			description: text().notNull().default(""),
+			primaryDomain: text("primary_domain"),
+			domainsClaimed: boolean("domains_claimed")
+				.notNull()
+				.generatedAlwaysAs(sql`deleted_at IS NULL`),
 			status: text().notNull().default("active"),
 			ownerMembershipId: uuid("owner_membership_id"),
 			version: integer().notNull().default(1),
@@ -128,6 +136,11 @@ export const projects = tenancy
 		},
 		(t) => [
 			unique("projects_org_id").on(t.organizationId, t.id),
+			unique("projects_org_id_domains_claimed").on(
+				t.organizationId,
+				t.id,
+				t.domainsClaimed,
+			),
 			index("projects_search_name")
 				.using("gin", sql`to_tsvector('simple',name)`)
 				.where(sql`deleted_at IS NULL`),
@@ -302,6 +315,119 @@ export const capacityReservations = tenancy
 			check(
 				"capacity_reservations_state",
 				sql`state IN ('reserved','committed','released','expired')`,
+			),
+			...policies(),
+		],
+	)
+	.enableRLS();
+
+export const projectDomains = tenancy
+	.table(
+		"project_domains",
+		{
+			organizationId: uuid("organization_id").notNull(),
+			projectId: uuid("project_id").notNull(),
+			hostname: text().notNull(),
+			claimed: boolean().notNull().default(true),
+		},
+		(t) => [
+			primaryKey({ columns: [t.organizationId, t.projectId, t.hostname] }),
+			uniqueIndex("project_domains_claimed_hostname")
+				.on(t.organizationId, t.hostname)
+				.where(sql`${t.claimed}`),
+			foreignKey({
+				name: "project_domains_project_claim_state",
+				columns: [t.organizationId, t.projectId, t.claimed],
+				foreignColumns: [
+					projects.organizationId,
+					projects.id,
+					projects.domainsClaimed,
+				],
+			})
+				.onDelete("cascade")
+				.onUpdate("cascade"),
+			check(
+				"project_domains_hostname",
+				sql`length(hostname) <= 253 AND hostname ~ '^[a-z0-9]([a-z0-9-]*[a-z0-9])?([.][a-z0-9]([a-z0-9-]*[a-z0-9])?)+$'`,
+			),
+			...policies(),
+		],
+	)
+	.enableRLS();
+
+const bytea = customType<{ data: Buffer }>({ dataType: () => "bytea" });
+
+export const projectPages = tenancy
+	.table(
+		"project_pages",
+		{
+			id: uuid().primaryKey(),
+			organizationId: uuid("organization_id").notNull(),
+			projectId: uuid("project_id").notNull(),
+			draftPath: text("draft_path").notNull(),
+			draft: jsonb().notNull(),
+			livePath: text("live_path"),
+			live: jsonb(),
+			publishedDraftDigest: bytea("published_draft_digest"),
+			draftChangedAfterPublish: boolean("draft_changed_after_publish")
+				.notNull()
+				.default(false),
+			status: text().notNull().default("active"),
+			includeSubpages: boolean("include_subpages").notNull().default(false),
+			version: integer().notNull().default(1),
+			...dates(),
+		},
+		(t) => [
+			unique("project_pages_org_project_id").on(
+				t.organizationId,
+				t.projectId,
+				t.id,
+			),
+			foreignKey({
+				columns: [t.organizationId, t.projectId],
+				foreignColumns: [projects.organizationId, projects.id],
+			}).onDelete("cascade"),
+			check(
+				"project_pages_live_pair",
+				sql`live IS NULL OR live_path IS NOT NULL`,
+			),
+			check("project_pages_version", sql`version > 0`),
+			check(
+				"project_pages_status",
+				sql`status IN ('active','inactive','archived')`,
+			),
+			...policies(),
+		],
+	)
+	.enableRLS();
+
+export const projectPagePaths = tenancy
+	.table(
+		"project_page_paths",
+		{
+			organizationId: uuid("organization_id").notNull(),
+			projectId: uuid("project_id").notNull(),
+			pageId: uuid("page_id").notNull(),
+			path: text().notNull(),
+		},
+		(t) => [
+			primaryKey({ columns: [t.organizationId, t.projectId, t.path] }),
+			index("project_page_paths_page").on(
+				t.organizationId,
+				t.projectId,
+				t.pageId,
+			),
+			foreignKey({
+				columns: [t.organizationId, t.projectId, t.pageId],
+				foreignColumns: [
+					projectPages.organizationId,
+					projectPages.projectId,
+					projectPages.id,
+				],
+			}).onDelete("cascade"),
+			check(
+				"project_page_paths_normalized",
+				sql`length(path) <= 2048 AND (path = '/' OR (path ~ '^/[^/]' AND right(path, 1) <> '/')) AND path !~ '[?#]'`,
 			),
 			...policies(),
 		],

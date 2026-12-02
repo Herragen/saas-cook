@@ -1,0 +1,823 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Atelier — Objects for everyday living</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      html {
+        scroll-behavior: smooth;
+      }
+      body {
+        margin: 0;
+        background: #f8f6f1;
+        color: #353b32;
+        font-family: Arial, Helvetica, sans-serif;
+      }
+      a {
+        color: inherit;
+        text-decoration: none;
+      }
+      button,
+      input {
+        font: inherit;
+      }
+      button,
+      a {
+        cursor: pointer;
+      }
+      .announcement {
+        background: #e7e9df;
+        text-align: center;
+        padding: 9px 20px;
+        font-size: 9px;
+        letter-spacing: 1.15px;
+        color: #727969;
+      }
+      header {
+        height: 80px;
+        margin: 0 7%;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        border-bottom: 1px solid #dfdfd5;
+      }
+      .logo {
+        font-family: Georgia, serif;
+        font-size: 29px;
+        font-weight: 500;
+        letter-spacing: -1px;
+      }
+      .logo span {
+        font-size: 11px;
+        vertical-align: top;
+        margin-left: 3px;
+      }
+      nav {
+        display: flex;
+        gap: 25px;
+        font-size: 10px;
+        color: #727668;
+      }
+      .nav-icons {
+        display: flex;
+        gap: 18px;
+        align-items: center;
+        color: #626b59;
+      }
+      .nav-icons svg {
+        width: 16px;
+        height: 16px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1.3;
+      }
+      .hero {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 5%;
+        padding: 48px 7% 42px;
+        align-items: center;
+      }
+      .eyebrow {
+        font-size: 8px;
+        letter-spacing: 2px;
+        color: #909781;
+        text-transform: uppercase;
+        margin: 0 0 18px;
+      }
+      .hero h1 {
+        font:
+          46px / 1.08 Georgia,
+          serif;
+        letter-spacing: -1.9px;
+        max-width: 400px;
+        margin: 0 0 22px;
+        font-weight: 400;
+      }
+      .hero h1 em {
+        font-weight: 400;
+        color: #777f66;
+      }
+      .hero p.description {
+        max-width: 300px;
+        font-size: 11px;
+        line-height: 1.9;
+        color: #939788;
+        margin: 0 0 27px;
+      }
+      .shop-button {
+        display: inline-flex;
+        align-items: center;
+        gap: 34px;
+        background: #697856;
+        color: #fff;
+        padding: 13px 18px;
+        font-size: 10px;
+        border: 0;
+        border-radius: 2px;
+      }
+      .shop-button svg {
+        width: 13px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1.5;
+      }
+      /* Used by the bounded CTA attention preset; no animation or layout shift. */
+      .dxp-cta-attention {
+        outline: 3px solid #697856;
+        outline-offset: 6px;
+      }
+      .hero-art {
+        position: relative;
+        min-height: 325px;
+        border-radius: 2px;
+        overflow: hidden;
+      }
+      .art-caption {
+        position: absolute;
+        bottom: 16px;
+        left: 20px;
+        right: 20px;
+        display: flex;
+        justify-content: space-between;
+        font-size: 8px;
+        color: #92907c;
+        letter-spacing: 0.3px;
+      }
+      .hero-art img {
+        object-fit: fill;
+        position: absolute;
+        width: 100%;
+        height: 100%;
+      }
+      .values {
+        display: flex;
+        align-items: center;
+        justify-content: space-around;
+        margin: 0 7%;
+        padding: 20px 0;
+        border-top: 1px solid #dedfd4;
+        border-bottom: 1px solid #dedfd4;
+        gap: 20px;
+        font-size: 9px;
+        letter-spacing: 0.1px;
+        color: #8e9682;
+      }
+      .values span {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .values svg {
+        width: 14px;
+        height: 14px;
+        fill: none;
+        stroke: #839174;
+        stroke-width: 1.3;
+      }
+      .collection {
+        margin: 36px 7%;
+      }
+      .section-heading {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        margin-bottom: 20px;
+      }
+      .section-heading h2 {
+        font:
+          25px Georgia,
+          serif;
+        letter-spacing: -0.4px;
+        margin: 0;
+      }
+      .section-heading a {
+        font-size: 9px;
+        color: #8d957e;
+        text-decoration: underline;
+        text-underline-offset: 4px;
+      }
+      .products {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 18px;
+      }
+      .product-image {
+        height: 180px;
+        position: relative;
+        display: grid;
+        place-items: center;
+        overflow: hidden;
+      }
+      .product-image img {
+        object-fit: fill;
+        width: 100%;
+        height: 100%;
+      }
+      .product-badge {
+        position: absolute;
+        top: 10px;
+        left: 10px;
+        font-size: 7px;
+        background: #faf9f3;
+        padding: 5px 7px;
+        color: #8a917d;
+      }
+      .product-info {
+        display: flex;
+        justify-content: space-between;
+        align-items: start;
+        padding-top: 11px;
+      }
+      .product-info h3 {
+        font-size: 10px;
+        font-weight: 400;
+        margin: 0 0 5px;
+      }
+      .product-info p {
+        margin: 0;
+        font-size: 8px;
+        color: #9a9e91;
+      }
+      .product-info span {
+        font-size: 9px;
+        color: #828976;
+      }
+      #newsletter {
+        background: #e9ecdf;
+        margin-top: 38px;
+        padding: 36px 7%;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 30px;
+      }
+      #newsletter h2 {
+        font:
+          25px Georgia,
+          serif;
+        letter-spacing: -0.3px;
+        margin: 0 0 9px;
+      }
+      #newsletter p {
+        font-size: 10px;
+        color: #8a937d;
+        margin: 0;
+      }
+      #newsletter form {
+        display: flex;
+        border-bottom: 1px solid #a6af97;
+        padding: 9px 0;
+        gap: 30px;
+        min-width: 260px;
+      }
+      #newsletter input {
+        background: none;
+        border: 0;
+        min-width: 0;
+        flex: 1;
+        font-size: 10px;
+        color: #647052;
+        outline: none;
+      }
+      #newsletter input::placeholder {
+        color: #929d81;
+      }
+      #newsletter button {
+        background: none;
+        border: 0;
+        color: #72825e;
+        font-size: 15px;
+      }
+      footer {
+        margin: 0 7%;
+        padding: 23px 0;
+        display: flex;
+        justify-content: space-between;
+        font-size: 8px;
+        color: #9ba08f;
+      }
+      footer .logo {
+        font-size: 18px;
+        color: #7c856e;
+      }
+      .support-chat {
+        display: none;
+        position: fixed;
+        right: 20px;
+        bottom: 20px;
+        z-index: 1000;
+        width: min(360px, calc(100vw - 40px));
+        flex-direction: column;
+        align-items: flex-end;
+        gap: 12px;
+        font-size: 14px;
+        line-height: 1.5;
+      }
+      .support-chat.dxp-support-visible {
+        display: flex;
+      }
+      .support-chat button:focus-visible,
+      .support-chat input:focus-visible {
+        outline: 3px solid #697856;
+        outline-offset: 3px;
+      }
+      .support-chat-launcher {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 0;
+        border: 0;
+        background: transparent;
+        color: #353b32;
+        text-align: left;
+      }
+      .support-chat-invitation {
+        padding: 14px 18px;
+        border: 1px solid #dedfd4;
+        border-radius: 16px 16px 4px 16px;
+        background: #fffdf8;
+        box-shadow: 0 8px 28px #353b3214;
+      }
+      .support-chat-icon {
+        display: grid;
+        place-items: center;
+        flex-shrink: 0;
+        width: 56px;
+        height: 56px;
+        border-radius: 50%;
+        background: #697856;
+        color: white;
+        box-shadow: 0 8px 28px #353b3226;
+      }
+      .support-chat-icon svg {
+        width: 26px;
+        height: 26px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1.6;
+      }
+      .support-chat-launcher[aria-expanded='true'] .support-chat-invitation {
+        display: none;
+      }
+      .support-chat-panel {
+        width: 100%;
+        max-height: calc(100dvh - 108px);
+        overflow: auto;
+        border: 1px solid #dedfd4;
+        border-radius: 18px;
+        background: #fffdf8;
+        box-shadow: 0 12px 44px #353b3226;
+      }
+      .support-chat-heading {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 18px 20px;
+        background: #e9ecdf;
+      }
+      #support-chat-title {
+        margin: 0;
+        font:
+          24px Georgia,
+          serif;
+      }
+      .support-chat-close {
+        width: 36px;
+        height: 36px;
+        border: 0;
+        border-radius: 50%;
+        background: #fffdf8;
+        color: #353b32;
+        font-size: 24px;
+      }
+      .support-chat-disclaimer {
+        margin: 0;
+        padding: 14px 20px;
+        border-bottom: 1px solid #dedfd4;
+        color: #626b59;
+        font-size: 12px;
+      }
+      .support-chat-messages {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        max-height: 240px;
+        overflow-y: auto;
+        padding: 20px;
+      }
+      .support-chat-message {
+        align-self: flex-start;
+        max-width: 90%;
+        margin: 0;
+        padding: 12px 14px;
+        border-radius: 12px 12px 12px 2px;
+        background: #eef0e7;
+        overflow-wrap: anywhere;
+      }
+      .support-chat-message strong {
+        display: block;
+        margin-bottom: 4px;
+        font-size: 11px;
+      }
+      .support-chat-message.is-visitor {
+        align-self: flex-end;
+        border-radius: 12px 12px 2px 12px;
+        background: #697856;
+        color: white;
+      }
+      .support-chat-form {
+        display: flex;
+        gap: 8px;
+        padding: 16px;
+        border-top: 1px solid #dedfd4;
+      }
+      #support-chat-input {
+        width: 100%;
+        min-width: 0;
+        padding: 10px;
+        border: 1px solid #b8bfac;
+        border-radius: 8px;
+        background: white;
+        color: #353b32;
+      }
+      #support-chat-form button {
+        border: 0;
+        border-radius: 8px;
+        padding: 10px 14px;
+        background: #697856;
+        color: white;
+      }
+      @media (max-width: 600px) {
+        header {
+          height: 62px;
+          margin: 0 6%;
+        }
+        nav {
+          gap: 12px;
+          font-size: 9px;
+        }
+        .nav-icons {
+          display: none;
+        }
+        .hero {
+          padding: 30px 6%;
+          gap: 20px;
+        }
+        .hero h1 {
+          font-size: 31px;
+        }
+        .hero p.description {
+          font-size: 10px;
+        }
+        .hero-art {
+          min-height: 270px;
+        }
+        .eyebrow {
+          font-size: 7px;
+          letter-spacing: 1px;
+        }
+        .values {
+          font-size: 7px;
+          gap: 8px;
+        }
+        .values svg {
+          display: none;
+        }
+        .products {
+          gap: 10px;
+        }
+        .product-image {
+          height: 140px;
+        }
+        .product-info {
+          gap: 8px;
+        }
+        .product-info h3 {
+          font-size: 9px;
+        }
+        .collection {
+          margin: 28px 6%;
+        }
+        #newsletter {
+          padding: 25px 6%;
+          flex-direction: column;
+          align-items: stretch;
+          gap: 20px;
+        }
+      }
+    </style>
+  </head>
+  <body id="top">
+    <div class="announcement">
+      Thoughtfully made. Meant to stay. &nbsp; Complimentary shipping on orders over €75.
+    </div>
+    <header>
+      <a class="logo" href="#top" aria-label="Atelier home">atelier<span>®</span></a>
+      <nav aria-label="Main navigation">
+        <a href="#collection">Shop all</a><a href="#collection">New arrivals</a
+        ><a href="#newsletter">Our story</a>
+      </nav>
+      <div class="nav-icons">
+        <svg aria-label="Search" viewBox="0 0 20 20">
+          <circle cx="8" cy="8" r="5.5" />
+          <path d="m12 12 5 5" />
+        </svg><svg aria-label="Shopping bag" viewBox="0 0 20 20">
+          <path d="M4 6h12l1 12H3L4 6Z M7 7V5a3 3 0 0 1 6 0v2" />
+        </svg>
+      </div>
+    </header>
+    <main>
+      <section class="hero" aria-label="Spring collection">
+        <div>
+          <p class="eyebrow">A little slower. A little simpler.</p>
+          <h1>Good things.<br />For <em>everyday</em><br />living.</h1>
+          <p class="description">
+            Considered objects for the moments in between. Natural materials, honest craft, and a
+            quieter kind of beautiful.
+          </p>
+          <button id="shop-now" class="shop-button" type="button">
+            Explore the collection
+            <svg viewBox="0 0 18 18" aria-hidden="true"><path d="M2 9h13m-5-5 5 5-5 5" /></svg>
+          </button>
+        </div>
+        <div class="hero-art">
+          <img
+            src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxMDAlIiBoZWlnaHQ9IjEwMCUiPjxyZWN0IHdpZHRoPSIxMDAlIiBoZWlnaHQ9IjEwMCUiIGZpbGw9IiNlYWU1ZGEiLz48c3ZnIHdpZHRoPSIxMDAlIiBoZWlnaHQ9IjEwMCUiIHZpZXdCb3g9IjAgMCA0MDAgMzgwIiBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJub25lIj48cGF0aCBkPSJNMjQ5IDBINTA5TDM3MSAzODBIMTExWiIgZmlsbD0iI2UzZGRkMCIvPjwvc3ZnPjxzdmcgd2lkdGg9IjEwMCUiIGhlaWdodD0iMTAwJSIgdmlld0JveD0iMCAwIDQwMCAzODAiPgogICAgICAgICAgICA8ZGVmcz4KICAgICAgICAgICAgICA8bGluZWFyR3JhZGllbnQgaWQ9InZhc2UiIHgxPSIwIiB4Mj0iMSI+CiAgICAgICAgICAgICAgICA8c3RvcCBzdG9wLWNvbG9yPSIjYThhNDkwIiAvPgogICAgICAgICAgICAgICAgPHN0b3Agb2Zmc2V0PSIuNCIgc3RvcC1jb2xvcj0iI2QwY2JiNSIgLz4KICAgICAgICAgICAgICAgIDxzdG9wIG9mZnNldD0iLjcyIiBzdG9wLWNvbG9yPSIjYzViZWE2IiAvPgogICAgICAgICAgICAgICAgPHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjYTM5YzgzIiAvPgogICAgICAgICAgICAgIDwvbGluZWFyR3JhZGllbnQ+CiAgICAgICAgICAgICAgPGxpbmVhckdyYWRpZW50IGlkPSJjdXAiIHgxPSIwIiB4Mj0iMSI+CiAgICAgICAgICAgICAgICA8c3RvcCBzdG9wLWNvbG9yPSIjYjg5ZTgzIiAvPgogICAgICAgICAgICAgICAgPHN0b3Agb2Zmc2V0PSIuNSIgc3RvcC1jb2xvcj0iI2RlYzZhNiIgLz4KICAgICAgICAgICAgICAgIDxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iI2M0YTg4NiIgLz4KICAgICAgICAgICAgICA8L2xpbmVhckdyYWRpZW50PgogICAgICAgICAgICAgIDxmaWx0ZXIgaWQ9ImJsdXIiPjxmZUdhdXNzaWFuQmx1ciBzdGREZXZpYXRpb249IjkiIC8+PC9maWx0ZXI+CiAgICAgICAgICAgIDwvZGVmcz4KICAgICAgICAgICAgPGVsbGlwc2UKICAgICAgICAgICAgICBjeD0iMjE2IgogICAgICAgICAgICAgIGN5PSIzMDciCiAgICAgICAgICAgICAgcng9IjEyOCIKICAgICAgICAgICAgICByeT0iMTYiCiAgICAgICAgICAgICAgZmlsbD0iI2FkYTU4OSIKICAgICAgICAgICAgICBvcGFjaXR5PSIuMjgiCiAgICAgICAgICAgICAgZmlsdGVyPSJ1cmwoI2JsdXIpIgogICAgICAgICAgICAvPgogICAgICAgICAgICA8cGF0aAogICAgICAgICAgICAgIGQ9Ik0xMzIgMTIzYzAtMTEgOC0xNyAyMC0xN2g1NGMxMSAwIDE5IDcgMTkgMTdsLTUgMzljMyAyNyAzNCA0OSAzNCA5MSAwIDI4LTE5IDUwLTY5IDUwcy03MC0yMi03MC01MGMwLTQzIDI5LTY0IDMxLTkxbC0xNC0zOVoiCiAgICAgICAgICAgICAgZmlsbD0idXJsKCN2YXNlKSIKICAgICAgICAgICAgLz4KICAgICAgICAgICAgPGVsbGlwc2UgY3g9IjE3OCIgY3k9IjExMSIgcng9IjM4IiByeT0iOSIgZmlsbD0iI2FkYTc5MSIgLz4KICAgICAgICAgICAgPGVsbGlwc2UgY3g9IjE3OCIgY3k9IjExMSIgcng9IjI3IiByeT0iNSIgZmlsbD0iIzgxN2Y2YSIgLz4KICAgICAgICAgICAgPHBhdGgKICAgICAgICAgICAgICBkPSJNMTczIDExMWMxMi0zNCAyNC02MiA0Ni04N00xNzUgOThjLTUtMjktMTItNDQtMjctNjBNMTk5IDUzYzIxIDQgMzItMSA0My0xMCIKICAgICAgICAgICAgICBzdHJva2U9IiM3NzgwNjUiCiAgICAgICAgICAgICAgc3Ryb2tlLXdpZHRoPSIyLjQiCiAgICAgICAgICAgICAgZmlsbD0ibm9uZSIKICAgICAgICAgICAgLz4KICAgICAgICAgICAgPHBhdGgKICAgICAgICAgICAgICBkPSJNMTg4IDgwYy0yLTIxLTEyLTMxLTIxLTM0LTMgMTcgNyAzMiAyMSAzNE0yMDQgNDljMi0xOCAxMi0yOSAyMS0zMyAxIDE4LTcgMzAtMjEgMzNNMTYwIDU4Yy0xOS00LTI5LTE2LTMwLTMwIDE5IDMgMjggMTQgMzAgMzBNMjE5IDUxYzE0LTEzIDI5LTEzIDQwLTYtMTIgMTMtMjcgMTUtNDAgNiIKICAgICAgICAgICAgICBmaWxsPSIjODc5MTc2IgogICAgICAgICAgICAvPgogICAgICAgICAgICA8cGF0aAogICAgICAgICAgICAgIGQ9Ik0yNzkgMjM4aDEzYzI2IDAgMjggNDMgMyA0M2gtMTEiCiAgICAgICAgICAgICAgZmlsbD0ibm9uZSIKICAgICAgICAgICAgICBzdHJva2U9IiNjN2FjOGQiCiAgICAgICAgICAgICAgc3Ryb2tlLXdpZHRoPSIxMiIKICAgICAgICAgICAgLz4KICAgICAgICAgICAgPHBhdGggZD0iTTI0MCAyMjZoNDlsLTQgNjFjLTEgMTMtMTAgMTktMjIgMTlzLTIyLTctMjMtMjBsLTQtNTRaIiBmaWxsPSJ1cmwoI2N1cCkiIC8+CiAgICAgICAgICAgIDxlbGxpcHNlIGN4PSIyNjIiIGN5PSIyMjgiIHJ4PSIyNyIgcnk9IjgiIGZpbGw9IiNkY2M1YTgiIC8+CiAgICAgICAgICAgIDxlbGxpcHNlIGN4PSIyNjIiIGN5PSIyMjgiIHJ4PSIyMCIgcnk9IjQiIGZpbGw9IiNhNDhkNzMiIC8+CiAgICAgICAgICA8L3N2Zz48L3N2Zz4="
+            alt="Sculptural ceramic vase and cup in soft natural light"
+          />
+          <div class="art-caption"><span>THE EVERYDAY COLLECTION</span><span>01 / 03</span></div>
+        </div>
+      </section>
+      <div class="values">
+        <span
+          ><svg viewBox="0 0 18 18" aria-hidden="true">
+            <path d="M4 15C0 6 8 2 15 2c0 9-4 14-11 13Zm0 0 7-8" />
+          </svg>
+          Responsibly sourced</span
+        ><span
+          ><svg viewBox="0 0 18 18" aria-hidden="true">
+            <path d="m9 1 2.5 5 5.5 1-4 4 1 6-5-3-5 3 1-6-4-4 5.5-1Z" />
+          </svg>
+          Made to be kept</span
+        ><span
+          ><svg viewBox="0 0 18 18" aria-hidden="true">
+            <path d="M2 5h10v9H2zM12 8h3l2 3v3h-5" />
+            <circle cx="5" cy="15" r="1.5" />
+            <circle cx="14" cy="15" r="1.5" />
+          </svg>
+          A thoughtful delivery</span
+        >
+      </div>
+      <section id="collection" class="collection">
+        <div class="section-heading">
+          <h2>Objects with a little soul.</h2>
+          <a href="#newsletter">Discover all objects ↗</a>
+        </div>
+        <div class="products">
+          <article class="product" data-testid="stoneware-vase">
+            <div class="product-image">
+              <span class="product-badge">THE EVERYDAY EDIT</span>
+              <img
+                src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxMDAlIiBoZWlnaHQ9IjEwMCUiPjxyZWN0IHdpZHRoPSIxMDAlIiBoZWlnaHQ9IjEwMCUiIGZpbGw9IiNlYWU3ZGUiLz48c3ZnIHg9IjEyLjUlIiB5PSI3LjUlIiB3aWR0aD0iNzUlIiBoZWlnaHQ9Ijg1JSIgdmlld0JveD0iMCAwIDE4MCAxODAiPgogICAgICAgICAgICAgICAgPGVsbGlwc2UgY3g9IjkwIiBjeT0iMTU4IiByeD0iNDMiIHJ5PSI3IiBmaWxsPSIjYjVhZDk5MmUiIC8+CiAgICAgICAgICAgICAgICA8cGF0aAogICAgICAgICAgICAgICAgICBkPSJNNzMgMjhoMzRsLTQgMzZjMCAxMyAyNCAzNCAyNCA1NyAwIDI2LTEzIDM1LTM3IDM1cy0zOC0xMC0zOC0zNWMwLTIzIDI0LTQ0IDI0LTU3WiIKICAgICAgICAgICAgICAgICAgZmlsbD0iI2JjYjlhMyIKICAgICAgICAgICAgICAgIC8+CiAgICAgICAgICAgICAgICA8ZWxsaXBzZSBjeD0iOTAiIGN5PSIyOCIgcng9IjE3IiByeT0iNSIgZmlsbD0iI2EwOWY4OCIgLz4KICAgICAgICAgICAgICAgIDxwYXRoCiAgICAgICAgICAgICAgICAgIGQ9Ik02NCAxMjFjLTEtMjEgMjMtNDUgMjEtODMiCiAgICAgICAgICAgICAgICAgIHN0cm9rZT0iI2QyY2ZiYyIKICAgICAgICAgICAgICAgICAgc3Ryb2tlLXdpZHRoPSI5IgogICAgICAgICAgICAgICAgICBvcGFjaXR5PSIuNCIKICAgICAgICAgICAgICAgICAgZmlsbD0ibm9uZSIKICAgICAgICAgICAgICAgIC8+CiAgICAgICAgICAgICAgPC9zdmc+PC9zdmc+"
+                alt="Stoneware vase"
+              />
+            </div>
+            <div class="product-info">
+              <div>
+                <h3>The everyday vase</h3>
+                <p>Stoneware · Sand</p>
+              </div>
+              <span>€38</span>
+            </div>
+          </article>
+          <article class="product" data-testid="linen-throw">
+            <div class="product-image">
+              <img
+                src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxMDAlIiBoZWlnaHQ9IjEwMCUiPjxyZWN0IHdpZHRoPSIxMDAlIiBoZWlnaHQ9IjEwMCUiIGZpbGw9IiNlNWU4ZGYiLz48c3ZnIHg9IjEyLjUlIiB5PSI3LjUlIiB3aWR0aD0iNzUlIiBoZWlnaHQ9Ijg1JSIgdmlld0JveD0iMCAwIDE4MCAxODAiPgogICAgICAgICAgICAgICAgPHBhdGggZD0ibTMxIDUzIDEwOC0xMiAxOSA5NC0xMDggMTZaIiBmaWxsPSIjYWJiMzlhIiAvPgogICAgICAgICAgICAgICAgPHBhdGggZD0ibTMxIDUzIDEwOC0xMiA0IDIwTDM1IDc1WiIgZmlsbD0iI2MxYzdiMCIgLz4KICAgICAgICAgICAgICAgIDxwYXRoCiAgICAgICAgICAgICAgICAgIGQ9Im0zNiA4MCAxMDgtMTJtLTEwNCAyOCAxMDgtMTJNNDMgMTEybDEwOC0xMk00NyAxMjhsMTA4LTEyIgogICAgICAgICAgICAgICAgICBzdHJva2U9IiNjY2QxYzAiCiAgICAgICAgICAgICAgICAgIHN0cm9rZS13aWR0aD0iMSIKICAgICAgICAgICAgICAgIC8+CiAgICAgICAgICAgICAgICA8cGF0aAogICAgICAgICAgICAgICAgICBkPSJtNTMgMTUwLTIgOW0xMS0xMC0yIDltMTEtMTAtMiA5bTExLTEwLTIgOW0xMS0xMC0yIDltMTEtMTAtMiA5bTExLTEwLTIgOW0xMS0xMC0yIDltMTEtMTAtMiA5bTExLTEwLTIgOSIKICAgICAgICAgICAgICAgICAgc3Ryb2tlPSIjYWJiMzlhIgogICAgICAgICAgICAgICAgICBzdHJva2Utd2lkdGg9IjIiCiAgICAgICAgICAgICAgICAvPgogICAgICAgICAgICAgIDwvc3ZnPjwvc3ZnPg=="
+                alt="Linen throw"
+              />
+            </div>
+            <div class="product-info">
+              <div>
+                <h3>Soft mornings throw</h3>
+                <p>Belgian linen · Sage</p>
+              </div>
+              <span>€89</span>
+            </div>
+          </article>
+          <article class="product" data-testid="ceramic-cup">
+            <div class="product-image">
+              <img
+                src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxMDAlIiBoZWlnaHQ9IjEwMCUiPjxyZWN0IHdpZHRoPSIxMDAlIiBoZWlnaHQ9IjEwMCUiIGZpbGw9IiNlY2U0ZDgiLz48c3ZnIHg9IjEyLjUlIiB5PSI3LjUlIiB3aWR0aD0iNzUlIiBoZWlnaHQ9Ijg1JSIgdmlld0JveD0iMCAwIDE4MCAxODAiPgogICAgICAgICAgICAgICAgPGVsbGlwc2UgY3g9Ijg3IiBjeT0iMTUwIiByeD0iNDkiIHJ5PSI3IiBmaWxsPSIjYTU4ZTZiMjEiIC8+CiAgICAgICAgICAgICAgICA8cGF0aAogICAgICAgICAgICAgICAgICBkPSJNMTIwIDY1aDExYzI4IDAgMjggNDkgMyA0OWgtMTAiCiAgICAgICAgICAgICAgICAgIGZpbGw9Im5vbmUiCiAgICAgICAgICAgICAgICAgIHN0cm9rZT0iI2I3OWQ3ZCIKICAgICAgICAgICAgICAgICAgc3Ryb2tlLXdpZHRoPSIxMiIKICAgICAgICAgICAgICAgIC8+CiAgICAgICAgICAgICAgICA8cGF0aCBkPSJNNDcgNTVoNzlsLTUgNzZjLTEgMTQtMTUgMjAtMzUgMjBzLTMyLTktMzMtMjNaIiBmaWxsPSIjY2ZiOTk5IiAvPgogICAgICAgICAgICAgICAgPHBhdGgKICAgICAgICAgICAgICAgICAgZD0ibTU4IDY2IDQgNjJjMSAxMCA4IDEzIDE2IDEzIgogICAgICAgICAgICAgICAgICBzdHJva2U9IiNkZmNjYjIiCiAgICAgICAgICAgICAgICAgIHN0cm9rZS13aWR0aD0iOSIKICAgICAgICAgICAgICAgICAgZmlsbD0ibm9uZSIKICAgICAgICAgICAgICAgICAgb3BhY2l0eT0iLjQ1IgogICAgICAgICAgICAgICAgLz4KICAgICAgICAgICAgICAgIDxlbGxpcHNlIGN4PSI4NyIgY3k9IjU2IiByeD0iNDAiIHJ5PSIxMiIgZmlsbD0iI2RmY2FiMCIgLz4KICAgICAgICAgICAgICAgIDxlbGxpcHNlIGN4PSI4NyIgY3k9IjU2IiByeD0iMzEiIHJ5PSI3IiBmaWxsPSIjYWU5MzczIiAvPgogICAgICAgICAgICAgIDwvc3ZnPjwvc3ZnPg=="
+                alt="Ceramic cup"
+              />
+            </div>
+            <div class="product-info">
+              <div>
+                <h3>A moment to pause</h3>
+                <p>Ceramic cup · Oat</p>
+              </div>
+              <span>€24</span>
+            </div>
+          </article>
+        </div>
+      </section>
+      <section id="newsletter">
+        <div>
+          <h2>A quieter kind of inbox.</h2>
+          <p>New objects, slow stories, and things we think you’ll love.</p>
+        </div>
+        <form>
+          <label hidden for="email">Email address</label>
+          <input id="email" type="email" placeholder="Your email address" required />
+          <button type="submit" aria-label="Subscribe to the Atelier newsletter">→</button>
+        </form>
+      </section>
+    </main>
+    <footer>
+      <a id="support-help" href="#newsletter">Help</a>
+      <span class="logo">atelier</span
+      ><span>Good things, thoughtfully made. &nbsp; © 2026 Atelier</span>
+    </footer>
+    <div id="support-chat" class="support-chat">
+      <section
+        id="support-chat-panel"
+        class="support-chat-panel"
+        role="dialog"
+        aria-labelledby="support-chat-title"
+        aria-describedby="support-chat-disclaimer"
+        hidden
+      >
+        <div class="support-chat-heading">
+          <h2 id="support-chat-title">Atelier support</h2>
+          <button
+            id="support-chat-close"
+            class="support-chat-close"
+            type="button"
+            aria-label="Close support chat"
+          >
+            ×
+          </button>
+        </div>
+        <p id="support-chat-disclaimer" class="support-chat-disclaimer">
+          This is a showcasing example support chat. Replies are simulated; no live agent is
+          connected and no messages are sent.
+        </p>
+        <div
+          id="support-chat-messages"
+          class="support-chat-messages"
+          role="log"
+          aria-label="Example conversation"
+          aria-live="polite"
+        >
+          <p class="support-chat-message">
+            <strong>Atelier · Demo assistant</strong>Hello! Looking for something for your home? Try
+            sending a message to explore this example chat.
+          </p>
+          <p class="support-chat-message is-visitor">
+            <strong>You · Sample message</strong>Can you help me choose a gift?
+          </p>
+          <p class="support-chat-message">
+            <strong>Atelier · Demo assistant</strong>Of course. Our ceramic collection is a lovely
+            place to start.
+          </p>
+        </div>
+        <form id="support-chat-form" class="support-chat-form">
+          <input
+            id="support-chat-input"
+            type="text"
+            aria-label="Your demo message"
+            placeholder="Try a demo message…"
+            maxlength="500"
+            autocomplete="off"
+            required
+          />
+          <button type="submit">Send</button>
+        </form>
+      </section>
+      <button
+        id="support-chat-launcher"
+        class="support-chat-launcher"
+        type="button"
+        aria-label="Open support chat"
+        aria-controls="support-chat-panel"
+        aria-expanded="false"
+      >
+        <span class="support-chat-invitation">Do you need help? We are here for you.</span>
+        <span class="support-chat-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5H4l-3 3V11.5a10 10 0 0 1 20 0Z" />
+            <path d="M6 9h10M6 13h7" />
+          </svg>
+        </span>
+      </button>
+    </div>
+    <script>
+      document.getElementById('shop-now').addEventListener('click', () => {
+        document.getElementById('collection').scrollIntoView({ behavior: 'smooth' });
+      });
+      document.querySelector('#newsletter form').addEventListener('submit', function (event) {
+        event.preventDefault();
+        this.innerHTML = '<p>Thank you. Make a little room for good things.</p>';
+      });
+    </script>
+    <script id="support-chat-script">
+      (() => {
+        const chat = document.getElementById('support-chat');
+        const launcher = document.getElementById('support-chat-launcher');
+        const panel = document.getElementById('support-chat-panel');
+        const input = document.getElementById('support-chat-input');
+        const messages = document.getElementById('support-chat-messages');
+        function setOpen(open) {
+          panel.hidden = !open;
+          launcher.setAttribute('aria-expanded', String(open));
+          launcher.setAttribute('aria-label', open ? 'Close support chat' : 'Open support chat');
+          (open ? input : launcher).focus();
+        }
+        launcher.addEventListener('click', () => setOpen(panel.hidden));
+        document
+          .getElementById('support-chat-close')
+          .addEventListener('click', () => setOpen(false));
+        chat.addEventListener('keydown', (event) => {
+          if (event.key === 'Escape' && !panel.hidden) {
+            event.preventDefault();
+            event.stopPropagation();
+            setOpen(false);
+          }
+        });
+        function addMessage(author, text, visitor = false) {
+          const message = document.createElement('p');
+          message.className = `support-chat-message${visitor ? ' is-visitor' : ''}`;
+          const label = document.createElement('strong');
+          label.textContent = author;
+          message.append(label, document.createTextNode(text));
+          messages.append(message);
+        }
+        document.getElementById('support-chat-form').addEventListener('submit', (event) => {
+          event.preventDefault();
+          const text = input.value.trim();
+          if (!text) return;
+          addMessage('You', text, true);
+          addMessage(
+            'Atelier · Demo assistant',
+            'Thanks for trying our example chat! In a real support chat, our team would help you here. This reply is simulated.',
+          );
+          input.value = '';
+          messages.scrollTop = messages.scrollHeight;
+          input.focus();
+        });
+      })();
+    </script>
+    <script id="demo-custom-event-script">
+      // Practice website code for the "A custom event is dispatched" trigger: enter the name
+      // demo-custom-event-1. Like a real website, the page dispatches it shortly after loading.
+      (() => {
+        const name = 'demo-custom-event-1';
+        const delay = 500;
+        let timer;
+        function schedule() {
+          // One pending dispatch at a time, so a run started right after loading fires once.
+          window.clearTimeout(timer);
+          timer = window.setTimeout(() => {
+            window.dispatchEvent(
+              new CustomEvent(name, {
+                detail: { source: 'demo-site', productId: 'stoneware-vase', price: 38 },
+              }),
+            );
+          }, delay);
+        }
+        if (document.readyState === 'complete') schedule();
+        else window.addEventListener('load', schedule, { once: true });
+        // In Test workflow the page finishes loading before the workflow starts: its listeners
+        // are installed when Run or Restart workflow sends "run". Dispatch again shortly after
+        // each run starts, so custom event triggers run immediately in the preview as well.
+        window.addEventListener('message', (event) => {
+          const data = event.data;
+          if (
+            window.parent !== window &&
+            event.source === window.parent &&
+            data &&
+            data.protocol === 'visual-dxp:preview' &&
+            data.type === 'run'
+          )
+            schedule();
+        });
+      })();
+    </script>
+    <script id="visual-dxp-demo-bridge" src="/bridge.js" defer></script>
+    <script id="visual-dxp-demo-bridge-config">
+      (() => {
+        // srcdoc inherits the editor's base URL while keeping an opaque sandbox origin.
+        const origin = new URL(document.baseURI).origin;
+        const bridge = document.getElementById('visual-dxp-demo-bridge');
+        bridge.setAttribute('data-parent-origin', origin);
+        bridge.setAttribute('data-target-url', new URL('/demo-site.html', origin).href);
+      })();
+    </script>
+  </body>
+</html>

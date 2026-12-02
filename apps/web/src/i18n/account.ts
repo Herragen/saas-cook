@@ -374,7 +374,6 @@ export const accountMessages = {
 			"Vérifiez vos courriers indésirables si vous ne voyez pas l’e-mail. Suivez le lien de réinitialisation, choisissez un nouveau mot de passe, puis revenez ici pour vous connecter.",
 		resetSecurityNote:
 			"Votre application d’authentification et vos codes de récupération restent valides.",
-		placeholderLogo: "Logo temporaire",
 		showPassword: "Afficher le mot de passe",
 		hidePassword: "Masquer le mot de passe",
 		showConfirmPassword: "Afficher la confirmation du mot de passe",
@@ -563,7 +562,6 @@ export const accountMessages = {
 			"Sehen Sie im Spam-Ordner nach, falls die E-Mail fehlt. Folgen Sie dem Link, wählen Sie ein neues Passwort und kehren Sie dann zur Anmeldung hierher zurück.",
 		resetSecurityNote:
 			"Ihre Authenticator-App und Ihre Wiederherstellungscodes bleiben gültig.",
-		placeholderLogo: "Platzhalter-Logo",
 		showPassword: "Passwort anzeigen",
 		hidePassword: "Passwort ausblenden",
 		showConfirmPassword: "Passwortbestätigung anzeigen",

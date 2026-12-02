@@ -69,6 +69,7 @@ describe("Phase 5 real local policy, durable billing and usage", () => {
 			f.resources.createProject(user, f.org, {
 				name: "Denied",
 				slug: "denied",
+				primaryDomain: "denied.example.test",
 				operationKey: randomUUID(),
 			}),
 		).rejects.toThrow();
@@ -130,6 +131,7 @@ describe("Phase 5 real local policy, durable billing and usage", () => {
 			f.resources.createProject(f.owner, f.org, {
 				name: "Disabled",
 				slug: "disabled",
+				primaryDomain: "disabled.example.test",
 				operationKey: randomUUID(),
 			}),
 		).rejects.toThrow();
@@ -251,6 +253,7 @@ describe("Phase 5 real local policy, durable billing and usage", () => {
 		await f.resources.createProject(f.owner, f.org, {
 			name: "Allowed",
 			slug: "allowed",
+			primaryDomain: "allowed.example.test",
 			operationKey: randomUUID(),
 		});
 		await f.app.query(
@@ -261,6 +264,7 @@ describe("Phase 5 real local policy, durable billing and usage", () => {
 			f.resources.createProject(f.owner, f.org, {
 				name: "Expired",
 				slug: "expired",
+				primaryDomain: "expired.example.test",
 				operationKey: randomUUID(),
 			}),
 		).rejects.toThrow();
@@ -274,7 +278,12 @@ describe("Phase 5 real local policy, durable billing and usage", () => {
 				origin: "http://localhost:3000",
 				defaultProjectCreatesPerMonth: 2,
 			});
-		const input = { name: "First", slug: "first", operationKey: randomUUID() };
+		const input = {
+			name: "First",
+			slug: "first",
+			primaryDomain: "first.example.test",
+			operationKey: randomUUID(),
+		};
 		const first = await f.resources.createProject(f.owner, f.org, input);
 		expect((await f.resources.createProject(f.owner, f.org, input)).id).toBe(
 			first.id,
@@ -284,6 +293,7 @@ describe("Phase 5 real local policy, durable billing and usage", () => {
 				f.resources.createProject(f.owner, f.org, {
 					name: slug,
 					slug,
+					primaryDomain: `${slug}.example.test`,
 					operationKey: randomUUID(),
 				}),
 			),
@@ -335,6 +345,7 @@ describe("Phase 5 real local policy, durable billing and usage", () => {
 		await f.resources.createProject(f.owner, f.org, {
 			name: "Counted",
 			slug: "counted",
+			primaryDomain: "counted.example.test",
 			operationKey: randomUUID(),
 		});
 		const e = (
@@ -623,6 +634,7 @@ it("retains immutable sold versions, handles trial and unpaid policy, and reject
 		f.resources.createProject(f.owner, f.org, {
 			name: "No paid grant",
 			slug: "no-paid-grant",
+			primaryDomain: "no-paid-grant.example.test",
 			operationKey: randomUUID(),
 		}),
 	).rejects.toThrow();

@@ -3,6 +3,7 @@ import {
 	type BulkMapping,
 	bulkMapping,
 } from "@saas-cook/api-contracts/inputs/data-jobs";
+import { projectHostname } from "@saas-cook/api-contracts/inputs/project-pages";
 import { ResourceError } from "../resources";
 export function parseCsv(text: string): string[][] {
 	if (Buffer.byteLength(text) > 1048576 || text.includes("\0"))
@@ -90,18 +91,32 @@ export function mappedProjects(text: string, mapping: BulkMapping) {
 	)
 		throw new ResourceError("INVALID");
 	const slugs = new Set<string>();
+	const domains = new Set<string>();
 	return rows.map((r, i) => {
 		const name = r[headers.indexOf(mapping.name)]?.trim() ?? "",
 			slug = r[headers.indexOf(mapping.slug)]?.trim() ?? "",
 			description = mapping.description
 				? r[headers.indexOf(mapping.description)]
 				: "";
+		const rawDomain = mapping.primaryDomain
+			? r[headers.indexOf(mapping.primaryDomain)]?.trim()
+			: undefined;
+		const primary = rawDomain
+			? projectHostname.safeParse(rawDomain)
+			: undefined;
 		const errors: string[] = [];
+		if (primary && !primary.success) errors.push("primaryDomain");
+		const primaryDomain = primary?.success ? primary.data : undefined;
 		if (!name || name.length > 120) errors.push("name");
 		if (!resourceSlug.safeParse(slug).success) errors.push("slug");
 		if (description.length > 4000) errors.push("description");
-		if (slugs.has(slug)) errors.push("duplicate");
+		if (
+			slugs.has(slug) ||
+			(primaryDomain !== undefined && domains.has(primaryDomain))
+		)
+			errors.push("duplicate");
+		if (primaryDomain) domains.add(primaryDomain);
 		slugs.add(slug);
-		return { row: i + 2, name, slug, description, errors };
+		return { row: i + 2, name, slug, primaryDomain, description, errors };
 	});
 }

@@ -1,0 +1,98 @@
+/* Use the host design tokens when available. The fallbacks match the LayerZ palette. */
+.dxp-builder.dxp-theme-layerz {
+  color-scheme: inherit;
+  font-family: var(--font-body, system-ui, sans-serif);
+
+  --dxp-primary-color: var(--dxp-primary, var(--primary, light-dark(#712cf6, #80abff)));
+  --dxp-primary-hover: var(--primary-hover, light-dark(#5b20d2, #a4c1ff));
+  --dxp-on-primary: var(--primary-foreground, light-dark(#ffffff, #24086d));
+  --dxp-on-inverse: var(--dxp-canvas);
+  --dxp-primary-soft: var(--accent, light-dark(#feebf5, #301624));
+  --dxp-primary-tint: color-mix(in srgb, var(--dxp-primary-color) 16%, var(--dxp-surface));
+  --dxp-primary-border: color-mix(in srgb, var(--dxp-primary-color) 42%, var(--dxp-surface));
+  --dxp-secondary-color: var(--dxp-secondary, light-dark(#245ba8, #80abff));
+  --dxp-tertiary-color: var(--dxp-tertiary, var(--accent-foreground, light-dark(#24086d, #ffabd9)));
+  --dxp-secondary-soft: color-mix(in srgb, var(--dxp-secondary-color) 14%, var(--dxp-surface));
+  --dxp-tertiary-soft: color-mix(in srgb, var(--dxp-tertiary-color) 14%, var(--dxp-surface));
+  --dxp-accent-blend-soft: color-mix(in srgb, var(--dxp-accent-blend) 14%, var(--dxp-surface));
+
+  --dxp-canvas: var(--background, light-dark(#f8fafc, #101010));
+  --dxp-surface: var(--card, light-dark(#ffffff, #191919));
+  --dxp-surface-muted: var(--muted, light-dark(#edf2f4, #242424));
+  --dxp-text: var(--foreground, light-dark(#172b35, #f2f2f2));
+  --dxp-text-secondary: var(--dxp-text);
+  --dxp-muted: var(--muted-foreground, light-dark(#52636d, #b8b8b8));
+  --dxp-subtle: var(--dxp-muted);
+  --dxp-node-output-icon: #52636d;
+  --dxp-line: var(--border, light-dark(#d6e0e4, #343434));
+  --dxp-line-strong: var(--input, light-dark(#768993, #777777));
+  --dxp-grid: var(--dxp-line);
+  --dxp-edge: var(--dxp-line-strong);
+  --dxp-socket-background: var(--dxp-surface);
+  --dxp-socket-border: var(--dxp-line-strong);
+  --dxp-socket-border-connected: var(--dxp-primary-color);
+  --dxp-focus: var(--ring, light-dark(#712cf6, #5b95ff));
+  --dxp-focus-ring: color-mix(in srgb, var(--dxp-focus) 22%, transparent);
+  --dxp-shadow: light-dark(rgb(0 0 0 / 8%), rgb(0 0 0 / 24%));
+  --dxp-shadow-soft: light-dark(rgb(0 0 0 / 4%), rgb(0 0 0 / 18%));
+  --dxp-shadow-strong: light-dark(rgb(0 0 0 / 18%), rgb(0 0 0 / 50%));
+  --dxp-overlay: var(--overlay, light-dark(rgb(9 19 27 / 44%), rgb(0 0 0 / 64%)));
+
+  --dxp-success: var(--success, light-dark(#176142, #9be2bb));
+  --dxp-data: var(--info, light-dark(#215ba0, #a8d0ff));
+  --dxp-data-false: light-dark(#1d4ed8, #60a5fa);
+  --dxp-warning: var(--warning, light-dark(#754807, #f5d08a));
+  --dxp-warning-soft: var(--warning-surface, light-dark(#fff5dd, #40341e));
+  --dxp-warning-border: color-mix(in srgb, var(--dxp-warning) 25%, var(--dxp-warning-soft));
+  --dxp-danger: var(--destructive, light-dark(#b42318, #ffb4a8));
+  --dxp-danger-soft: var(--danger-surface, light-dark(#fff0ee, #402724));
+  --dxp-danger-border: color-mix(in srgb, var(--dxp-danger) 25%, var(--dxp-danger-soft));
+}
+
+.dxp-theme-layerz :is(.dxp-button, .dxp-icon-button) {
+  border-radius: var(--control-radius, 8px);
+}
+.dxp-theme-layerz .dxp-modal:not(.dxp-preview) {
+  border-radius: var(--dialog-radius, 14px);
+}
+.dxp-theme-layerz .dxp-node {
+  border-color: var(--dxp-line);
+  border-radius: var(--panel-radius, 12px);
+  background: var(--dxp-surface);
+  color: var(--dxp-text);
+  box-shadow: var(--elevation-panel, 0 4px 12px -4px var(--dxp-shadow-strong));
+}
+.dxp-theme-layerz .dxp-node:hover {
+  border-color: var(--dxp-primary-border);
+}
+.dxp-theme-layerz .dxp-node:is(.is-selected, .is-running) {
+  border-color: var(--dxp-focus);
+  box-shadow: 0 0 0 3px var(--dxp-focus-ring);
+}
+.dxp-theme-layerz
+  :is(.dxp-node-kind, .dxp-node-more, .dxp-node-body > p, .dxp-node-footer, .dxp-frame-hint),
+.dxp-theme-layerz .dxp-node-footer > span:first-child:not(.dxp-node-missing-parameters) {
+  color: var(--dxp-muted);
+}
+.dxp-theme-layerz :is(.dxp-node-footer, .dxp-frame-header, .dxp-frame-card) {
+  border-color: var(--dxp-line);
+}
+.dxp-theme-layerz .dxp-frame-card {
+  background: color-mix(in srgb, var(--dxp-surface-muted) 50%, transparent);
+  color: var(--dxp-text);
+}
+.dxp-theme-layerz .dxp-frame-header {
+  background: var(--dxp-surface-muted);
+}
+.dxp-theme-layerz .dxp-frame-card.is-selected {
+  border-color: var(--dxp-focus);
+  box-shadow: 0 0 0 3px var(--dxp-focus-ring);
+}
+.dxp-theme-layerz .dxp-node-incoming-value {
+  background: var(--info-surface, light-dark(#edf4ff, #233b55));
+  color: var(--dxp-data);
+}
+.dxp-theme-layerz :is(.dxp-node-icon, .dxp-node-library-button):not(:where(.dxp-node-library-more)) {
+  background-color: light-dark(var(--dxp-node-icon-background), var(--dxp-node-icon-foreground));
+  color: light-dark(var(--dxp-node-icon-foreground), var(--dxp-node-icon-background));
+}

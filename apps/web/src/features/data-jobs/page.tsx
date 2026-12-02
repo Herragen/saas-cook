@@ -128,6 +128,9 @@ export function DataJobsPage({ organizationId }: { organizationId: string }) {
 							mapping: {
 								name: String(f.get("name")),
 								slug: String(f.get("slug")),
+								...(String(f.get("primaryDomain") ?? "").trim()
+									? { primaryDomain: String(f.get("primaryDomain")).trim() }
+									: {}),
 								...(f.get("description")
 									? { description: String(f.get("description")) }
 									: {}),
@@ -205,6 +208,14 @@ export function DataJobsPage({ organizationId }: { organizationId: string }) {
 							name="slug"
 							defaultValue="slug"
 							required
+							maxLength={100}
+						/>
+					</label>
+					<label htmlFor="data-field-domain">
+						{t("domainColumn")}
+						<Input
+							id="data-field-domain"
+							name="primaryDomain"
 							maxLength={100}
 						/>
 					</label>

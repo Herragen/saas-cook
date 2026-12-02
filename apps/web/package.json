@@ -3,8 +3,8 @@
 	"private": true,
 	"type": "module",
 	"scripts": {
-		"dev": "node ../../node_modules/next/dist/bin/next dev --hostname 127.0.0.1",
-		"build": "node ../../node_modules/next/dist/bin/next build --webpack && node scripts/package-assets.mjs",
+		"dev": "node scripts/build-dxp.mjs && node ../../node_modules/next/dist/bin/next dev --hostname 127.0.0.1",
+		"build": "node scripts/build-dxp.mjs && node ../../node_modules/next/dist/bin/next build --webpack && node scripts/package-assets.mjs",
 		"start": "node .next/standalone/apps/web/server.js",
 		"typegen": "node ../../node_modules/next/dist/bin/next typegen",
 		"typecheck": "bun run typegen && node ../../node_modules/typescript/bin/tsc --noEmit",
@@ -17,6 +17,7 @@
 		"@saas-cook/config": "workspace:*",
 		"@saas-cook/observability": "workspace:*",
 		"@saas-cook/ui": "workspace:*",
+		"lucide-react": "1.59.0",
 		"next": "16.4.6",
 		"next-intl": "4.14.6",
 		"react": "19.3.0",
@@ -26,9 +27,9 @@
 		"better-auth": "1.7.7",
 		"@better-auth/passkey": "1.7.5",
 		"react-hook-form": "7.88.0",
-		"lucide-react": "1.59.0",
 		"@hookform/resolvers": "5.9.1",
-		"zod": "4.6.6"
+		"zod": "4.6.6",
+		"visual-dxp": "workspace:*"
 	},
 	"devDependencies": {
 		"@storybook/nextjs-vite": "10.6.2",
@@ -37,6 +38,7 @@
 		"@types/react-dom": "19.3.0",
 		"storybook": "10.6.2",
 		"tailwindcss": "4.3.3",
-		"typescript": "7.0.2"
+		"typescript": "7.0.2",
+		"esbuild": "0.28.2"
 	}
 }

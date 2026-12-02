@@ -11,7 +11,7 @@ import deNotifications from "./messages/de/notifications.json";
 import deOrganizationSettings from "./messages/de/organization-settings.json";
 import deOrganizations from "./messages/de/organizations.json";
 import dePrivacy from "./messages/de/privacy.json";
-import deProjectSettings from "./messages/de/project-settings.json";
+import deProjectWebsites from "./messages/de/project-websites.json";
 import dePublicPages from "./messages/de/public-pages.json";
 import enApiKeys from "./messages/en/api-keys.json";
 import enDataJobs from "./messages/en/data-jobs.json";
@@ -23,7 +23,7 @@ import enNotifications from "./messages/en/notifications.json";
 import enOrganizationSettings from "./messages/en/organization-settings.json";
 import enOrganizations from "./messages/en/organizations.json";
 import enPrivacy from "./messages/en/privacy.json";
-import enProjectSettings from "./messages/en/project-settings.json";
+import enProjectWebsites from "./messages/en/project-websites.json";
 import enPublicPages from "./messages/en/public-pages.json";
 import esApiKeys from "./messages/es/api-keys.json";
 import esDataJobs from "./messages/es/data-jobs.json";
@@ -35,7 +35,7 @@ import esNotifications from "./messages/es/notifications.json";
 import esOrganizationSettings from "./messages/es/organization-settings.json";
 import esOrganizations from "./messages/es/organizations.json";
 import esPrivacy from "./messages/es/privacy.json";
-import esProjectSettings from "./messages/es/project-settings.json";
+import esProjectWebsites from "./messages/es/project-websites.json";
 import esPublicPages from "./messages/es/public-pages.json";
 import frApiKeys from "./messages/fr/api-keys.json";
 import frDataJobs from "./messages/fr/data-jobs.json";
@@ -47,7 +47,7 @@ import frNotifications from "./messages/fr/notifications.json";
 import frOrganizationSettings from "./messages/fr/organization-settings.json";
 import frOrganizations from "./messages/fr/organizations.json";
 import frPrivacy from "./messages/fr/privacy.json";
-import frProjectSettings from "./messages/fr/project-settings.json";
+import frProjectWebsites from "./messages/fr/project-websites.json";
 import frPublicPages from "./messages/fr/public-pages.json";
 
 const catalogs = {
@@ -62,7 +62,7 @@ const catalogs = {
 		LanguageRegion: enLanguageRegion,
 		Discovery: enDiscovery,
 		ApiKeys: enApiKeys,
-		ProjectSettings: enProjectSettings,
+		ProjectWebsites: enProjectWebsites,
 		Navigation: enNavigation,
 	},
 	es: {
@@ -76,7 +76,7 @@ const catalogs = {
 		LanguageRegion: esLanguageRegion,
 		Discovery: esDiscovery,
 		ApiKeys: esApiKeys,
-		ProjectSettings: esProjectSettings,
+		ProjectWebsites: esProjectWebsites,
 		Navigation: esNavigation,
 	},
 	fr: {
@@ -90,7 +90,7 @@ const catalogs = {
 		LanguageRegion: frLanguageRegion,
 		Discovery: frDiscovery,
 		ApiKeys: frApiKeys,
-		ProjectSettings: frProjectSettings,
+		ProjectWebsites: frProjectWebsites,
 		Navigation: frNavigation,
 	},
 	de: {
@@ -104,7 +104,7 @@ const catalogs = {
 		LanguageRegion: deLanguageRegion,
 		Discovery: deDiscovery,
 		ApiKeys: deApiKeys,
-		ProjectSettings: deProjectSettings,
+		ProjectWebsites: deProjectWebsites,
 		Navigation: deNavigation,
 	},
 };

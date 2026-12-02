@@ -38,6 +38,7 @@ describe("independently approved restore", () => {
 				const p = await f.resources.createProject(owner, org.id, {
 					name: "Restored",
 					slug: `r-${randomUUID()}`,
+					primaryDomain: `p-${randomUUID()}.example.test`,
 					operationKey: randomUUID(),
 				});
 				const service = createApiKeyService({

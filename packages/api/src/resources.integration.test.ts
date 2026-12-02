@@ -155,6 +155,7 @@ for (const transport of ["rpc", "rest"] as const) {
 				organizationId,
 				name: `Lifecycle ${transport}`,
 				slug: `lifecycle-${transport}`,
+				primaryDomain: `lifecycle-${transport}.example.test`,
 				description: "Only current authorized readers see this",
 				operationKey: randomUUID(),
 			};
@@ -245,6 +246,7 @@ for (const transport of ["rpc", "rest"] as const) {
 						organizationId,
 						name: "Quota refusal",
 						slug: `quota-${transport}`,
+						primaryDomain: `quota-${transport}.example.test`,
 						operationKey: randomUUID(),
 					})
 				).status,
@@ -279,6 +281,7 @@ for (const transport of ["rpc", "rest"] as const) {
 				organizationId,
 				name: `Shared ${transport}`,
 				slug: `shared-${transport}`,
+				primaryDomain: `shared-${transport}.example.test`,
 				operationKey: randomUUID(),
 			});
 			expect(project.status, JSON.stringify(project.body)).toBe(200);
@@ -349,6 +352,7 @@ for (const transport of ["rpc", "rest"] as const) {
 						organizationId,
 						name: "Obsolete assignment",
 						slug: `obsolete-${transport}`,
+						primaryDomain: `obsolete-${transport}.example.test`,
 						workspaceId: null,
 						operationKey: randomUUID(),
 					})
@@ -500,6 +504,7 @@ for (const transport of ["rpc", "rest"] as const) {
 				{
 					name: `Key target ${transport}`,
 					slug: `key-target-${transport}`,
+					primaryDomain: `key-target-${transport}.example.test`,
 					operationKey: randomUUID(),
 				},
 			);

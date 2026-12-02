@@ -208,6 +208,7 @@ it("captures the actual committed business catalogue and excludes a rolled-back 
 	const project = await f.resources.createProject(user, organization, {
 		name: "Analytics source",
 		slug: "analytics-source",
+		primaryDomain: "analytics-source.example.test",
 		operationKey: randomUUID(),
 	});
 	const rows = (

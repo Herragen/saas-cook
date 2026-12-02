@@ -11,6 +11,7 @@ const fixture = vi.hoisted(() => {
 		organizationId,
 		name: "Reference project",
 		slug: "reference-project",
+		primaryDomain: "reference.example.test",
 		description: "A synthetic project",
 		status: "active",
 		ownerMembershipId: "30000000-0000-4000-8000-000000000003",
@@ -108,6 +109,7 @@ for (const transport of ["rpc", "rest"] as const) {
 			organizationId: fixture.organizationId,
 			name: "Reference project",
 			slug: "reference-project",
+			primaryDomain: "reference.example.test",
 			operationKey: "create-operation-001",
 		});
 		it("uses the current verified actor and shared transactional service", async () => {
@@ -124,6 +126,7 @@ for (const transport of ["rpc", "rest"] as const) {
 				{
 					name: "Reference project",
 					slug: "reference-project",
+					primaryDomain: "reference.example.test",
 					operationKey: "create-operation-001",
 				},
 			);

@@ -1,6 +1,7 @@
 import { resolve } from "node:path";
 import type { NextConfig } from "next";
 import createNextIntlPlugin from "next-intl/plugin";
+import { bridgePath, runtimePath } from "./src/dxp/assets.mts";
 
 const withNextIntl = createNextIntlPlugin("./src/i18n/request.ts");
 
@@ -11,6 +12,20 @@ export default withNextIntl({
 	skipProxyUrlNormalize: true,
 	async headers() {
 		return [
+			{
+				source: runtimePath,
+				headers: [
+					{
+						key: "Cache-Control",
+						value: "public, max-age=31536000, immutable",
+					},
+					{ key: "Access-Control-Allow-Origin", value: "*" },
+				],
+			},
+			{
+				source: bridgePath,
+				headers: [{ key: "Access-Control-Allow-Origin", value: "*" }],
+			},
 			{
 				source: "/:path*",
 				headers: [
@@ -24,5 +39,10 @@ export default withNextIntl({
 	// Keep native bindings outside webpack and trace them into the standalone image.
 	serverExternalPackages: ["sharp"],
 	outputFileTracingRoot: resolve(import.meta.dirname, "../.."),
-	transpilePackages: ["@saas-cook/api", "@saas-cook/config", "@saas-cook/ui"],
+	transpilePackages: [
+		"@saas-cook/api",
+		"@saas-cook/config",
+		"@saas-cook/ui",
+		"visual-dxp",
+	],
 } satisfies NextConfig);

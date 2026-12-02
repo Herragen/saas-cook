@@ -78,6 +78,7 @@ test("search and activity use real sessions, isolate tenants, support keyboard a
 				data: {
 					name: "Atlas project",
 					slug: "atlas",
+					primaryDomain: "atlas.example.test",
 					operationKey: randomUUID(),
 				},
 			},

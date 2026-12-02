@@ -320,6 +320,17 @@ button.dashboard-danger {
 	border: 1px dashed var(--border);
 	border-radius: var(--control-radius);
 }
+.dashboard-empty-card {
+	padding: 56px 20px;
+}
+.dashboard-empty-card h2 {
+	font-size: 16px;
+	font-weight: 600;
+	color: var(--foreground);
+}
+.dashboard-empty-card p {
+	margin: 8px 0 18px;
+}
 .dashboard-field {
 	display: grid;
 	gap: 7px;

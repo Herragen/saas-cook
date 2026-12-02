@@ -1,0 +1,27 @@
+{
+	"name": "visual-dxp",
+	"version": "0.1.0",
+	"private": true,
+	"type": "module",
+	"license": "Elastic-2.0",
+	"exports": {
+		".": "./src/index.ts",
+		"./workflow": "./src/workflow.ts",
+		"./runtime": "./src/lib/runtime/index.ts",
+		"./preview-server": "./src/server/preview/http.ts"
+	},
+	"dependencies": {
+		"@opentelemetry/api": "1.9.1",
+		"@xyflow/react": "12.11.6",
+		"lucide-react": "0.468.0",
+		"parse5": "7.3.0",
+		"postcss": "8.5.30",
+		"postcss-value-parser": "4.2.0",
+		"react": "19.3.0",
+		"react-dom": "19.3.0",
+		"react-markdown": "10.1.0",
+		"remark-gfm": "4.0.1",
+		"server-only": "0.0.1",
+		"srcset": "5.0.3"
+	}
+}

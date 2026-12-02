@@ -11,7 +11,8 @@ export default defineConfig({
 				test: {
 					name: "unit",
 					include: [
-						"{apps,packages}/**/*.test.{ts,tsx}",
+						"apps/**/*.test.{ts,tsx}",
+						"packages/*/src/**/*.test.{ts,tsx}",
 						"scripts/phase1/**/*.test.ts",
 						"scripts/phase3/**/*.test.ts",
 						"scripts/phase4/**/*.test.ts",
@@ -22,7 +23,10 @@ export default defineConfig({
 			{
 				test: {
 					name: "integration",
-					include: ["{apps,packages}/**/*.integration.test.{ts,tsx}"],
+					include: [
+						"apps/**/*.integration.test.{ts,tsx}",
+						"packages/*/src/**/*.integration.test.{ts,tsx}",
+					],
 					// Exercise the default dashboard surface regardless of local app settings.
 					env: {
 						DASHBOARD_SEARCH_ENABLED: "true",

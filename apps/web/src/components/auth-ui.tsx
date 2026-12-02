@@ -2,9 +2,9 @@
 
 import { productLogoPath } from "@saas-cook/config/client";
 import { Button } from "@saas-cook/ui";
-import { type Locale, localeNames, locales } from "../i18n/locales";
 import Image from "next/image";
 import { type ComponentProps, type ReactNode, useContext } from "react";
+import { type Locale, localeNames, locales } from "../i18n/locales";
 import { AppName } from "./app-brand";
 import "./auth-ui.css";
 

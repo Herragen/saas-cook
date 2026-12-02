@@ -13,6 +13,7 @@
 	"select": "Sélectionner",
 	"verifiedFile": "Fichier CSV vérifié",
 	"nameColumn": "Colonne du nom",
+	"domainColumn": "Colonne du domaine principal",
 	"slugColumn": "Colonne de l’identifiant URL",
 	"descriptionColumn": "Colonne de la description (facultative)",
 	"duplicates": "Doublons",

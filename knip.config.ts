@@ -44,7 +44,11 @@ const config: KnipConfig = {
 			],
 		},
 		"apps/web": {
-			entry: [".storybook/*.{ts,tsx}"],
+			entry: [
+				".storybook/*.{ts,tsx}",
+				"src/dxp/runtime-entry.ts",
+				"scripts/*.mjs",
+			],
 			project: ["src/**/*.{ts,tsx,css}", "*.{ts,mjs}", ".storybook/*.{ts,tsx}"],
 			// The PostCSS plugin loads Tailwind's compiler; the shared stylesheet
 			// that imports it lives in @saas-cook/ui. Sharp is a required direct
@@ -78,6 +82,36 @@ const config: KnipConfig = {
 		"packages/ui": {
 			entry: ["src/**/*.stories.tsx"],
 			project: ["src/**/*.{ts,tsx}"],
+		},
+		"packages/visual-dxp": {
+			// Trace the library, bridge and preview transport shipped here.
+			// The upstream standalone app and tooling are reproduced separately.
+			entry: [
+				"src/bridge.ts",
+				"src/components/{ElementPicker/ElementPicker,AISettings/AISettings}.tsx",
+				"src/components/IsolatedPreview/previewState.ts",
+				"src/lib/{aiConfig,aiErrors,aiProgress,aiSettings,aiStream,branding,targeting,tour,workflowGeometry}.ts",
+				"src/lib/runtime/runtime.ts",
+				"src/server/preview/tokens.ts",
+			],
+			ignore: ["tests/**"],
+			ignoreIssues: {
+				// Upstream exposes both names as part of its library interface.
+				"src/components/ElementPicker/ElementPicker.tsx": ["duplicates"],
+				"src/lib/runtime/runtime.ts": ["duplicates"],
+			},
+			project: [
+				"src/{index,bridge,workflow}.ts",
+				"src/lib/**/*.{ts,tsx}",
+				"src/components/**/*.{ts,tsx}",
+				"src/tutorial/**/*.{ts,tsx}",
+				"src/presets/**/*.ts",
+				"src/server/preview/*.ts",
+				"!src/components/{App,AppPreferences,WebsiteEditor,WebsiteSetup,AnalyticsGuide}/**",
+			],
+			next: false,
+			vite: false,
+			vitest: false,
 		},
 		"spikes/phase0/api-next": {
 			entry: ["*.stories.tsx"],

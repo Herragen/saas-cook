@@ -7,6 +7,7 @@
 		".": "./src/index.ts",
 		"./client": "./src/client.ts",
 		"./runtime": "./src/runtime.ts",
+		"./resource-boundary": "./src/resource-boundary.ts",
 		"./platform-runtime": "./src/platform-runtime.ts"
 	},
 	"scripts": {

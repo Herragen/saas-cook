@@ -6,11 +6,20 @@ import {
 	randomUUID,
 } from "node:crypto";
 import { publicId, resourceSlug } from "@saas-cook/api-contracts/inputs/common";
-import { projectStatus } from "@saas-cook/api-contracts/inputs/resources";
+import {
+	type domainSettings,
+	projectCreateDomains,
+	projectPageSearch,
+} from "@saas-cook/api-contracts/inputs/project-pages";
+import {
+	projectSettingsUpdate,
+	projectStatus,
+} from "@saas-cook/api-contracts/inputs/resources";
 import type { Pool, PoolClient } from "pg";
-import type { output as ZodOutput, ZodType } from "zod";
+import type { input as ZodInput, output as ZodOutput, ZodType } from "zod";
 import { assertLimit, commercialFeatures } from "./billing/policy";
 import { reserveProjectUsage, settleProjectUsage } from "./billing/usage";
+import { createProjectPages } from "./project-pages";
 import {
 	assertAuthorizationCurrent,
 	type TenantActor,
@@ -94,6 +103,7 @@ interface ProjectRow {
 	description: string;
 	status: ProjectStatus;
 	owner_membership_id: string | null;
+	primary_domain: string | null;
 	version: number;
 	created_at: Date;
 	updated_at: Date;
@@ -107,6 +117,7 @@ const projectDto = (r: ProjectRow) => ({
 	description: r.description,
 	status: r.status,
 	ownerMembershipId: r.owner_membership_id,
+	primaryDomain: r.primary_domain,
 	version: r.version,
 	createdAt: r.created_at.toISOString(),
 	updatedAt: r.updated_at.toISOString(),
@@ -119,7 +130,7 @@ const projectDto = (r: ProjectRow) => ({
  * @returns The schema's parsed output.
  * @throws ResourceError when parsing fails.
  */
-function parseResourceInput<S extends ZodType>(
+export function parseResourceInput<S extends ZodType>(
 	schema: S,
 	value: unknown,
 ): ZodOutput<S> {
@@ -703,7 +714,164 @@ export function createResourceService(
 			};
 		});
 	}
+	async function websiteProject(
+		c: PoolClient,
+		a: ResourceActor,
+		org: string,
+		id: string,
+		permission: "read" | "update" | "manage",
+		write = false,
+	) {
+		if (!("userId" in a)) throw new ResourceError("DENIED");
+		await authorize(c, a, org, { type: "project", id }, permission);
+		const row = await project(c, org, id);
+		if (row.deleted_at) throw new ResourceError("NOT_FOUND");
+		if (write) await projectEnabled(c, org);
+		return row;
+	}
+	async function replaceDomains(
+		c: PoolClient,
+		org: string,
+		id: string,
+		domains: ZodOutput<typeof domainSettings>,
+	) {
+		await c.query(
+			"DELETE FROM tenancy.project_domains WHERE organization_id=$1 AND project_id=$2",
+			[org, id],
+		);
+		await c.query(
+			"INSERT INTO tenancy.project_domains(organization_id,project_id,hostname) SELECT $1,$2,hostname FROM unnest($3::text[]) hostname",
+			[org, id, [domains.primaryDomain, ...(domains.additionalDomains ?? [])]],
+		);
+	}
+	async function readDomains(c: PoolClient, org: string, row: ProjectRow) {
+		const domains = await c.query<{ hostname: string }>(
+			"SELECT hostname FROM tenancy.project_domains WHERE organization_id=$1 AND project_id=$2 AND hostname<>$3 ORDER BY hostname",
+			[org, row.id, row.primary_domain],
+		);
+		return {
+			name: row.name,
+			description: row.description,
+			primaryDomain: row.primary_domain,
+			additionalDomains: domains.rows.map(({ hostname }) => hostname),
+			version: row.version,
+		};
+	}
+	const pages = createProjectPages(
+		(a, org, id, mode, work) =>
+			transaction(a, org, mode === "create", async (c) => {
+				const row = await websiteProject(
+					c,
+					a,
+					org,
+					id,
+					mode === "read" ? "read" : "update",
+					mode === "write" || mode === "create",
+				);
+				return work(c, row.primary_domain);
+			}),
+		{ read: receipt, record },
+		audit,
+	);
 	const service = {
+		/** Read the managed Project details, hostname claims and their shared version. */
+		async getProjectDomains(a: ResourceActor, org: string, id: string) {
+			return transaction(a, org, false, async (c) =>
+				readDomains(c, org, await websiteProject(c, a, org, id, "manage")),
+			);
+		},
+		/** Replace managed hostname claims and optional details atomically at the expected Project version. */
+		async updateProjectDomains(
+			a: ResourceActor,
+			org: string,
+			input: ZodInput<typeof projectSettingsUpdate>,
+		) {
+			const settings = parseResourceInput(projectSettingsUpdate, input);
+			return transaction(a, org, true, async (c) => {
+				await websiteProject(c, a, org, settings.id, "manage", true);
+				const row = (
+					await c.query<ProjectRow>(
+						"UPDATE tenancy.projects SET primary_domain=$4,name=coalesce($5,name),description=coalesce($6,description),version=version+1,updated_at=clock_timestamp() WHERE organization_id=$1 AND id=$2 AND version=$3 RETURNING *",
+						[
+							org,
+							settings.id,
+							settings.version,
+							settings.primaryDomain,
+							settings.name ?? null,
+							settings.description ?? null,
+						],
+					)
+				).rows[0];
+				if (!row) throw new ResourceError("CONFLICT");
+				await replaceDomains(c, org, row.id, settings);
+				const fields = (["name", "description"] as const).filter(
+					(key) => settings[key] !== undefined,
+				);
+				await audit(
+					c,
+					a,
+					org,
+					fields.length ? "project.updated" : "project.domains_updated",
+					row.id,
+					{
+						version: row.version,
+						...(fields.length
+							? { fields: [...fields, "primaryDomain", "additionalDomains"] }
+							: {}),
+					},
+				);
+				return readDomains(c, org, row);
+			});
+		},
+		pages: {
+			...pages,
+			async list(
+				a: ResourceActor,
+				org: string,
+				input: {
+					projectId: string;
+					cursor?: string;
+					search?: string;
+					includeArchived?: boolean;
+				},
+			) {
+				const search =
+					parseResourceInput(projectPageSearch.optional(), input.search) ||
+					undefined;
+				const binding = hash(
+					JSON.stringify({
+						actor: actorId(a),
+						org,
+						projectId: input.projectId,
+						kind: "page",
+						search,
+						includeArchived: input.includeArchived || undefined,
+					}),
+				);
+				const position = input.cursor
+					? decodeCursor(input.cursor, binding)
+					: null;
+				const { nextId, ...page } = await pages.list(
+					a,
+					org,
+					input.projectId,
+					position?.id ?? null,
+					search,
+					input.includeArchived,
+				);
+				return {
+					...page,
+					nextCursor: nextId
+						? encodeCursor({
+								id: nextId,
+								date: new Date().toISOString(),
+								binding,
+								expires: Date.now() + 15 * 60_000,
+							})
+						: null,
+				};
+			},
+		},
 		async listProjects(
 			a: ResourceActor,
 			o: string,
@@ -738,6 +906,8 @@ export function createResourceService(
 				description?: string;
 				ownerMembershipId?: string | null;
 				operationKey: string;
+				primaryDomain?: string;
+				additionalDomains?: string[];
 			},
 		) {
 			validFields(input, [
@@ -746,8 +916,15 @@ export function createResourceService(
 				"description",
 				"ownerMembershipId",
 				"operationKey",
+				"primaryDomain",
+				"additionalDomains",
 			]);
 			validNameSlug(input.name, input.slug);
+			const domains = parseResourceInput(projectCreateDomains, {
+				primaryDomain: input.primaryDomain,
+				additionalDomains: input.additionalDomains,
+			});
+			const additionalDomains = (domains.additionalDomains ?? []).sort();
 			validText(input.description ?? "", 0, 4000);
 			return transaction(a, o, true, async (c) => {
 				await authorize(
@@ -758,6 +935,9 @@ export function createResourceService(
 					"create",
 				);
 				const normalized = {
+					...(domains.primaryDomain
+						? { primaryDomain: domains.primaryDomain, additionalDomains }
+						: {}),
 					name: input.name,
 					slug: input.slug,
 					description: input.description ?? "",
@@ -819,11 +999,24 @@ export function createResourceService(
 				);
 				const row = (
 					await c.query<ProjectRow>(
-						"INSERT INTO tenancy.projects(id,organization_id,name,slug,description,owner_membership_id) VALUES($1,$2,$3,$4,$5,$6) RETURNING *",
-						[id, o, input.name, input.slug, input.description ?? "", ownerId],
+						"INSERT INTO tenancy.projects(id,organization_id,name,slug,description,owner_membership_id,primary_domain) VALUES($1,$2,$3,$4,$5,$6,$7) RETURNING *",
+						[
+							id,
+							o,
+							input.name,
+							input.slug,
+							input.description ?? "",
+							ownerId,
+							domains.primaryDomain ?? null,
+						],
 					)
 				).rows[0];
 				if (!row) throw new ResourceError("CONFLICT");
+				if (domains.primaryDomain)
+					await replaceDomains(c, o, id, {
+						primaryDomain: domains.primaryDomain,
+						additionalDomains,
+					});
 				await initialGrant(c, a, o, id);
 				await hooks.sourceCommit(c, o);
 				await settleProjectUsage(

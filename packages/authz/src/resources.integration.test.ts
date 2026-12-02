@@ -62,6 +62,7 @@ async function fixture() {
 	const project = await f.resources.createProject(owner, org, {
 		name: "Protected",
 		slug: "protected",
+		primaryDomain: "protected.example.test",
 		operationKey: randomUUID(),
 	});
 	return { ...f, owner, member, org, membership, project };

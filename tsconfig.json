@@ -30,6 +30,7 @@
 		"**/.next/**",
 		"packages/ui/.storybook/**",
 		"**/dist/**",
-		"apps/web/**"
+		"apps/web/**",
+		"packages/visual-dxp/**"
 	]
 }

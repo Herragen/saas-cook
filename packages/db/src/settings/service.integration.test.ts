@@ -111,6 +111,7 @@ it("verifies encrypted endpoints, scopes tenant access, rotates once, retries an
 	await f.resources.createProject(owner, org, {
 		name: "Webhook project",
 		slug: `p-${randomUUID()}`,
+		primaryDomain: `p-${randomUUID()}.example.test`,
 		operationKey: randomUUID(),
 	});
 	status = 503;
