@@ -6,6 +6,8 @@ import {
 	DialogClose,
 	DialogContent,
 	DialogDescription,
+	DialogFooter,
+	DialogHeader,
 	DialogTitle,
 	DialogTrigger,
 } from "@saas-cook/ui";
@@ -67,20 +69,24 @@ function Feed({ organizationId }: { organizationId: string }) {
 
 	return (
 		<DialogContent
-			className="sm:max-w-md"
+			className="grid gap-5 bg-card text-card-foreground sm:max-w-lg"
 			showCloseButton={false}
 			onOpenAutoFocus={(event) => {
 				event.preventDefault();
 				title.current?.focus();
 			}}
 		>
-			<DialogTitle tabIndex={-1} ref={title}>
-				{t("title")}
-			</DialogTitle>
-			<DialogDescription>{t("description")}</DialogDescription>
+			<DialogHeader className="text-left">
+				<DialogTitle tabIndex={-1} ref={title}>
+					{t("title")}
+				</DialogTitle>
+				<DialogDescription>{t("description")}</DialogDescription>
+			</DialogHeader>
 			{failure === "load" ? (
-				<div>
-					<p role="alert">{t("loadFailed")}</p>
+				<div className="grid justify-items-start gap-3">
+					<p role="alert" className="text-sm text-destructive">
+						{t("loadFailed")}
+					</p>
 					<Button
 						variant="secondary"
 						onClick={() => {
@@ -92,14 +98,18 @@ function Feed({ organizationId }: { organizationId: string }) {
 					</Button>
 				</div>
 			) : !items ? (
-				<p role="status">{t("loading")}</p>
+				<p role="status" className="text-sm text-muted-foreground">
+					{t("loading")}
+				</p>
 			) : items.length === 0 ? (
-				<p role="status">{t("empty")}</p>
+				<p role="status" className="text-sm text-muted-foreground">
+					{t("empty")}
+				</p>
 			) : (
-				<ul className="divide-y">
+				<ul className="divide-y divide-border rounded-md border border-border">
 					{items.map((item) => (
-						<li key={item.id} tabIndex={-1} className="grid gap-2 py-3">
-							<p>{t("bulkCompleted")}</p>
+						<li key={item.id} tabIndex={-1} className="grid gap-2 px-4 py-3">
+							<p className="text-sm font-medium">{t("bulkCompleted")}</p>
 							<p className="text-sm text-muted-foreground">
 								<time dateTime={item.createdAt}>
 									{format.dateTime(new Date(item.createdAt), {
@@ -109,7 +119,7 @@ function Feed({ organizationId }: { organizationId: string }) {
 								</time>
 							</p>
 							{item.read ? (
-								<p className="text-sm" role="status">
+								<p className="text-sm text-muted-foreground" role="status">
 									{t("read")}
 								</p>
 							) : (
@@ -128,10 +138,16 @@ function Feed({ organizationId }: { organizationId: string }) {
 					))}
 				</ul>
 			)}
-			{failure === "read" && <p role="alert">{t("readFailed")}</p>}
-			<DialogClose asChild>
-				<Button variant="secondary">{t("close")}</Button>
-			</DialogClose>
+			{failure === "read" && (
+				<p role="alert" className="text-sm text-destructive">
+					{t("readFailed")}
+				</p>
+			)}
+			<DialogFooter>
+				<DialogClose asChild>
+					<Button variant="secondary">{t("close")}</Button>
+				</DialogClose>
+			</DialogFooter>
 		</DialogContent>
 	);
 }
