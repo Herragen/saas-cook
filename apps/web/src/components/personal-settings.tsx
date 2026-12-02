@@ -1,10 +1,8 @@
 "use client";
 import { Button, Input, RadioGroup, RadioGroupItem } from "@saas-cook/ui";
 import type { ThemeConfig } from "@saas-cook/ui/theme";
-import { useLocale } from "next-intl";
+import { useTranslations } from "next-intl";
 import { useId, useRef, useState } from "react";
-import { resolveLocale } from "../i18n/locales";
-import { personalSettingsMessages } from "../i18n/personal-settings";
 import { usePersonalSettings } from "./personal-settings-provider";
 
 export function AppearanceChoices({
@@ -17,13 +15,13 @@ export function AppearanceChoices({
 	onChange: (mode: ThemeConfig["mode"]) => void;
 }) {
 	const id = useId();
-	const copy = personalSettingsMessages[resolveLocale(useLocale())];
+	const copy = useTranslations("PersonalSettings");
 	return (
 		<>
 			{" "}
 			<fieldset disabled={disabled}>
 				<legend id="color-mode-label" className="sr-only">
-					{copy.mode}
+					{copy("mode")}
 				</legend>
 				<RadioGroup
 					className="account-mode-options"
@@ -57,7 +55,7 @@ export function AppearanceChoices({
 								<span />
 							</span>
 							<span className="account-mode-label">
-								{copy[mode]}
+								{copy(mode)}
 								<span className="account-mode-check" aria-hidden="true">
 									✓
 								</span>
@@ -67,22 +65,22 @@ export function AppearanceChoices({
 				</RadioGroup>
 			</fieldset>
 			<p id="color-mode-help" className="account-setting-description">
-				{copy.systemHelp}
+				{copy("systemHelp")}
 			</p>
 		</>
 	);
 }
 
 export function AppearanceSettings() {
-	const copy = personalSettingsMessages[resolveLocale(useLocale())];
+	const copy = useTranslations("PersonalSettings");
 	const personal = usePersonalSettings();
 	if (!personal) return null;
 	return (
 		<section className="account-appearance" aria-labelledby="appearance-title">
 			<div className="account-section-intro">
 				<div>
-					<h2 id="appearance-title">{copy.appearance}</h2>
-					<p>{copy.description}</p>
+					<h2 id="appearance-title">{copy("appearance")}</h2>
+					<p>{copy("description")}</p>
 				</div>
 			</div>
 			<AppearanceChoices
@@ -95,7 +93,7 @@ export function AppearanceSettings() {
 					role={personal.status === "error" ? "alert" : "status"}
 					className="account-setting-description"
 				>
-					{personal.status === "error" ? copy.loadError : copy.loading}{" "}
+					{personal.status === "error" ? copy("loadError") : copy("loading")}{" "}
 					{personal.status === "error" && (
 						<Button
 							variant="secondary"
@@ -103,7 +101,7 @@ export function AppearanceSettings() {
 								void personal.refresh().catch(() => {});
 							}}
 						>
-							{copy.retry}
+							{copy("retry")}
 						</Button>
 					)}
 				</p>
@@ -114,20 +112,20 @@ export function AppearanceSettings() {
 				>
 					{personal.status === "idle"
 						? ""
-						: copy[
+						: copy(
 								personal.status === "saved"
 									? "saved"
 									: personal.status === "saving"
 										? "saving"
-										: "error"
-							]}
+										: "error",
+							)}
 				</p>
 			)}
 		</section>
 	);
 }
 export function ProfilePictureControls() {
-	const copy = personalSettingsMessages[resolveLocale(useLocale())];
+	const copy = useTranslations("PersonalSettings");
 	const personal = usePersonalSettings();
 	const input = useRef<HTMLInputElement>(null);
 	const working = useRef(false);
@@ -175,7 +173,7 @@ export function ProfilePictureControls() {
 					tabIndex={-1}
 					type="file"
 					accept="image/jpeg,image/png,image/webp"
-					aria-label={copy.picture}
+					aria-label={copy("picture")}
 					disabled={busy || !personal.settings}
 					aria-describedby="picture-guidance"
 					onChange={(event) => {
@@ -189,7 +187,7 @@ export function ProfilePictureControls() {
 					disabled={busy || !personal.settings}
 					onClick={() => input.current?.click()}
 				>
-					{personal.settings?.image ? copy.change : copy.upload}
+					{personal.settings?.image ? copy("change") : copy("upload")}
 				</Button>
 				{personal.settings?.image && (
 					<Button
@@ -199,20 +197,20 @@ export function ProfilePictureControls() {
 							void update(null);
 						}}
 					>
-						{copy.remove}
+						{copy("remove")}
 					</Button>
 				)}
 			</div>
 			<p id="picture-guidance" className="account-setting-description">
-				{copy.guidance}
+				{copy("guidance")}
 				<br />
-				{copy.limits}
+				{copy("limits")}
 			</p>
 			<p
 				role={error ? "alert" : "status"}
 				className={`account-preference-status${error ? " text-destructive" : ""}`}
 			>
-				{status === "idle" ? "" : copy[status]}
+				{status === "idle" ? "" : copy(status)}
 			</p>
 		</div>
 	);

@@ -13,7 +13,6 @@ import {
 	useState,
 } from "react";
 import { NotificationBell } from "../features/notifications/bell";
-import { dashboardMessages } from "../i18n/dashboard";
 import { resolveLocale } from "../i18n/locales";
 import { identityClient } from "../lib/identity-client";
 import "./dashboard.css";
@@ -244,12 +243,12 @@ export function DashboardFrame({
 	onRetry: () => void;
 }) {
 	const locale = resolveLocale(useLocale());
-	const copy = dashboardMessages[locale];
-	const phase6 = useTranslations("Navigation");
+	const copy = useTranslations("Navigation");
+	const customers = useTranslations("Customers");
 	const sectionLabel =
-		section === "search" || section === "keys" || section === "data"
-			? phase6(section)
-			: copy[section];
+		section === "customers"
+			? customers("title")
+			: copy(section === "settings" ? "organizationSettings" : section);
 	const name = useContext(AppName);
 	const [open, setOpen] = useState(false);
 	const current = organizations.find((item) => item.id === organizationId);
@@ -277,7 +276,7 @@ export function DashboardFrame({
 	return (
 		<div className="dashboard-shell" lang={locale}>
 			<a href="#dashboard-content" className="dashboard-skip">
-				{copy.skip}
+				{copy("skip")}
 			</a>
 			<header className="dashboard-mobile-bar">
 				<span className="dashboard-brand">
@@ -291,7 +290,7 @@ export function DashboardFrame({
 					size="plain"
 					type="button"
 					className="dashboard-icon-button"
-					aria-label={copy.menu}
+					aria-label={copy("menu")}
 					aria-expanded={open}
 					aria-controls="dashboard-sidebar"
 					onClick={() => setOpen(!open)}
@@ -336,7 +335,7 @@ export function DashboardFrame({
 					<span>{name}</span>
 				</a>
 				<div className="dashboard-org-switch">
-					<label htmlFor="dashboard-organization">{copy.context}</label>
+					<label htmlFor="dashboard-organization">{copy("context")}</label>
 					<NativeSelect
 						id="dashboard-organization"
 						value={organizationId ?? ""}
@@ -349,11 +348,11 @@ export function DashboardFrame({
 						}}
 					>
 						<NativeSelectOption value="" disabled={Boolean(organizationId)}>
-							{state === "loading" ? copy.loading : copy.choose}
+							{state === "loading" ? copy("loading") : copy("choose")}
 						</NativeSelectOption>
 						{organizationId && !current && (
 							<NativeSelectOption value={organizationId}>
-								{copy.selected}
+								{copy("selected")}
 							</NativeSelectOption>
 						)}
 						{organizations.map((item) => (
@@ -364,7 +363,7 @@ export function DashboardFrame({
 					</NativeSelect>
 					{state === "error" && (
 						<p className="dashboard-sidebar-note">
-							{copy.failed}{" "}
+							{copy("failed")}{" "}
 							<Button
 								variant="ghost"
 								size="plain"
@@ -372,43 +371,51 @@ export function DashboardFrame({
 								className="underline"
 								onClick={onRetry}
 							>
-								{copy.retry}
+								{copy("retry")}
 							</Button>
 						</p>
 					)}
 				</div>
-				<nav aria-label={copy.navigation}>
+				<nav aria-label={copy("navigation")}>
 					{organizationId && (
 						<>
-							<p className="dashboard-nav-label">{copy.work}</p>
-							{link("search", phase6("search"), `${organizationPath}/search`)}
-							{link("projects", copy.projects, `${organizationPath}/projects`)}
+							<p className="dashboard-nav-label">{copy("work")}</p>
+							{link("search", copy("search"), `${organizationPath}/search`)}
+							{link(
+								"projects",
+								copy("projects"),
+								`${organizationPath}/projects`,
+							)}
 							{link(
 								"customers",
-								copy.customers,
+								customers("title"),
 								`${organizationPath}/customers`,
 							)}
-							{link("billing", copy.billing, `${organizationPath}/billing`)}
-							{link("usage", copy.usage, `${organizationPath}/usage`)}
-							{link("keys", phase6("keys"), `${organizationPath}/keys`)}
-							{link("data", phase6("data"), `${organizationPath}/data`)}
+							{link("billing", copy("billing"), `${organizationPath}/billing`)}
+							{link("usage", copy("usage"), `${organizationPath}/usage`)}
+							{link("keys", copy("keys"), `${organizationPath}/keys`)}
+							{link("data", copy("data"), `${organizationPath}/data`)}
 							{link(
 								"settings",
-								phase6("settings"),
+								copy("settings"),
 								`${organizationPath}/settings`,
 							)}
 
-							{link("organization", copy.settings, organizationPath)}
+							{link(
+								"organization",
+								copy("organizationSettings"),
+								organizationPath,
+							)}
 						</>
 					)}
-					<p className="dashboard-nav-label">{copy.personal}</p>
-					{link("account", copy.account, `/${locale}/account`)}
+					<p className="dashboard-nav-label">{copy("personal")}</p>
+					{link("account", copy("account"), `/${locale}/account`)}
 					{!pendingMfa && (
 						<a
 							className="dashboard-manage-link"
 							href={`/${locale}/account#organizations`}
 						>
-							{copy.manage}
+							{copy("manage")}
 							<span aria-hidden="true">↗</span>
 						</a>
 					)}
@@ -417,13 +424,13 @@ export function DashboardFrame({
 					{user && (
 						<>
 							<div className="dashboard-footer-links">
-								<a href={`/${locale}/help`}>{phase6("help")}</a>
+								<a href={`/${locale}/help`}>{copy("help")}</a>
 							</div>
 							<div className="dashboard-user-row">
 								<a href={`/${locale}/account`} className="dashboard-user">
 									<UserAvatar user={user} />
 									<span>
-										<strong>{user.name || copy.account}</strong>
+										<strong>{user.name || copy("account")}</strong>
 										<small>{user.email}</small>
 									</span>
 								</a>
@@ -442,10 +449,10 @@ export function DashboardFrame({
 				{projectName && organizationId ? (
 					<nav
 						className="dashboard-location breadcrumbs"
-						aria-label={copy.breadcrumb}
+						aria-label={copy("breadcrumb")}
 					>
 						<span className="breadcrumbs-label">
-							{current?.name ?? copy.selected}
+							{current?.name ?? copy("selected")}
 						</span>
 						<span className="breadcrumbs-separator" aria-hidden="true">
 							/
@@ -467,8 +474,8 @@ export function DashboardFrame({
 					<div className="dashboard-location">
 						<span>
 							{!organizationId
-								? copy.personal
-								: (current?.name ?? copy.selected)}
+								? copy("personal")
+								: (current?.name ?? copy("selected"))}
 						</span>
 						<span aria-hidden="true">/</span>
 						<strong>{sectionLabel}</strong>
