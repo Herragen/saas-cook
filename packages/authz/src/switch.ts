@@ -31,8 +31,9 @@ async function verifySources(app: PoolClient, state: Publication) {
 
 /**
  * Switch an intact, ready installation between policy-equivalent evaluators.
- * @param options - Dedicated migrator/control-admin pools, target backend, optional expected source backend,
- * OpenFGA URL and independently recorded process-isolation reference. Dry runs never write.
+ * @param options - Dedicated command pools, target backend, optional expected source backend,
+ * OpenFGA URL and process-isolation reference. A colocated control store uses the migrator role.
+ * Dry runs never write.
  * @returns Current/target generation. Retries resume the recorded transition or confirm its active generation.
  * Failures after closure keep serving closed until cutover completes.
  * Operators must stop and isolate all prior application/worker versions before executing a non-dry run.
@@ -41,6 +42,7 @@ async function verifySources(app: PoolClient, state: Publication) {
 export async function switchAuthorization(options: {
 	applicationPool: Pool;
 	controlPool: Pool;
+	colocatedControl?: boolean;
 	installationId: string;
 	to: AuthorizationBackend;
 	backend?: AuthorizationBackend;
@@ -70,7 +72,9 @@ export async function switchAuthorization(options: {
 	try {
 		if (
 			(await control.query("SELECT current_user")).rows[0].current_user !==
-				"saas_cook_control_admin" ||
+				(options.colocatedControl
+					? "saas_cook_migrator"
+					: "saas_cook_control_admin") ||
 			(await app.query("SELECT current_user")).rows[0].current_user !==
 				"saas_cook_migrator"
 		)

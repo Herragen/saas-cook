@@ -12,6 +12,7 @@ import { createTestInstallation } from "../../packages/testing/src/installation"
 export async function resourceFixture(
 	options: {
 		backend?: "rbac" | "openfga";
+		colocatedControl?: boolean;
 		defaultProjectCapacity?: number | null;
 		defaultProjectCreatesPerMonth?: number | null;
 		onFenceWait?: (milliseconds: number) => void;
@@ -20,6 +21,7 @@ export async function resourceFixture(
 ) {
 	const installation = await createTestInstallation({
 		backend: options.backend,
+		colocatedControl: options.colocatedControl,
 	});
 	const app = new Pool({ connectionString: installation.migrationUrl, max: 5 });
 	const web = new Pool({
@@ -31,7 +33,8 @@ export async function resourceFixture(
 		max: 5,
 	});
 	const reader = new Pool({
-		connectionString: installation.env.CONTROL_DATABASE_URL,
+		connectionString:
+			installation.env.CONTROL_DATABASE_URL || installation.env.DATABASE_URL,
 		max: options.poolSize ?? 8,
 	});
 	const authorization = createAuthorizationService({

@@ -101,8 +101,10 @@ if (!mode || !modes.includes(mode)) {
 			max: 1,
 			connectionTimeoutMillis: 5000,
 		});
+		const colocatedControl = !env.CONTROL_ADMIN_DATABASE_URL;
 		controlPool = new Pool({
-			connectionString: env.CONTROL_ADMIN_DATABASE_URL,
+			connectionString:
+				env.CONTROL_ADMIN_DATABASE_URL ?? env.MIGRATION_DATABASE_URL,
 			max: 2,
 			connectionTimeoutMillis: 5000,
 		});
@@ -117,6 +119,7 @@ if (!mode || !modes.includes(mode)) {
 				? await switchAuthorization({
 						applicationPool,
 						controlPool,
+						colocatedControl,
 						installationId: env.INSTALLATION_ID,
 						backend: env.AUTHORIZATION_BACKEND,
 						openfgaUrl: env.OPENFGA_API_URL,
@@ -129,6 +132,7 @@ if (!mode || !modes.includes(mode)) {
 				: await command({
 						applicationPool,
 						controlPool,
+						colocatedControl,
 						installationId: env.INSTALLATION_ID,
 						openfgaUrl: env.OPENFGA_API_URL,
 						backend: env.AUTHORIZATION_BACKEND,

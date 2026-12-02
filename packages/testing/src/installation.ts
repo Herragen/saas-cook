@@ -8,7 +8,7 @@ const exec = promisify(execFile);
 
 /** Test-only installation: never reuse, clear, or bootstrap an ambient application database. */
 export async function createTestInstallation(
-	options: { backend?: "rbac" | "openfga" } = {},
+	options: { backend?: "rbac" | "openfga"; colocatedControl?: boolean } = {},
 ) {
 	const adminUrl =
 		process.env.TEST_DATABASE_ADMIN_URL ??
@@ -37,20 +37,20 @@ export async function createTestInstallation(
 		return value.toString();
 	}
 	const migrationUrl = url(adminUrl, "saas_cook_migrator", "local_phase1");
-	const controlUrl = url(
-		controlAdminUrl,
-		"saas_cook_control_admin",
-		"local_phase2_control",
-	);
+	const controlUrl = options.colocatedControl
+		? migrationUrl
+		: url(controlAdminUrl, "saas_cook_control_admin", "local_phase2_control");
 	const env = {
 		DATABASE_URL: url(adminUrl, "saas_cook_web", "local_phase1"),
 		IDENTITY_DATABASE_URL: url(adminUrl, "saas_cook_identity", "local_phase1"),
 		WORKER_DATABASE_URL: url(adminUrl, "saas_cook_worker", "local_phase1"),
-		CONTROL_DATABASE_URL: url(
-			controlAdminUrl,
-			"saas_cook_control_reader",
-			"local_phase2_control",
-		),
+		CONTROL_DATABASE_URL: options.colocatedControl
+			? ""
+			: url(
+					controlAdminUrl,
+					"saas_cook_control_reader",
+					"local_phase2_control",
+				),
 		AUTHORIZATION_BACKEND: options.backend ?? "openfga",
 		INSTALLATION_ID: installationId,
 		OPENFGA_API_URL: fgaUrl,
@@ -63,7 +63,7 @@ export async function createTestInstallation(
 		if (cleaned) return;
 		cleaned = true;
 		const failures: unknown[] = [];
-		if (controlCreated) {
+		if (controlCreated || (options.colocatedControl && appCreated)) {
 			const control = new Pool({
 				connectionString: controlUrl,
 				max: 1,
@@ -117,15 +117,19 @@ export async function createTestInstallation(
 	try {
 		await admin.query(`CREATE DATABASE ${name} OWNER saas_cook_migrator`);
 		appCreated = true;
-		await controlAdmin.query(
-			`CREATE DATABASE ${name} OWNER saas_cook_control_admin`,
-		);
-		controlCreated = true;
+		if (!options.colocatedControl) {
+			await controlAdmin.query(
+				`CREATE DATABASE ${name} OWNER saas_cook_control_admin`,
+			);
+			controlCreated = true;
+		}
 		const commandEnv: NodeJS.ProcessEnv = {
 			PATH: process.env.PATH,
 			NODE_ENV: "test",
 			MIGRATION_DATABASE_URL: migrationUrl,
-			CONTROL_ADMIN_DATABASE_URL: controlUrl,
+			CONTROL_ADMIN_DATABASE_URL: options.colocatedControl
+				? undefined
+				: controlUrl,
 			AUTHORIZATION_BACKEND: options.backend ?? "openfga",
 			INSTALLATION_ID: installationId,
 			OPENFGA_API_URL: fgaUrl,

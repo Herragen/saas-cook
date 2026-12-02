@@ -148,8 +148,7 @@ export async function initializeRecovery(c: import("pg").PoolClient) {
  installation_id uuid NOT NULL REFERENCES control.installations,epoch uuid NOT NULL,mode text NOT NULL,
  phase text NOT NULL,application_hash text NOT NULL,journal_sequence bigint,journal_hash text,
  store_id text,model_id text,created_at timestamptz NOT NULL DEFAULT clock_timestamp(),released_at timestamptz,
- PRIMARY KEY(installation_id,epoch));
- GRANT SELECT ON control.recovery_runs TO saas_cook_control_reader;`);
+ PRIMARY KEY(installation_id,epoch));`);
 }
 /** One signed command per step. All failure paths leave independent readiness closed. */
 export async function runRecovery(options: {

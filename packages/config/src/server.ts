@@ -42,6 +42,10 @@ const databaseUrl = z.url().refine((url) => {
 		parsed !== null && ["postgres:", "postgresql:"].includes(parsed.protocol)
 	);
 });
+const optionalDatabaseUrl = z.preprocess(
+	(value) => (typeof value === "string" && !value.trim() ? undefined : value),
+	databaseUrl.optional(),
+);
 const origin = z.url().refine((value) => {
 	const url = URL.parse(value);
 	return (
@@ -60,7 +64,7 @@ function validateAuthorization<
 	return env;
 }
 const authorization = {
-	CONTROL_DATABASE_URL: databaseUrl,
+	CONTROL_DATABASE_URL: optionalDatabaseUrl,
 	INSTALLATION_ID: z.uuid(),
 	AUTHORIZATION_BACKEND: z.enum(["rbac", "openfga"]).default("rbac"),
 	OPENFGA_API_URL: origin.optional(),
@@ -380,6 +384,7 @@ export function readMigrationEnv(runtimeEnv: Environment = process.env) {
  * @param runtimeEnv - Environment values to validate, defaulting to the process environment.
  * @param switchTarget - Target backend for a switch. Switching to RBAC can run without an OpenFGA URL.
  * @returns Validated command settings with the source backend preserved for a switch.
+ * Omit both control URLs to use the application migrator for the colocated control schema.
  * @throws If credentials or settings are invalid, or required OpenFGA configuration is missing.
  */
 export function readAuthorizationCommandEnv(
@@ -390,13 +395,18 @@ export function readAuthorizationCommandEnv(
 		...options(runtimeEnv),
 		server: {
 			MIGRATION_DATABASE_URL: databaseUrl,
-			CONTROL_ADMIN_DATABASE_URL: databaseUrl,
+			CONTROL_DATABASE_URL: optionalDatabaseUrl,
+			CONTROL_ADMIN_DATABASE_URL: optionalDatabaseUrl,
 			INSTALLATION_ID: z.uuid(),
 			AUTHORIZATION_BACKEND: z.enum(["rbac", "openfga"]).default("rbac"),
 			OPENFGA_API_URL: origin.optional(),
 		},
 		runtimeEnv,
 	});
+	if (env.CONTROL_DATABASE_URL && !env.CONTROL_ADMIN_DATABASE_URL)
+		throw new RuntimeConfigurationError(
+			"CONTROL_ADMIN_DATABASE_URL (missing) for the configured control database",
+		);
 	return switchTarget === "rbac" ? env : validateAuthorization(env);
 }
 export function readOperatorCommandEnv(runtimeEnv: Environment = process.env) {
@@ -444,7 +454,7 @@ export function readServeEnv(runtimeEnv: Environment = process.env) {
 		"PLATFORM_OPERATOR_DATABASE_URL",
 		"JOURNAL_ADMIN_DATABASE_URL",
 		"OWNER_RECOVERY_SECRET",
-	].filter((name) => runtimeEnv[name]);
+	].filter((name) => runtimeEnv[name]?.trim());
 	if (privileged.length)
 		throw new RuntimeConfigurationError(
 			`Privileged command credentials must not be provided to serve: ${privileged.join(", ")}`,
@@ -459,8 +469,8 @@ export function readPlatformCommandEnv(runtimeEnv: Environment = process.env) {
 			...files,
 			...billing,
 			...platform,
-			CONTROL_ADMIN_DATABASE_URL: databaseUrl.optional(),
-			CONTROL_DATABASE_URL: databaseUrl.optional(),
+			CONTROL_ADMIN_DATABASE_URL: optionalDatabaseUrl,
+			CONTROL_DATABASE_URL: optionalDatabaseUrl,
 			RECOVERY_DATABASE_URL: databaseUrl.optional(),
 			PLATFORM_OPERATOR_DATABASE_URL: databaseUrl.optional(),
 			INSTALLATION_ID: z.uuid().optional(),

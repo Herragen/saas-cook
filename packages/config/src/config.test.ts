@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { publicConfig } from "./client";
 import {
+	readAuthorizationCommandEnv,
 	readDashboardFeatures,
 	readMigrationEnv,
 	readServeEnv,
@@ -94,6 +95,42 @@ describe("runtime configuration", () => {
 		).toThrow(
 			"Privileged command credentials must not be provided to serve: MIGRATION_DATABASE_URL",
 		);
+	});
+	it.each(["", " ", undefined])(
+		"allows combined startup and bootstrap without control URLs set to %j",
+		(value) => {
+			const env = {
+				...valid,
+				CONTROL_DATABASE_URL: value,
+				CONTROL_ADMIN_DATABASE_URL: value,
+				MIGRATION_DATABASE_URL: valid.DATABASE_URL,
+			};
+			expect(
+				readServeEnv({ ...env, MIGRATION_DATABASE_URL: undefined })
+					.CONTROL_DATABASE_URL,
+			).toBeUndefined();
+			expect(
+				readAuthorizationCommandEnv(env).CONTROL_ADMIN_DATABASE_URL,
+			).toBeUndefined();
+		},
+	);
+	it("still validates configured control URLs and dedicated command credentials", () => {
+		expect(readServeEnv(valid).CONTROL_DATABASE_URL).toBe(
+			valid.CONTROL_DATABASE_URL,
+		);
+		expect(() =>
+			readServeEnv({ ...valid, CONTROL_DATABASE_URL: "private-invalid-url" }),
+		).toThrow("CONTROL_DATABASE_URL (invalid)");
+		const command = { ...valid, MIGRATION_DATABASE_URL: valid.DATABASE_URL };
+		expect(() => readAuthorizationCommandEnv(command)).toThrow(
+			"CONTROL_ADMIN_DATABASE_URL (missing)",
+		);
+		expect(
+			readAuthorizationCommandEnv({
+				...command,
+				CONTROL_ADMIN_DATABASE_URL: valid.CONTROL_DATABASE_URL,
+			}).CONTROL_ADMIN_DATABASE_URL,
+		).toBe(valid.CONTROL_DATABASE_URL);
 	});
 	it("only exposes allowlisted public configuration", () => {
 		expect(

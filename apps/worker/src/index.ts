@@ -35,7 +35,7 @@ const pool = new Pool({
 	query_timeout: 3000,
 });
 const controlPool = new Pool({
-	connectionString: env.CONTROL_DATABASE_URL,
+	connectionString: env.CONTROL_DATABASE_URL ?? env.WORKER_DATABASE_URL,
 	max: 2,
 	connectionTimeoutMillis: 3000,
 	query_timeout: 3000,

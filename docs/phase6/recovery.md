@@ -6,6 +6,8 @@ The application protocol implements [operations §4.8](../04-billing-usage-opera
 
 ## Independent store and command credentials
 
+The workflow on this page requires an independent control database. In [single-database mode](../feature-briefs/optional-control-database.md), restoring the application database can roll back control state and journal entries together.
+
 The control database must not be restored with the application/OpenFGA backup. Its sequence/hash journal head, append-only deletion entries, analytics subject/attempt registry, signed approval receipts, recovery checkpoints and security evidence must survive every restorable application backup plus the replay window. Replicate and retain this store independently; deletion of both history and its trusted head cannot be detected by a hash chain alone. Independent backup retention and monitoring must protect that trust anchor.
 
 Provision the roles described in [module setup](platform-modules.md#runtime-and-upgrade). `bun run control:schema` uses only `CONTROL_ADMIN_DATABASE_URL` and is idempotent. Fresh bootstrap also initializes the control schema. The journal writer can execute bounded append/analytics registration functions but cannot update historical records, readiness or recovery approvals. Ordinary control access is read-only. The recovery application role has narrowly scoped functions and tenant tables, not DDL, owner or BYPASSRLS authority. Serve rejects migration/recovery/operator/admin credentials.
