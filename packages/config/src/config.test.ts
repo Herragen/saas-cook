@@ -22,6 +22,52 @@ const valid = {
 	SMTP_PORT: "1026",
 };
 describe("runtime configuration", () => {
+	it.each(["", " ", undefined])(
+		"allows platform startup with database URLs set to %j",
+		(value) => {
+			const { LIFECYCLE_DATABASE_URL, JOURNAL_DATABASE_URL } = readServeEnv({
+				...valid,
+				PLATFORM_ENABLED: "true",
+				LIFECYCLE_DATABASE_URL: value,
+				JOURNAL_DATABASE_URL: value,
+			});
+			expect(LIFECYCLE_DATABASE_URL).toBeUndefined();
+			expect(JOURNAL_DATABASE_URL).toBeUndefined();
+		},
+	);
+
+	it("preserves dedicated role validation for configured platform database URLs", () => {
+		const env = { ...valid, PLATFORM_ENABLED: "true" };
+		const lifecycleUrl = "postgres://saas_cook_lifecycle:secret@localhost/app";
+		const journalUrl =
+			"postgres://saas_cook_journal_writer:secret@localhost/control";
+		expect(
+			readServeEnv({ ...env, LIFECYCLE_DATABASE_URL: lifecycleUrl }),
+		).toMatchObject({
+			LIFECYCLE_DATABASE_URL: lifecycleUrl,
+			JOURNAL_DATABASE_URL: undefined,
+		});
+		expect(
+			readServeEnv({ ...env, JOURNAL_DATABASE_URL: journalUrl }),
+		).toMatchObject({
+			LIFECYCLE_DATABASE_URL: undefined,
+			JOURNAL_DATABASE_URL: journalUrl,
+		});
+		expect(() =>
+			readWebEnv({ ...env, LIFECYCLE_DATABASE_URL: valid.DATABASE_URL }),
+		).toThrow(
+			"LIFECYCLE_DATABASE_URL requires the dedicated saas_cook_lifecycle role",
+		);
+		expect(() =>
+			readWorkerEnv({
+				...env,
+				JOURNAL_DATABASE_URL: valid.WORKER_DATABASE_URL,
+			}),
+		).toThrow(
+			"JOURNAL_DATABASE_URL requires the dedicated saas_cook_journal_writer role",
+		);
+	});
+
 	it("validates each process without requiring unrelated credentials", () => {
 		expect(readWebEnv(valid).APP_ORIGIN).toBe(valid.APP_ORIGIN);
 		expect(readWorkerEnv(valid).WORKER_DATABASE_URL).toBe(

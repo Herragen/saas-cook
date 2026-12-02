@@ -4,7 +4,12 @@ import { expect, it, vi } from "vitest";
 import { createTestInstallation } from "../../testing/src/installation";
 import { applicationRuntime, shutdownApplicationRuntime } from "./runtime";
 
-it("serves web readiness and journals deletion with no control URL", async () => {
+it.each([false, true])(
+	"serves readiness and journals deletion with shared platform credentials=%s",
+	verifyDeletion,
+);
+
+async function verifyDeletion(sharedCredentials: boolean) {
 	const installation = await createTestInstallation({
 		backend: "rbac",
 		colocatedControl: true,
@@ -18,15 +23,25 @@ it("serves web readiness and journals deletion with no control URL", async () =>
 	const journal = new URL(installation.env.DATABASE_URL);
 	journal.username = "saas_cook_journal_writer";
 	try {
+		if (sharedCredentials) {
+			await migrator.query(`
+				GRANT USAGE ON SCHEMA control TO saas_cook_lifecycle;
+				GRANT SELECT ON control.installations TO saas_cook_lifecycle;
+				GRANT EXECUTE ON FUNCTION control.append_deletion(uuid,text,text) TO saas_cook_lifecycle;
+			`);
+		}
 		for (const [key, value] of Object.entries({
 			...installation.env,
+			DATABASE_URL: sharedCredentials
+				? lifecycle.href
+				: installation.env.DATABASE_URL,
 			APP_ORIGIN: "https://example.test",
 			CONTROL_DATABASE_URL: undefined,
 			APP_NAME: "Synthetic integration fixture",
 			DEFAULT_LOCALE: "en",
 			PLATFORM_ENABLED: "true",
-			LIFECYCLE_DATABASE_URL: lifecycle.toString(),
-			JOURNAL_DATABASE_URL: journal.toString(),
+			LIFECYCLE_DATABASE_URL: sharedCredentials ? "" : lifecycle.href,
+			JOURNAL_DATABASE_URL: sharedCredentials ? undefined : journal.href,
 			BILLING_ENABLED: "false",
 			FILES_ENABLED: "false",
 			ANALYTICS_ENABLED: "false",
@@ -70,4 +85,4 @@ it("serves web readiness and journals deletion with no control URL", async () =>
 		]);
 		await installation.cleanup();
 	}
-});
+}

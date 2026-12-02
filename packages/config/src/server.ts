@@ -92,8 +92,8 @@ const files = {
 };
 const platform = {
 	PLATFORM_ENABLED: z.enum(["true", "false"]).default("false"),
-	LIFECYCLE_DATABASE_URL: databaseUrl.optional(),
-	JOURNAL_DATABASE_URL: databaseUrl.optional(),
+	LIFECYCLE_DATABASE_URL: optionalDatabaseUrl,
+	JOURNAL_DATABASE_URL: optionalDatabaseUrl,
 	APP_ENV: z.enum(["development", "test", "production"]).default("development"),
 	OUTGOING_ALLOWED_HOSTS: z
 		.string()
@@ -121,12 +121,6 @@ function validatePlatform<
 		POSTHOG_PERSONAL_KEY?: string;
 	},
 >(env: T): T {
-	if (env.PLATFORM_ENABLED === "true")
-		requireSettings(
-			env,
-			["LIFECYCLE_DATABASE_URL", "JOURNAL_DATABASE_URL"],
-			"Platform requires restricted lifecycle and journal writer credentials",
-		);
 	if (
 		env.LIFECYCLE_DATABASE_URL &&
 		new URL(env.LIFECYCLE_DATABASE_URL).username !== "saas_cook_lifecycle"

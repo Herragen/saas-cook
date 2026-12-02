@@ -6,7 +6,7 @@ With `CONTROL_DATABASE_URL` set, web and worker use the configured control datab
 
 Leave both `CONTROL_DATABASE_URL` and `CONTROL_ADMIN_DATABASE_URL` blank. Run `bun run db:migrate`, `bun run bootstrap`, and `bun run authz:publish` with the usual installation ID and `MIGRATION_DATABASE_URL`. Bootstrap gives the application migrator ownership of the control schema and grants web and worker read access to the runtime records they need. Normal startup uses only the usual runtime credentials. For disposable RBAC development, start the application services with `docker compose -f infra/compose.yaml up -d --wait postgres mailpit storage`.
 
-If you enable platform modules, point `JOURNAL_DATABASE_URL` at the same application database using the dedicated `saas_cook_journal_writer` role. The local PostgreSQL init script provisions this role for new containers. For an existing database, provision the restricted role and grant it access to connect, then run `bun run control:schema` with the migrator and both control URLs blank. Keep using the dedicated lifecycle role.
+If you enable platform modules, both platform URLs can point to the application database with dedicated roles. A blank `LIFECYCLE_DATABASE_URL` or `JOURNAL_DATABASE_URL` uses the application's runtime credentials for that operation. Those credentials must have the corresponding lifecycle or journal privileges. The local PostgreSQL init script provisions the journal writer role for new containers. If you provision it later, run `bun run control:schema` with the migrator and both control URLs blank to grant it access to the control schema.
 
 ## Existing installation
 
