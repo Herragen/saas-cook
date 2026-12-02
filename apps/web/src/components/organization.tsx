@@ -1647,6 +1647,7 @@ export function Organization({ organizationId }: { organizationId: string }) {
 					>
 						<PrivacySettings
 							organizationId={organizationId}
+							isOrganizationOwner={isOwner}
 							showOrganizationAnalytics={["owner", "admin"].includes(
 								summary.membership.role,
 							)}

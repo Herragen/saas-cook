@@ -2,6 +2,8 @@
 	"title": "Privacy and preferences",
 	"personalExport": "Export my account data",
 	"analytics": "Allow optional product analytics",
+	"organizationDeletionEligibility": "Only an owner who is the organization’s sole active member can delete it.",
+	"organizationDeletionHasMembers": "The organization still has other active members. Deactivate their memberships before trying again.",
 	"deleteOrganization": "Delete organization",
 	"deleteAccount": "Delete my account",
 	"deleteOrganizationDescription": "The organization is suspended and its data is deleted. Subscription cancellation is confirmed with the provider; it may remain pending until the contracted period ends. Export the data you need first.",

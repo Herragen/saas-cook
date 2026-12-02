@@ -18,7 +18,7 @@ The worker captures encrypted drafts and writes immutable S3 objects. Downloads 
 
 ## Privacy and deletion
 
-Personal `privacy` and organization `privacy` routes expose exports, ownership obligations, retained categories and a two-step deletion confirmation. An own-account export includes only the requester's profile/preferences and memberships. A sole owner must complete an accepted transfer to an active verified successor, retain another current owner, or finish the separately authorized organization deletion first. Nomination alone is insufficient.
+Personal `privacy` and organization `privacy` routes expose exports, ownership obligations, retained categories and a two-step deletion confirmation. Only an owner who is the sole active, unexpired member can prepare and confirm organization deletion. An own-account export includes only the requester's profile/preferences and memberships. A sole owner must complete an accepted transfer to an active verified successor, retain another current owner, or finish the separately authorized organization deletion first. Nomination alone is insufficient.
 
 Cancellation is supported while awaiting prerequisites. Confirmation freezes identity or organization, revokes credentials and records intent. The independent journal must acknowledge scheduling before purge starts. An unavailable journal leaves a durable `journal_pending` request. Account closure releases seats and grants through shared transitions while preserving continuing organizations, their subscriptions and service accounts. Integration and webhook credentials belonging to a deleted organization are cleared and further deliveries canceled.
 

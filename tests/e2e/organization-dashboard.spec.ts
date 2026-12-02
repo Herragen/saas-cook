@@ -359,6 +359,18 @@ test("organization tabs, retry keys, sensitive denial, and localized member acce
 		await expect(
 			privacy.getByLabel("Permitir analítica opcional de esta organización"),
 		).toHaveCount(0);
+		await expect(
+			privacy.getByRole("button", {
+				name: "Preparar solicitud de eliminación",
+			}),
+		).toBeDisabled();
+		await page.getByRole("tab", { name: "Privacy", exact: true }).click();
+		await page
+			.getByRole("button", { name: "Prepare deletion request" })
+			.click();
+		await expect(
+			page.getByRole("tabpanel", { name: "Privacy" }).getByRole("alert"),
+		).toContainText("The organization still has other active members.");
 	} finally {
 		await memberContext.close();
 	}
