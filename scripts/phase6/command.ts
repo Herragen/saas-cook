@@ -2,7 +2,10 @@ import { readFile } from "node:fs/promises";
 import { createAuthorizationService } from "@saas-cook/authz";
 import { initializeControlStore } from "@saas-cook/authz/control";
 import { runRecovery } from "@saas-cook/authz/recovery";
-import { readPlatformCommandEnv } from "@saas-cook/config/server";
+import {
+	readMigrationEnv,
+	readPlatformCommandEnv,
+} from "@saas-cook/config/server";
 import { createAnalyticsService } from "@saas-cook/db/analytics";
 import { posthogProvider } from "@saas-cook/db/analytics-provider";
 import { analyticsReports } from "@saas-cook/db/analytics-reports";
@@ -48,9 +51,12 @@ try {
 		const env = readPlatformCommandEnv();
 		let result: unknown;
 		if (mode === "control-schema") {
-			await initializeControlStore(
-				pool(env.CONTROL_ADMIN_DATABASE_URL, "saas_cook_control_admin"),
-			);
+			const colocated =
+				!env.CONTROL_DATABASE_URL && !env.CONTROL_ADMIN_DATABASE_URL;
+			const schemaOwner = colocated
+				? pool(readMigrationEnv().MIGRATION_DATABASE_URL, "saas_cook_migrator")
+				: pool(env.CONTROL_ADMIN_DATABASE_URL, "saas_cook_control_admin");
+			await initializeControlStore(schemaOwner, colocated);
 			result = { initialized: true };
 		} else if (mode === "flags-set")
 			result = await configureFlag(

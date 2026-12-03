@@ -170,24 +170,46 @@ describe("independent journal and deletion", () => {
 			f.web.query("SELECT * FROM foundation.deletion_requests"),
 		).rejects.toMatchObject({ code: "42501" });
 	});
-	it("requires current owner authority for org deletion and leaves provider-pending work incomplete", async () => {
+	it("requires a sole active owner at preparation and confirmation and preserves pending cleanup", async () => {
 		const a = await user(),
 			b = await user();
 		const org = await f.organization(a);
-		await f.member(a, org.id, b);
-		await expect(
-			service.request(b, {
-				kind: "organization",
-				organizationId: org.id,
-				operationKey: randomUUID(),
-			}),
-		).rejects.toThrow();
-		const r = await service.request(a, {
-			kind: "organization",
+		const input = {
+			kind: "organization" as const,
 			organizationId: org.id,
 			operationKey: randomUUID(),
+		};
+		const request = await service.request(a, input);
+		const membershipId = await f.member(a, org.id, b);
+		await f.tenancy.transitionMembership(a, org.id, {
+			membershipId,
+			role: "admin",
+			status: "active",
+			billable: true,
+			operationKey: randomUUID(),
 		});
-		await service.confirm(a, r.id);
+		await expect(service.request(b, input)).rejects.toMatchObject({
+			code: "DENIED",
+		});
+		await expect(service.request(a, input)).rejects.toMatchObject({
+			code: "ORGANIZATION_HAS_MEMBERS",
+		});
+		await expect(service.confirm(a, request.id)).rejects.toMatchObject({
+			code: "ORGANIZATION_HAS_MEMBERS",
+		});
+		expect((await service.status(request.id, request.receipt)).state).toBe(
+			"awaiting_prerequisites",
+		);
+		expect((await f.resources.listProjects(b, org.id, {})).items).toEqual([]);
+		await f.tenancy.transitionMembership(a, org.id, {
+			membershipId,
+			role: "admin",
+			status: "inactive",
+			billable: true,
+			operationKey: randomUUID(),
+		});
+		const r = await service.confirm(a, request.id);
+		expect(r.state).toBe("scheduled");
 		await expect(f.resources.listProjects(a, org.id, {})).rejects.toThrow();
 		await advanceDeletion(
 			lifecycle,
@@ -199,7 +221,7 @@ describe("independent journal and deletion", () => {
 			},
 			r.id,
 		);
-		const status = await service.status(r.id, r.receipt);
+		const status = await service.status(r.id, request.receipt);
 		expect(status.state).toBe("purging");
 		expect(status.steps).toEqual(["files", "analytics"]);
 		expect(status.backupExpiry).toBe("not-confirmed");

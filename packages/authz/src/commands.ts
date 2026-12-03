@@ -12,6 +12,7 @@ import { modelHash, predecessorModelHashes, safeIdentifier } from "./model";
 type CommandOptions = {
 	applicationPool: Pool;
 	controlPool: Pool;
+	colocatedControl?: boolean;
 	installationId: string;
 	openfgaUrl?: string;
 	backend?: AuthorizationBackend;
@@ -23,7 +24,7 @@ export async function bootstrap(
 	safeIdentifier(options.installationId);
 	// Preserve legacy programmatic bootstrap callers; CLI explicitly selects its default.
 	const backend = options.backend ?? (options.openfgaUrl ? "openfga" : "rbac");
-	await initializeControlStore(options.controlPool);
+	await initializeControlStore(options.controlPool, options.colocatedControl);
 	const control = await options.controlPool.connect();
 	const app = await options.applicationPool.connect();
 	try {
@@ -224,7 +225,7 @@ export async function publishAuthorization(
 export async function upgradeAuthorization(
 	options: CommandOptions,
 ): Promise<void> {
-	await initializeControlStore(options.controlPool);
+	await initializeControlStore(options.controlPool, options.colocatedControl);
 	const control = await options.controlPool.connect();
 	const app = await options.applicationPool.connect();
 	try {

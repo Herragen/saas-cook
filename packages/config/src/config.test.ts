@@ -1,6 +1,7 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { publicConfig } from "./client";
 import {
+	readAuthorizationCommandEnv,
 	readDashboardFeatures,
 	readMigrationEnv,
 	readServeEnv,
@@ -21,6 +22,52 @@ const valid = {
 	SMTP_PORT: "1026",
 };
 describe("runtime configuration", () => {
+	it.each(["", " ", undefined])(
+		"allows platform startup with database URLs set to %j",
+		(value) => {
+			const { LIFECYCLE_DATABASE_URL, JOURNAL_DATABASE_URL } = readServeEnv({
+				...valid,
+				PLATFORM_ENABLED: "true",
+				LIFECYCLE_DATABASE_URL: value,
+				JOURNAL_DATABASE_URL: value,
+			});
+			expect(LIFECYCLE_DATABASE_URL).toBeUndefined();
+			expect(JOURNAL_DATABASE_URL).toBeUndefined();
+		},
+	);
+
+	it("preserves dedicated role validation for configured platform database URLs", () => {
+		const env = { ...valid, PLATFORM_ENABLED: "true" };
+		const lifecycleUrl = "postgres://saas_cook_lifecycle:secret@localhost/app";
+		const journalUrl =
+			"postgres://saas_cook_journal_writer:secret@localhost/control";
+		expect(
+			readServeEnv({ ...env, LIFECYCLE_DATABASE_URL: lifecycleUrl }),
+		).toMatchObject({
+			LIFECYCLE_DATABASE_URL: lifecycleUrl,
+			JOURNAL_DATABASE_URL: undefined,
+		});
+		expect(
+			readServeEnv({ ...env, JOURNAL_DATABASE_URL: journalUrl }),
+		).toMatchObject({
+			LIFECYCLE_DATABASE_URL: undefined,
+			JOURNAL_DATABASE_URL: journalUrl,
+		});
+		expect(() =>
+			readWebEnv({ ...env, LIFECYCLE_DATABASE_URL: valid.DATABASE_URL }),
+		).toThrow(
+			"LIFECYCLE_DATABASE_URL requires the dedicated saas_cook_lifecycle role",
+		);
+		expect(() =>
+			readWorkerEnv({
+				...env,
+				JOURNAL_DATABASE_URL: valid.WORKER_DATABASE_URL,
+			}),
+		).toThrow(
+			"JOURNAL_DATABASE_URL requires the dedicated saas_cook_journal_writer role",
+		);
+	});
+
 	it("validates each process without requiring unrelated credentials", () => {
 		expect(readWebEnv(valid).APP_ORIGIN).toBe(valid.APP_ORIGIN);
 		expect(readWorkerEnv(valid).WORKER_DATABASE_URL).toBe(
@@ -30,23 +77,106 @@ describe("runtime configuration", () => {
 			readMigrationEnv({ MIGRATION_DATABASE_URL: valid.DATABASE_URL })
 				.MIGRATION_DATABASE_URL,
 		).toBe(valid.DATABASE_URL);
-		expect(() => readWebEnv({})).toThrow("Invalid runtime configuration");
-		expect(() => readWorkerEnv({})).toThrow();
-		expect(() => readMigrationEnv({})).toThrow();
+		expect(() => readWebEnv({})).toThrow("DATABASE_URL (missing)");
+		expect(() => readWorkerEnv({})).toThrow("SMTP_HOST (missing)");
+		expect(() => readMigrationEnv({})).toThrow(
+			"MIGRATION_DATABASE_URL (missing)",
+		);
 	});
+	it.each(["", " ", undefined])(
+		"falls back to DATABASE_URL with warnings when dedicated URLs are %j",
+		(value) => {
+			const env = {
+				...valid,
+				IDENTITY_DATABASE_URL: value,
+				WORKER_DATABASE_URL: value,
+			};
+			const identityWarning =
+				"Warning: IDENTITY_DATABASE_URL is unset or blank. Using DATABASE_URL.";
+			const workerWarning =
+				"Warning: WORKER_DATABASE_URL is unset or blank. Using DATABASE_URL.";
+			const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+			try {
+				expect(readWebEnv(env).IDENTITY_DATABASE_URL).toBe(valid.DATABASE_URL);
+				expect(readWorkerEnv(env).WORKER_DATABASE_URL).toBe(valid.DATABASE_URL);
+				expect(readServeEnv(env)).toMatchObject({
+					IDENTITY_DATABASE_URL: valid.DATABASE_URL,
+					WORKER_DATABASE_URL: valid.DATABASE_URL,
+				});
+				expect(warn.mock.calls).toEqual([
+					[identityWarning],
+					[workerWarning],
+					[identityWarning],
+					[workerWarning],
+				]);
+			} finally {
+				warn.mockRestore();
+			}
+		},
+	);
 	it("rejects malformed configuration without leaking values", () => {
 		expect(() =>
-			readWebEnv({ ...valid, DATABASE_URL: "secret-password" }),
-		).toThrow(/^Invalid runtime configuration/);
+			readWebEnv({
+				...valid,
+				DATABASE_URL: "secret-password",
+				AUTH_SECRET: "",
+			}),
+		).toThrow(
+			/^Invalid runtime configuration: DATABASE_URL \(invalid\), AUTH_SECRET \(missing\)$/,
+		);
 		expect(() =>
 			readWebEnv({ ...valid, APP_ORIGIN: "https://example.test/path" }),
 		).toThrow();
 		expect(() =>
+			readWebEnv({ ...valid, IDENTITY_DATABASE_URL: "secret-password" }),
+		).toThrow("IDENTITY_DATABASE_URL (invalid)");
+		expect(() =>
+			readWorkerEnv({ ...valid, WORKER_DATABASE_URL: "secret-password" }),
+		).toThrow("WORKER_DATABASE_URL (invalid)");
+		expect(() =>
 			readServeEnv({ ...valid, WORKER_DATABASE_URL: valid.DATABASE_URL }),
-		).toThrow("roles must differ");
+		).toThrow("roles must differ (DATABASE_URL and WORKER_DATABASE_URL)");
 		expect(() =>
 			readServeEnv({ ...valid, MIGRATION_DATABASE_URL: valid.DATABASE_URL }),
-		).toThrow("Privileged");
+		).toThrow(
+			"Privileged command credentials must not be provided to serve: MIGRATION_DATABASE_URL",
+		);
+	});
+	it.each(["", " ", undefined])(
+		"allows combined startup and bootstrap without control URLs set to %j",
+		(value) => {
+			const env = {
+				...valid,
+				CONTROL_DATABASE_URL: value,
+				CONTROL_ADMIN_DATABASE_URL: value,
+				MIGRATION_DATABASE_URL: valid.DATABASE_URL,
+			};
+			expect(
+				readServeEnv({ ...env, MIGRATION_DATABASE_URL: undefined })
+					.CONTROL_DATABASE_URL,
+			).toBeUndefined();
+			expect(
+				readAuthorizationCommandEnv(env).CONTROL_ADMIN_DATABASE_URL,
+			).toBeUndefined();
+		},
+	);
+	it("still validates configured control URLs and dedicated command credentials", () => {
+		expect(readServeEnv(valid).CONTROL_DATABASE_URL).toBe(
+			valid.CONTROL_DATABASE_URL,
+		);
+		expect(() =>
+			readServeEnv({ ...valid, CONTROL_DATABASE_URL: "private-invalid-url" }),
+		).toThrow("CONTROL_DATABASE_URL (invalid)");
+		const command = { ...valid, MIGRATION_DATABASE_URL: valid.DATABASE_URL };
+		expect(() => readAuthorizationCommandEnv(command)).toThrow(
+			"CONTROL_ADMIN_DATABASE_URL (missing)",
+		);
+		expect(
+			readAuthorizationCommandEnv({
+				...command,
+				CONTROL_ADMIN_DATABASE_URL: valid.CONTROL_DATABASE_URL,
+			}).CONTROL_ADMIN_DATABASE_URL,
+		).toBe(valid.CONTROL_DATABASE_URL);
 	});
 	it("only exposes allowlisted public configuration", () => {
 		expect(
@@ -76,14 +206,14 @@ describe("runtime configuration", () => {
 		).toThrow("signing keys must differ");
 	});
 	it.each([
-		{ DEFAULT_LOCALE: "sensitive-invalid-locale" },
-		{ APP_NAME: " " },
-		{ APP_NAME: "x".repeat(81) },
+		["DEFAULT_LOCALE", "sensitive-invalid-locale"],
+		["APP_NAME", " "],
+		["APP_NAME", "x".repeat(81)],
 	])(
 		"rejects invalid public configuration before web startup",
-		(environment) => {
-			expect(() => readWebEnv({ ...valid, ...environment })).toThrow(
-				/^Invalid runtime configuration; check required environment variables$/,
+		(key, value) => {
+			expect(() => readWebEnv({ ...valid, [key]: value })).toThrow(
+				new RegExp(`^Invalid runtime configuration: ${key} \\(invalid\\)$`),
 			);
 		},
 	);
@@ -96,7 +226,11 @@ describe("runtime configuration", () => {
 	])("rejects privileged %s in combined serve mode", (key) => {
 		expect(() =>
 			readServeEnv({ ...valid, [key]: "sensitive-credential" }),
-		).toThrow("Privileged command credentials must not be provided to serve");
+		).toThrow(
+			new RegExp(
+				`^Privileged command credentials must not be provided to serve: ${key}$`,
+			),
+		);
 	});
 });
 
@@ -138,7 +272,7 @@ it("keeps Foundation credential-free and validates enabled Stripe mode plus loca
 	expect(readWebEnv(valid).BILLING_ENABLED).toBe("false");
 	expect(readWebEnv(valid).DEFAULT_PROJECT_CREATES_PER_MONTH).toBe(1000);
 	expect(() => readWebEnv({ ...valid, BILLING_ENABLED: "true" })).toThrow(
-		"Invalid billing configuration",
+		"Invalid billing configuration. Missing: STRIPE_SECRET_KEY, STRIPE_WEBHOOK_SECRET, STRIPE_ACCOUNT_ID, STRIPE_PORTAL_CONFIGURATION_ID",
 	);
 	const billing = {
 		...valid,
@@ -172,7 +306,9 @@ it("keeps storage disabled by default and refuses incomplete file credentials wi
 			FILES_ENABLED: "true",
 			FILES_S3_UPLOAD_SECRET: "sensitive",
 		}),
-	).toThrow("Invalid file storage configuration");
+	).toThrow(
+		"Invalid file storage configuration. Missing: FILES_S3_BUCKET, FILES_S3_UPLOAD_KEY, FILES_S3_FINALIZER_KEY, FILES_S3_FINALIZER_SECRET",
+	);
 	expect(
 		publicConfig({ ...valid, FILES_S3_UPLOAD_SECRET: "sensitive" }),
 	).not.toHaveProperty("FILES_S3_UPLOAD_SECRET");

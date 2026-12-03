@@ -39,9 +39,12 @@ try {
 		);
 		process.exitCode = 2;
 	}
-} catch {
-	process.stderr.write(
-		"Application startup failed; check runtime configuration.\n",
-	);
+} catch (error) {
+	// Only errors assembled from known configuration fields can expose a message.
+	const detail =
+		error instanceof Error && error.code === "SAAS_COOK_RUNTIME_CONFIGURATION"
+			? error.message
+			: "Could not initialize the packaged runtime.";
+	process.stderr.write(`Application startup failed. ${detail}\n`);
 	process.exitCode = 1;
 }

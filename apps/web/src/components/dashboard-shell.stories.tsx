@@ -58,6 +58,16 @@ export const ProjectDetails: Story = {
 		await expect(
 			canvas.getByRole("tabpanel", { name: "Settings" }),
 		).toBeVisible();
+		const breadcrumbs = within(
+			canvas.getByRole("navigation", { name: "Breadcrumb" }),
+		);
+		await expect(
+			breadcrumbs.getByRole("link", { name: "Projects" }),
+		).toHaveAttribute("href", "/en/organizations/north-studio/projects");
+		await expect(breadcrumbs.getByText("Website refresh")).toHaveAttribute(
+			"aria-current",
+			"page",
+		);
 	},
 };
 export const PersonalAccount: Story = {

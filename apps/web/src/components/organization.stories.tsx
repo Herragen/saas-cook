@@ -1,10 +1,9 @@
 import type { OrganizationSnapshotDto } from "@saas-cook/api-contracts";
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
-import { NextIntlClientProvider, useLocale, useTranslations } from "next-intl";
+import { NextIntlClientProvider, useTranslations } from "next-intl";
 import { useState } from "react";
 import { localeMessages } from "../i18n/catalogs";
 import { resolveLocale } from "../i18n/locales";
-import { organizationDashboardCopy } from "../i18n/organization-dashboard";
 import {
 	ConfirmDialog,
 	MemberRow,
@@ -54,8 +53,7 @@ function MemberTeamExample({
 }: {
 	mode: "members" | "team" | "empty-team";
 }) {
-	const locale = resolveLocale(useLocale());
-	const copy = organizationDashboardCopy[locale];
+	const copy = useTranslations("Organizations");
 	const t = useTranslations("Account");
 	const [snapshot, setSnapshot] = useState<OrganizationSnapshotDto>({
 		...initial,
@@ -103,7 +101,7 @@ function MemberTeamExample({
 		scope,
 		value,
 		description,
-		title = copy.confirmChange,
+		title = copy("confirmChange"),
 	) => setConfirmation({ scope, value, description, title });
 	return (
 		<div
@@ -115,8 +113,8 @@ function MemberTeamExample({
 					<h2>{t(mode === "members" ? "members" : "teams")}</h2>
 					<p className="dashboard-description">
 						{mode === "members"
-							? copy.membersDescription
-							: copy.teamsDescription}
+							? copy("membersDescription")
+							: copy("teamsDescription")}
 					</p>
 				</div>
 				{message && (

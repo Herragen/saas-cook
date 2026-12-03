@@ -62,8 +62,8 @@ Do not rerun bootstrap on an already initialized installation or remove its bind
 | `WORKER_DATABASE_URL` | Worker queue/tenant/mail role; no identity credential access |
 | `AUTH_SECRET` | Server-only Better Auth signing and domain-separated email encryption key; at least 32 characters |
 | `AUTH_INGRESS_SECRET` | Optional, separate web-only ingress signing key; at least 32 characters; enables verified per-source authentication limits as described below |
-| `CONTROL_DATABASE_URL` | Runtime read-only independent publication store |
-| `CONTROL_ADMIN_DATABASE_URL` | One-off initialization/operator commands only |
+| `CONTROL_DATABASE_URL` | Optional runtime read-only connection to the independent publication store |
+| `CONTROL_ADMIN_DATABASE_URL` | Dedicated control administrator for one-off independent initialization and operator commands |
 | `MIGRATION_DATABASE_URL` | Reviewed migration and fresh initialization commands only |
 | `INSTALLATION_ID` | UUID bound to the independently retained installation receipt |
 | `OPENFGA_API_URL` | Trusted OpenFGA endpoint; immutable model/store selected by bootstrap |
@@ -72,7 +72,11 @@ Do not rerun bootstrap on an already initialized installation or remove its bind
 | `SMTP_SECURE`, `SMTP_USERNAME`, `SMTP_PASSWORD` | Optional implicit TLS/authenticated SMTP; credentials require TLS |
 | `OWNER_RECOVERY_PUBLIC_KEY` | Dedicated command verification key; see the [operator runbook](authorization.md) |
 
-The independent control database runs on a separate PostgreSQL instance at port 55434. It must retain a separate production recovery lifecycle. The ordinary runtime cannot write independent epochs/readiness or operator approvals. `serve` rejects migration/control administrator credentials; its supervisor removes worker credentials from the web child and identity credentials from the worker child.
+When `IDENTITY_DATABASE_URL` or `WORKER_DATABASE_URL` is blank or unset, the process warns and uses `DATABASE_URL`. The fallback role needs the PostgreSQL permissions for the service using it. The example web role lacks those grants. Production deployments use dedicated restricted roles.
+
+The example independent control database runs on a separate PostgreSQL instance at port 55434. It must retain a separate recovery lifecycle. For a fresh single-database installation, leave both control URLs blank before running `bun run db:migrate`, `bun run bootstrap` and `bun run authz:publish`. Bootstrap creates the control schema in the application database. Web and worker use their respective restricted database roles to read it. See the [single-database setup and cutover](../feature-briefs/optional-control-database.md) for existing installations and recovery implications.
+
+The ordinary runtime cannot write epochs, readiness or operator approvals. `serve` rejects migration/control administrator credentials; its supervisor removes worker credentials from the web child and identity credentials from the worker child.
 
 `bootstrap` accepts an empty, migrated installation or retries its recorded interrupted initialization. It refuses existing identities, tenants, completed installations and mismatched restored bindings. `authz-publish` validates the immutable model and source-commit readiness; it cannot reopen recovery. Health and mail delivery require matching independent readiness. Existing application data must follow the recovery contract; never delete binding/control records to make bootstrap accept a restored installation.
 

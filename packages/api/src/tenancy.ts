@@ -43,6 +43,7 @@ async function execute<T>(
 			const code =
 				error.code === "CAPACITY" ||
 				error.code === "LAST_OWNER" ||
+				error.code === "OWNER_TRANSFER_REQUIRED" ||
 				error.code === "EXPIRED"
 					? "PRECONDITION_FAILED"
 					: error.code === "CONFLICT"

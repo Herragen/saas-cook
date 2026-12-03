@@ -147,6 +147,37 @@ export function createLifecycleService(
 		if (u?.lifecycle_status !== "active" || !u.email_verified)
 			throw new ResourceError("DENIED");
 	}
+	async function authorizeOrganizationDeletion(
+		c: PoolClient,
+		a: TenantActor,
+		org: string,
+	) {
+		await fence(c, org);
+		await hooks.authorize(
+			c,
+			a,
+			org,
+			{ type: "organization", id: org },
+			"manage",
+		);
+		const {
+			rows: [membership],
+		} = await c.query<{ role: string; has_other_members: boolean }>(
+			`SELECT m.role, EXISTS (
+				SELECT 1 FROM tenancy.memberships AS other
+				WHERE other.organization_id=m.organization_id AND other.user_id<>m.user_id
+					AND other.status='active' AND (other.expires_at IS NULL OR other.expires_at>clock_timestamp())
+			) AS has_other_members
+			FROM tenancy.memberships AS m
+			WHERE m.organization_id=$1 AND m.user_id=$2 AND m.status='active'
+				AND (m.expires_at IS NULL OR m.expires_at>clock_timestamp())`,
+			[org, a.userId],
+		);
+		if (membership?.role !== "owner") throw new ResourceError("DENIED");
+		if (membership.has_other_members)
+			throw new ResourceError("ORGANIZATION_HAS_MEMBERS");
+	}
+
 	async function obligations(c: PoolClient, user: string) {
 		const ids = (
 			await c.query<{ organization_id: string }>(
@@ -255,23 +286,8 @@ export function createLifecycleService(
 				const subject =
 					input.kind === "account" ? a.userId : input.organizationId;
 				if (!subject) throw new ResourceError("INVALID");
-				if (input.kind === "organization") {
-					await fence(c, subject);
-					await hooks.authorize(
-						c,
-						a,
-						subject,
-						{ type: "organization", id: subject },
-						"manage",
-					);
-					const owner = (
-						await c.query(
-							"SELECT 1 FROM tenancy.memberships WHERE organization_id=$1 AND user_id=$2 AND role='owner' AND status='active'",
-							[subject, a.userId],
-						)
-					).rowCount;
-					if (!owner) throw new ResourceError("DENIED");
-				}
+				if (input.kind === "organization")
+					await authorizeOrganizationDeletion(c, a, subject);
 				let r = (
 					await c.query<DeletionRow>(
 						"SELECT * FROM foundation.deletion_requests WHERE requester_id=$1 AND operation_key=$2",
@@ -398,23 +414,7 @@ export function createLifecycleService(
 					}
 				} else {
 					const org = r.subject_id;
-					await fence(c, org);
-					await hooks.authorize(
-						c,
-						a,
-						org,
-						{ type: "organization", id: org },
-						"manage",
-					);
-					if (
-						!(
-							await c.query(
-								"SELECT 1 FROM tenancy.memberships WHERE organization_id=$1 AND user_id=$2 AND role='owner' AND status='active'",
-								[org, a.userId],
-							)
-						).rowCount
-					)
-						throw new ResourceError("DENIED");
+					await authorizeOrganizationDeletion(c, a, org);
 					await c.query(
 						"UPDATE tenancy.organizations SET status='suspended' WHERE id=$1",
 						[org],

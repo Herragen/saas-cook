@@ -2,6 +2,8 @@
 	"title": "Confidentialité et préférences",
 	"personalExport": "Exporter les données de mon compte",
 	"analytics": "Autoriser l’analyse facultative de l’utilisation du produit",
+	"organizationDeletionEligibility": "Seul un propriétaire qui est l’unique membre actif de l’organisation peut la supprimer.",
+	"organizationDeletionHasMembers": "L’organisation compte encore d’autres membres actifs. Désactivez leurs adhésions avant de réessayer.",
 	"deleteOrganization": "Supprimer l’organisation",
 	"deleteAccount": "Supprimer mon compte",
 	"deleteOrganizationDescription": "L’organisation est suspendue et ses données sont supprimées. La résiliation de l’abonnement est confirmée par le fournisseur et peut rester en attente jusqu’à la fin de la période contractuelle. Exportez d’abord les données dont vous avez besoin.",

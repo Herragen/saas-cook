@@ -54,7 +54,9 @@ async function main() {
 	const organization = uuid(values.organization),
 		env = readWorkerEnv(),
 		pool = new Pool({ connectionString: env.WORKER_DATABASE_URL }),
-		controlPool = new Pool({ connectionString: env.CONTROL_DATABASE_URL }),
+		controlPool = new Pool({
+			connectionString: env.CONTROL_DATABASE_URL ?? env.WORKER_DATABASE_URL,
+		}),
 		authorization = createAuthorizationService({
 			controlPool,
 			installationId: env.INSTALLATION_ID,

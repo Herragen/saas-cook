@@ -84,6 +84,7 @@ export class ResourceError extends Error {
 			| "DENIED"
 			| "NOT_FOUND"
 			| "CONFLICT"
+			| "ORGANIZATION_HAS_MEMBERS"
 			| "CAPACITY"
 			| "INVALID"
 			| "DISABLED"

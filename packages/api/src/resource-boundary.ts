@@ -72,7 +72,8 @@ export async function resourceOperation<T>(
 			const code =
 				error.code === "OUTAGE" || error.code === "REVIEW"
 					? "SERVICE_UNAVAILABLE"
-					: error.code === "CONFLICT"
+					: error.code === "CONFLICT" ||
+							error.code === "ORGANIZATION_HAS_MEMBERS"
 						? "CONFLICT"
 						: error.code === "CAPACITY" || error.code === "DISABLED"
 							? "PRECONDITION_FAILED"

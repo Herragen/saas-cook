@@ -85,8 +85,19 @@ it("explains missing bootstrap and stale database targets without leaking connec
 	}
 });
 
-it("reclaims an abandoned claim and processes durable jobs with restricted credentials, trace correlation and graceful shutdown", async () => {
-	const installation = await createTestInstallation();
+it.each([
+	{ backend: "openfga", colocatedControl: false },
+	{ backend: "rbac", colocatedControl: true },
+] as const)(
+	"reclaims abandoned jobs and shuts down gracefully with $backend",
+	verifyWorkerJobs,
+);
+
+async function verifyWorkerJobs(options: {
+	backend: "rbac" | "openfga";
+	colocatedControl: boolean;
+}) {
+	const installation = await createTestInstallation(options);
 	const databaseUrl = installation.env.WORKER_DATABASE_URL;
 	const pool = new Pool({ connectionString: databaseUrl });
 	const boss = new PgBoss({
@@ -192,4 +203,4 @@ it("reclaims an abandoned claim and processes durable jobs with restricted crede
 			await installation.cleanup();
 		}
 	}
-});
+}

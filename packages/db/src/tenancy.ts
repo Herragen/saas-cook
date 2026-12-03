@@ -60,6 +60,7 @@ export class TenancyError extends Error {
 			| "CAPACITY"
 			| "EXPIRED"
 			| "LAST_OWNER"
+			| "OWNER_TRANSFER_REQUIRED"
 			| "INVALID",
 		message: string = code,
 	) {
@@ -1070,6 +1071,15 @@ export function createTenancyService(
 					await authorized(client, actor, orgId, "manage");
 					const userId = users[0];
 					if (!userId) throw new TenancyError("NOT_FOUND");
+					const target = (
+						await client.query<Pick<MemberRow, "role">>(
+							"SELECT role FROM tenancy.memberships WHERE organization_id=$1 AND id=$2",
+							[orgId, input.membershipId],
+						)
+					).rows[0];
+					if (!target) throw new TenancyError("NOT_FOUND");
+					if (target.role === "owner" || input.role === "owner")
+						throw new TenancyError("OWNER_TRANSFER_REQUIRED");
 					const id = await transition(client, orgId, actor.userId, {
 						...input,
 						userId,

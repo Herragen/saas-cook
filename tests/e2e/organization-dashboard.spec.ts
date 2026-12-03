@@ -135,25 +135,47 @@ test("organization tabs, retry keys, sensitive denial, and localized member acce
 	await page
 		.getByLabel(`Manage member: ${ownerEmail}`, { exact: true })
 		.click();
-	await page.getByRole("button", { name: "Deactivate", exact: true }).click();
-	const confirmation = page.getByRole("dialog");
-	await expect(confirmation).toContainText("lose access to the organization");
-	await confirmation
-		.getByRole("button", { name: "Confirm change", exact: true })
-		.click();
-	await expect(confirmation.getByRole("status")).toContainText(
-		"final owner cannot be deactivated",
+	const ownerMessage = page.getByText(
+		"An owner’s role cannot be changed. Transfer ownership to another member first.",
 	);
+	await expect(ownerMessage).toBeVisible();
+	await expect(
+		page.getByRole("button", { name: "Deactivate", exact: true }),
+	).toBeHidden();
+	await expect(
+		page.getByRole("button", { name: "Save role", exact: true }),
+	).toBeHidden();
+	const ownerRow = page.getByRole("listitem").filter({ has: ownerMessage });
+	await expect(ownerRow.getByRole("combobox")).toHaveCount(0);
+	for (const [role, status] of [
+		["member", "active"],
+		["owner", "inactive"],
+	]) {
+		const denied = await page.request.post(`${endpoint}/commands`, {
+			headers: { Origin: origin },
+			data: {
+				command: {
+					action: "membership",
+					membershipId: renamed.membership.id,
+					role,
+					status,
+					billable: true,
+					operationKey: randomUUID(),
+				},
+			},
+		});
+		expect(denied.status()).toBe(412);
+		expect(await denied.json()).toMatchObject({
+			message: "OWNER_TRANSFER_REQUIRED",
+		});
+	}
 	await page.screenshot({
-		path: testInfo.outputPath("organization-last-owner-denied.png"),
+		path: testInfo.outputPath("organization-owner-transfer-required.png"),
 		fullPage: true,
 	});
-	await confirmation
-		.getByRole("button", { name: "Cancel", exact: true })
-		.click();
 	expect(
-		(await (await page.request.get(endpoint)).json()).membership.status,
-	).toBe("active");
+		(await (await page.request.get(endpoint)).json()).membership,
+	).toMatchObject({ role: "owner", status: "active" });
 
 	await page.getByRole("tab", { name: "Members", exact: true }).focus();
 	await page.keyboard.press("ArrowRight");
@@ -205,6 +227,7 @@ test("organization tabs, retry keys, sensitive denial, and localized member acce
 	await expect(page.getByLabel("Email", { exact: true })).toHaveValue(
 		memberEmail,
 	);
+	const confirmation = page.getByRole("dialog");
 	// A separate successful action must leave the original submission retryable.
 	await page
 		.getByRole("listitem")
@@ -336,6 +359,18 @@ test("organization tabs, retry keys, sensitive denial, and localized member acce
 		await expect(
 			privacy.getByLabel("Permitir analítica opcional de esta organización"),
 		).toHaveCount(0);
+		await expect(
+			privacy.getByRole("button", {
+				name: "Preparar solicitud de eliminación",
+			}),
+		).toBeDisabled();
+		await page.getByRole("tab", { name: "Privacy", exact: true }).click();
+		await page
+			.getByRole("button", { name: "Prepare deletion request" })
+			.click();
+		await expect(
+			page.getByRole("tabpanel", { name: "Privacy" }).getByRole("alert"),
+		).toContainText("The organization still has other active members.");
 	} finally {
 		await memberContext.close();
 	}

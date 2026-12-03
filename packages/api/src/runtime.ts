@@ -32,7 +32,7 @@ function createRuntime() {
 		});
 	const applicationPool = pool(env.DATABASE_URL);
 	const identityPool = pool(env.IDENTITY_DATABASE_URL);
-	const controlPool = pool(env.CONTROL_DATABASE_URL);
+	const controlPool = pool(env.CONTROL_DATABASE_URL ?? env.DATABASE_URL);
 	const readiness = () =>
 		getPublication(controlPool, env.INSTALLATION_ID, env.AUTHORIZATION_BACKEND);
 	const identity = createIdentityRuntime(identityPool, {

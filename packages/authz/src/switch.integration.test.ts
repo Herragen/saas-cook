@@ -16,8 +16,8 @@ afterEach(async () => {
 	for (const action of cleanup.splice(0).reverse()) await action();
 });
 
-async function fixture() {
-	const f = await resourceFixture({ backend: "rbac" });
+async function fixture(colocatedControl = false) {
+	const f = await resourceFixture({ backend: "rbac", colocatedControl });
 	cleanup.push(f.cleanup);
 	const control = new Pool({ connectionString: f.installation.controlUrl });
 	cleanup.push(() => control.end());
@@ -40,6 +40,7 @@ async function fixture() {
 	const options = {
 		applicationPool: f.app,
 		controlPool: control,
+		colocatedControl,
 		installationId: f.installation.env.INSTALLATION_ID,
 		openfgaUrl: f.installation.env.OPENFGA_API_URL,
 		isolationEvidence: "synthetic-stopped-processes",
@@ -72,7 +73,9 @@ function runSwitch(
 				INSTALLATION_ID: installation.env.INSTALLATION_ID,
 				OPENFGA_API_URL:
 					to === "openfga" ? installation.env.OPENFGA_API_URL : undefined,
-				CONTROL_ADMIN_DATABASE_URL: installation.controlUrl,
+				CONTROL_ADMIN_DATABASE_URL: installation.env.CONTROL_DATABASE_URL
+					? installation.controlUrl
+					: undefined,
 				MIGRATION_DATABASE_URL: installation.migrationUrl,
 			},
 			timeout: 10_000,
@@ -114,8 +117,13 @@ it("exits with a failure when only the control database is reachable", async () 
 	});
 });
 
-it("confirms a completed switch when the original command is retried", async () => {
-	const f = await fixture();
+it.each([false, true])(
+	"confirms a completed switch on retry with colocated control=%s",
+	verifySwitchRetry,
+);
+
+async function verifySwitchRetry(colocatedControl: boolean) {
+	const f = await fixture(colocatedControl);
 	await expect(
 		switchAuthorization({ ...f.options, backend: "openfga", to: "rbac" }),
 	).rejects.toThrow("Independent authorization readiness required");
@@ -154,7 +162,7 @@ it("confirms a completed switch when the original command is retried", async () 
 	await expect(
 		switchAuthorization({ ...f.options, backend: "rbac", to: "openfga" }),
 	).rejects.toThrow("Current sources require recovery or model upgrade");
-});
+}
 
 it("switches both directions without changing grants, identities or recovery epoch and rejects stale runtime mode", async () => {
 	const f = await fixture();

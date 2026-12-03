@@ -19,28 +19,26 @@ import {
 	TableHeader,
 	TableRow,
 } from "@saas-cook/ui";
-import { useLocale } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import type { z } from "zod";
 import { DashboardShell } from "../../components/dashboard-shell";
-import { type Locale, resolveLocale } from "../../i18n/locales";
-import { billingMessages } from "./messages";
+import { resolveLocale } from "../../i18n/locales";
 import { formatBillingAmount } from "./money";
 import "./billing.css";
 
-function failure(error: unknown, locale: Locale) {
-	const t = billingMessages[locale],
-		code = (error as { code?: string })?.code;
+function failureKey(error: unknown) {
+	const code = (error as { code?: string })?.code;
 	return code === "FORBIDDEN"
-		? t.denied
+		? "denied"
 		: code === "UNAUTHORIZED"
-			? t.signIn
+			? "signIn"
 			: code === "CONFLICT"
-				? t.conflict
+				? "conflict"
 				: code === "PRECONDITION_FAILED"
-					? t.quota
-					: t.failed;
+					? "quota"
+					: "failed";
 }
 export function BillingPage({
 	organizationId,
@@ -49,10 +47,10 @@ export function BillingPage({
 	organizationId: string;
 	usageOnly?: boolean;
 }) {
-	const locale: Locale = resolveLocale(useLocale()),
-		t = billingMessages[locale];
+	const locale = resolveLocale(useLocale());
+	const t = useTranslations("Billing");
 	const [data, setData] = useState<BillingSnapshot | null>(null),
-		[error, setError] = useState(""),
+		[error, setError] = useState<ReturnType<typeof failureKey> | "">(""),
 		[loading, setLoading] = useState(true),
 		[busy, setBusy] = useState(false),
 		[preview, setPreview] = useState<BillingPreview | null>(null);
@@ -74,11 +72,11 @@ export function BillingPage({
 				setError("");
 			}
 		} catch (e) {
-			if (generation === request.current) setError(failure(e, locale));
+			if (generation === request.current) setError(failureKey(e));
 		} finally {
 			if (generation === request.current) setLoading(false);
 		}
-	}, [organizationId, locale]);
+	}, [organizationId]);
 	useEffect(() => {
 		void load();
 		return () => {
@@ -120,7 +118,7 @@ export function BillingPage({
 			setPreview(null);
 			await load();
 		} catch (e) {
-			setError(failure(e, locale));
+			setError(failureKey(e));
 		} finally {
 			setBusy(false);
 		}
@@ -143,7 +141,7 @@ export function BillingPage({
 				).billing.preview({ organizationId, selection: values }),
 			);
 		} catch (e) {
-			setError(failure(e, locale));
+			setError(failureKey(e));
 		} finally {
 			setBusy(false);
 		}
@@ -159,41 +157,37 @@ export function BillingPage({
 			<div className="billing-page">
 				<header>
 					<div>
-						<p className="billing-eyebrow">{t.local}</p>
-						<h1>{usageOnly ? t.usageTitle : t.title}</h1>
-						<p>{usageOnly ? t.usageSubtitle : t.subtitle}</p>
+						<p className="billing-eyebrow">{t("local")}</p>
+						<h1>{usageOnly ? t("usageTitle") : t("title")}</h1>
+						<p>{usageOnly ? t("usageSubtitle") : t("subtitle")}</p>
 					</div>
 					<Button
 						variant="secondary"
 						onClick={() => void load()}
 						disabled={loading}
 					>
-						{t.retry}
+						{t("retry")}
 					</Button>
 				</header>
 				{error && (
 					<p role="alert" className="billing-alert">
-						{error}
+						{t(error)}
 					</p>
 				)}
-				{loading && !data && <p role="status">{t.loading}</p>}
+				{loading && !data && <p role="status">{t("loading")}</p>}
 				{data && (
 					<>
-						<BillingOverview
-							data={data}
-							locale={locale}
-							usageOnly={usageOnly}
-						/>
+						<BillingOverview data={data} usageOnly={usageOnly} />
 						{!usageOnly && data.enabled && (
 							<section className="billing-panel" aria-labelledby="plan-title">
-								<h2 id="plan-title">{t.plan}</h2>
+								<h2 id="plan-title">{t("plan")}</h2>
 								{data.plans.length === 0 ? (
-									<p>{t.noPlans}</p>
+									<p>{t("noPlans")}</p>
 								) : (
 									<form onSubmit={form.handleSubmit(select)}>
 										<div className="billing-fields">
 											<label htmlFor="billing-plan">
-												{t.select}
+												{t("select")}
 												<NativeSelect
 													id="billing-plan"
 													{...form.register("planVersionId")}
@@ -208,7 +202,7 @@ export function BillingPage({
 													}}
 												>
 													<NativeSelectOption value="">
-														{t.select}
+														{t("select")}
 													</NativeSelectOption>
 													{data.plans.map((p) => (
 														<NativeSelectOption key={p.id} value={p.id}>
@@ -218,13 +212,14 @@ export function BillingPage({
 																p.currency,
 																locale,
 															)}{" "}
-															/ {p.interval === "month" ? t.month : t.year}
+															/{" "}
+															{p.interval === "month" ? t("month") : t("year")}
 														</NativeSelectOption>
 													))}
 												</NativeSelect>
 											</label>
 											<label htmlFor="billing-quantity">
-												{t.quantity}
+												{t("quantity")}
 												<Input
 													id="billing-quantity"
 													type="number"
@@ -237,18 +232,22 @@ export function BillingPage({
 											</label>
 										</div>
 										{Object.keys(form.formState.errors).length > 0 && (
-											<p role="alert">{t.invalid}</p>
+											<p role="alert">{t("invalid")}</p>
 										)}
 										<Button type="submit" disabled={busy || pending}>
-											{busy ? t.saving : subscribed ? t.preview : t.submit}
+											{busy
+												? t("saving")
+												: subscribed
+													? t("preview")
+													: t("submit")}
 										</Button>
 									</form>
 								)}
 								{preview && (
 									<div className="billing-preview" role="status">
-										<h3>{t.previewTitle}</h3>
+										<h3>{t("previewTitle")}</h3>
 										<p>
-											{t.estimate}:{" "}
+											{t("estimate")}:{" "}
 											{formatBillingAmount(
 												preview.amount,
 												preview.currency,
@@ -256,9 +255,9 @@ export function BillingPage({
 											)}
 										</p>
 										<p>
-											{t.effective}:{" "}
+											{t("effective")}:{" "}
 											{new Date(preview.effectiveAt).toLocaleString(locale)} ·{" "}
-											{t.expires}:{" "}
+											{t("expires")}:{" "}
 											{new Date(preview.expiresAt).toLocaleTimeString(locale)}
 										</p>
 										<Button
@@ -269,7 +268,7 @@ export function BillingPage({
 												void command({ kind: "change", previewId: preview.id })
 											}
 										>
-											{t.confirm}
+											{t("confirm")}
 										</Button>
 									</div>
 								)}
@@ -279,14 +278,14 @@ export function BillingPage({
 										disabled={busy || !subscribed}
 										onClick={() => void command({ kind: "portal" })}
 									>
-										{t.portal}
+										{t("portal")}
 									</Button>
 									<Button
 										variant="secondary"
 										disabled={busy || pending || !subscribed || !!data.cancelAt}
 										onClick={() => void command({ kind: "cancel" })}
 									>
-										{t.cancel}
+										{t("cancel")}
 									</Button>
 								</div>
 							</section>
@@ -299,41 +298,42 @@ export function BillingPage({
 }
 export function BillingOverview({
 	data,
-	locale,
 	usageOnly = false,
 }: {
 	data: BillingSnapshot;
-	locale: Locale;
 	usageOnly?: boolean;
 }) {
-	const t = billingMessages[locale],
-		state = (value: string) =>
-			t.states[value as keyof typeof t.states] ?? value,
-		date = (value: string | null) =>
-			value
-				? new Date(value).toLocaleString(locale, { timeZone: "UTC" })
-				: t.unavailable;
+	const locale = useLocale();
+	const t = useTranslations("Billing");
+	const state = (value: string) => {
+		const key = `states.${value}`;
+		return t.has(key) ? t(key) : value;
+	};
+	const date = (value: string | null) =>
+		value
+			? new Date(value).toLocaleString(locale, { timeZone: "UTC" })
+			: t("unavailable");
 	const allowance =
 		data.usage.policy.kind === "limited"
 			? data.usage.policy.limit
 			: data.usage.policy.kind === "unlimited"
-				? t.unlimited
+				? t("unlimited")
 				: data.usage.policy.kind === "missing"
-					? t.missing
-					: t.disabled;
+					? t("missing")
+					: t("disabled");
 	return (
 		<>
-			{!data.enabled && <p className="billing-note">{t.localHint}</p>}
+			{!data.enabled && <p className="billing-note">{t("localHint")}</p>}
 			{data.commands.some((c) =>
 				["pending", "submitted"].includes(c.state),
 			) && (
 				<p role="status" className="billing-note">
-					{t.pending}
+					{t("pending")}
 				</p>
 			)}
 			{data.commands.some((c) => ["review", "failed"].includes(c.state)) && (
 				<p role="alert" className="billing-alert">
-					{t.commandFailed}
+					{t("commandFailed")}
 				</p>
 			)}
 			{data.commands
@@ -346,101 +346,102 @@ export function BillingOverview({
 						href={c.url ?? undefined}
 						rel="noreferrer"
 					>
-						{t.continue} ↗
+						{t("continue")} ↗
 					</a>
 				))}
 			{!usageOnly && (
 				<div className="billing-cards">
 					<section className="billing-panel">
-						<h2>{t.status}</h2>
+						<h2>{t("status")}</h2>
 						<strong className="billing-value">{state(data.accessState)}</strong>
 						<p>
-							{state(data.providerStatus)} · {data.planVersionId ?? t.local}
+							{state(data.providerStatus)} · {data.planVersionId ?? t("local")}
 						</p>
 						{data.cancelAt && (
 							<p>
-								{t.cancelDate}: {date(data.cancelAt)}
+								{t("cancelDate")}: {date(data.cancelAt)}
 							</p>
 						)}
 						{data.trialEnd && (
 							<p>
-								{t.trialEnd}: {date(data.trialEnd)}
+								{t("trialEnd")}: {date(data.trialEnd)}
 							</p>
 						)}
 						{data.graceEnd && (
 							<p>
-								{t.graceEnd}: {date(data.graceEnd)}
+								{t("graceEnd")}: {date(data.graceEnd)}
 							</p>
 						)}
 						{data.scheduled && (
 							<p>
-								{t.scheduled}: {data.scheduled.quantity} ·{" "}
+								{t("scheduled")}: {data.scheduled.quantity} ·{" "}
 								{date(data.scheduled.effectiveAt)}
 							</p>
 						)}
 					</section>
 					<section className="billing-panel">
-						<h2>{t.seats}</h2>
+						<h2>{t("seats")}</h2>
 						<strong className="billing-value">
 							{data.seats.occupied} / {data.seats.capacity}
 						</strong>
 						<p>
-							{t.occupied} / {t.capacity}
+							{t("occupied")} / {t("capacity")}
 						</p>
-						{data.seats.overCapacity && <p role="alert">{t.over}</p>}
+						{data.seats.overCapacity && <p role="alert">{t("over")}</p>}
 					</section>
 					<section className="billing-panel">
-						<h2>{t.reconciliation}</h2>
+						<h2>{t("reconciliation")}</h2>
 						<strong>{state(data.health)}</strong>
 						<p>
-							{t.confirmed}: {date(data.reconciledAt)}
+							{t("confirmed")}: {date(data.reconciledAt)}
 						</p>
 						<p>
-							{t.valid}: {date(data.snapshotValidUntil)}
+							{t("valid")}: {date(data.snapshotValidUntil)}
 						</p>
 					</section>
 				</div>
 			)}
 			<section className="billing-panel">
-				<h2>{t.usageTitle}</h2>
+				<h2>{t("usageTitle")}</h2>
 				<div className="billing-usage">
 					<div>
 						<strong className="billing-value">
 							{data.usage.consumed} / {allowance}
 						</strong>
 						<p>
-							{t.consumed} / {t.allowance} · {t.reserved}: {data.usage.reserved}
+							{t("consumed")} / {t("allowance")} · {t("reserved")}:{" "}
+							{data.usage.reserved}
 						</p>
 					</div>
 					<p>
-						{t.reset}: {date(data.usage.periodEnd)} UTC
+						{t("reset")}: {date(data.usage.periodEnd)} UTC
 					</p>
 				</div>
 				{data.usage.policy.kind === "limited" &&
 					data.usage.policy.limit > 0 && (
 						<progress
-							aria-label={t.consumed}
+							aria-label={t("consumed")}
 							value={Math.min(data.usage.consumed, data.usage.policy.limit)}
 							max={data.usage.policy.limit}
 						/>
 					)}
-				<p>{t.usageHint}</p>
+				<p>{t("usageHint")}</p>
 			</section>
 			{!usageOnly && (
 				<section className="billing-panel">
-					<h2>{t.invoices}</h2>
+					<h2>{t("invoices")}</h2>
 					{data.invoices.length === 0 ? (
-						<p>{t.empty}</p>
+						<p>{t("empty")}</p>
 					) : (
 						<div className="billing-table">
 							<Table>
 								<TableHeader>
 									<TableRow>
-										<TableHead>{t.date}</TableHead>
-										<TableHead>{t.status}</TableHead>
-										<TableHead>{t.amount}</TableHead>
-										<TableHead>{t.paid}</TableHead>
-										<TableHead>{t.invoices}</TableHead>
+										<TableHead>{t("date")}</TableHead>
+										<TableHead>{t("status")}</TableHead>
+										<TableHead>{t("amount")}</TableHead>
+										<TableHead>{t("paid")}</TableHead>
+										<TableHead>{t("invoices")}</TableHead>
 									</TableRow>
 								</TableHeader>
 								<TableBody>
@@ -457,7 +458,7 @@ export function BillingOverview({
 											<TableCell>
 												{i.hostedUrl && (
 													<a href={i.hostedUrl} rel="noreferrer">
-														{t.view} ↗
+														{t("view")} ↗
 													</a>
 												)}
 											</TableCell>
