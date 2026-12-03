@@ -25,7 +25,6 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import type { z } from "zod";
 import { PrivacySettings } from "../features/privacy/page";
-import { accountDashboardMessages } from "../i18n/account-dashboard";
 import { resolveLocale } from "../i18n/locales";
 import { identityClient } from "../lib/identity-client";
 import { IdentityRequestError, identityRequest } from "../lib/identity-request";
@@ -65,7 +64,7 @@ export function Account() {
 	const sessionCopy = useTranslations("FeatureUi.sessions");
 	const reauthCopy = useTranslations("FeatureUi.reauthentication");
 	const locale = useLocale();
-	const copy = accountDashboardMessages[resolveLocale(locale)];
+	const copy = useTranslations("AccountDashboard");
 	const { data: session, isPending, refetch } = identityClient.useSession();
 	const [sessionLoaded, setSessionLoaded] = useState(false);
 	useEffect(() => {
@@ -84,7 +83,7 @@ export function Account() {
 			? "security"
 			: section;
 	const tabs = [
-		{ id: "identity", label: copy.identity },
+		{ id: "identity", label: copy("identity") },
 		...(!pendingMfa
 			? [
 					{ id: "language-region", label: regionCopy("title") } as const,
@@ -287,11 +286,11 @@ export function Account() {
 					text: unavailable
 						? t("unavailable")
 						: conflict && scope === "organizations"
-							? copy.organizationConflict
+							? copy("organizationConflict")
 							: status === 429
 								? t("tooManyRequests")
 								: verificationFailed
-									? copy.verificationFailed
+									? copy("verificationFailed")
 									: capacity
 										? t("capacityDenied")
 										: t("failed"),
@@ -321,7 +320,7 @@ export function Account() {
 		if (busyScope === scope)
 			return (
 				<p className="account-setting-description" role="status">
-					{copy.working}
+					{copy("working")}
 				</p>
 			);
 		if (notice?.scope !== scope) return null;
@@ -365,15 +364,15 @@ export function Account() {
 			<div className="account-dashboard">
 				<header className="dashboard-page-header">
 					<div>
-						<p className="dashboard-eyebrow">{copy.personal}</p>
+						<p className="dashboard-eyebrow">{copy("personal")}</p>
 						<h1>{t("title")}</h1>
-						<p className="dashboard-description">{copy.description}</p>
+						<p className="dashboard-description">{copy("description")}</p>
 					</div>
 				</header>
 				<div
 					className="dashboard-subnav"
 					role="tablist"
-					aria-label={copy.accountSections}
+					aria-label={copy("accountSections")}
 				>
 					{tabs.map((tab, index) => (
 						<Button
@@ -417,8 +416,8 @@ export function Account() {
 				>
 					<div className="account-section-intro">
 						<div>
-							<h2 id="identity-title">{copy.identity}</h2>
-							<p>{copy.identityDescription}</p>
+							<h2 id="identity-title">{copy("identity")}</h2>
+							<p>{copy("identityDescription")}</p>
 						</div>
 					</div>
 					<div className="account-identity-row">
@@ -430,7 +429,7 @@ export function Account() {
 							</p>
 						</div>
 						{session.user.emailVerified && (
-							<span className="dashboard-badge">{copy.verified}</span>
+							<span className="dashboard-badge">{copy("verified")}</span>
 						)}
 					</div>
 					{!pendingMfa && <ProfilePictureControls key={currentIdentity} />}
@@ -450,13 +449,13 @@ export function Account() {
 						)}
 						{loadFailed && (
 							<div className="dashboard-notice" role="alert">
-								<p>{copy.loadFailed}</p>
+								<p>{copy("loadFailed")}</p>
 								<Button
 									className="dashboard-secondary mt-3"
 									disabled={busy || loading}
 									onClick={() => void refresh()}
 								>
-									{copy.retry}
+									{copy("retry")}
 								</Button>
 							</div>
 						)}
@@ -508,7 +507,7 @@ export function Account() {
 											{organizationsCopy("newOrganization")}
 										</DialogTitle>
 										<DialogDescription>
-											{copy.createDescription}
+											{copy("createDescription")}
 										</DialogDescription>
 									</DialogHeader>
 									<form
@@ -560,7 +559,7 @@ export function Account() {
 													role="alert"
 													className="text-destructive"
 												>
-													{copy.nameInvalid}
+													{copy("nameInvalid")}
 												</span>
 											)}
 										</div>
@@ -585,7 +584,7 @@ export function Account() {
 												id="account-slug-hint"
 												className="text-xs font-normal text-muted-foreground"
 											>
-												{copy.slugHelp}
+												{copy("slugHelp")}
 											</span>
 											{organizationForm.formState.errors.slug && (
 												<span
@@ -593,7 +592,7 @@ export function Account() {
 													role="alert"
 													className="text-destructive"
 												>
-													{copy.slugInvalid}
+													{copy("slugInvalid")}
 												</span>
 											)}
 										</div>
@@ -613,7 +612,7 @@ export function Account() {
 											</DialogClose>
 											<Button disabled={busy} type="submit">
 												{busyScope === "organizations"
-													? copy.working
+													? copy("working")
 													: t("create")}
 											</Button>
 										</DialogFooter>
@@ -642,21 +641,21 @@ export function Account() {
 					<div className="account-section-intro">
 						<div>
 							<h2 id="security-title">{t("security")}</h2>
-							<p>{copy.securityDescription}</p>
+							<p>{copy("securityDescription")}</p>
 						</div>
 					</div>
 					{!pendingMfa && (
 						<div className="account-security-row">
 							<div>
-								<h3>{copy.passkeys}</h3>
+								<h3>{copy("passkeys")}</h3>
 								<p className="account-setting-description">
-									{copy.passkeysDescription}
+									{copy("passkeysDescription")}
 								</p>
 							</div>
 							<div className="account-security-content">
 								{!loading && !loadFailed && keys.length === 0 && (
 									<p className="account-setting-description mb-4">
-										{copy.noPasskeys}
+										{copy("noPasskeys")}
 									</p>
 								)}
 								<ul className="account-passkey-list">
@@ -667,7 +666,7 @@ export function Account() {
 												className="dashboard-secondary dashboard-danger"
 												disabled={busy}
 												onClick={() => {
-													if (!window.confirm(copy.passkeyRemoveConfirm))
+													if (!window.confirm(copy("passkeyRemoveConfirm")))
 														return;
 													void perform("passkeys", async (isCurrent) => {
 														await identityRequest("revoke-passkey", {
@@ -737,14 +736,14 @@ export function Account() {
 								{t("mfa")}
 							</h3>
 							<p className="account-setting-description">
-								{copy.mfaDescription}
+								{copy("mfaDescription")}
 							</p>
 							<span className="dashboard-badge mt-3">
 								{mfaSetup?.totpURI || pendingMfa
-									? copy.setupPending
+									? copy("setupPending")
 									: session.user.twoFactorEnabled
-										? copy.enabled
-										: copy.notEnabled}
+										? copy("enabled")
+										: copy("notEnabled")}
 							</span>
 						</div>
 						<div className="account-security-content">
@@ -778,12 +777,12 @@ export function Account() {
 											).submitter?.getAttribute("value") ?? "codes";
 										if (
 											intent === "disable" &&
-											!window.confirm(copy.mfaDisableConfirm)
+											!window.confirm(copy("mfaDisableConfirm"))
 										)
 											return;
 										if (
 											intent === "codes" &&
-											!window.confirm(copy.replaceCodesConfirm)
+											!window.confirm(copy("replaceCodesConfirm"))
 										)
 											return;
 										const password = String(data.get("password") ?? "");
@@ -853,8 +852,8 @@ export function Account() {
 								<div className="account-secret">
 									<h4>
 										{mfaSetup.totpURI
-											? copy.setupTitle
-											: copy.recoveryCodesTitle}
+											? copy("setupTitle")
+											: copy("recoveryCodesTitle")}
 									</h4>
 									<p className="account-setting-description">
 										{t(mfaSetup.totpURI ? "mfaSetup" : "recoveryCodesHelp")}
@@ -862,7 +861,7 @@ export function Account() {
 									{mfaSetup.totpURI && <code>{mfaSetup.totpURI}</code>}
 									<pre>{mfaSetup.backupCodes.join("\n")}</pre>
 									<p className="account-setting-description">
-										{copy.sensitiveHelp}
+										{copy("sensitiveHelp")}
 									</p>
 									{!mfaSetup.totpURI && (
 										<Button
@@ -870,7 +869,7 @@ export function Account() {
 											disabled={busy}
 											onClick={() => setMfaSetup(null)}
 										>
-											{copy.hideCodes}
+											{copy("hideCodes")}
 										</Button>
 									)}
 								</div>
@@ -878,7 +877,7 @@ export function Account() {
 							{(pendingMfa || mfaSetup?.totpURI) && (
 								<div className="mt-5">
 									<p className="account-setting-description mb-3">
-										{copy.verifyDescription}
+										{copy("verifyDescription")}
 									</p>
 									<form
 										className="account-inline-form"
@@ -977,7 +976,7 @@ export function Account() {
 					<div className="account-section-intro">
 						<div>
 							<h2>{t("sessions")}</h2>
-							<p>{copy.sessionsDescription}</p>
+							<p>{copy("sessionsDescription")}</p>
 						</div>
 					</div>
 					<div className="flex flex-wrap gap-3">
@@ -1016,14 +1015,14 @@ export function Account() {
 														: t("otherSession")}
 												</strong>
 												<p>
-													{copy.signedIn} ·{" "}
+													{copy("signedIn")} ·{" "}
 													<time
 														dateTime={new Date(active.createdAt).toISOString()}
 													>
 														{date(active.createdAt)}
 													</time>
 													<br />
-													{copy.expires} ·{" "}
+													{copy("expires")} ·{" "}
 													<time
 														dateTime={new Date(active.expiresAt).toISOString()}
 													>
@@ -1040,7 +1039,7 @@ export function Account() {
 													className="dashboard-secondary dashboard-danger"
 													disabled={busy}
 													onClick={() => {
-														if (!window.confirm(copy.sessionRevokeConfirm))
+														if (!window.confirm(copy("sessionRevokeConfirm")))
 															return;
 														void perform("sessions", async (isCurrent) => {
 															await identityRequest("revoke-session", {
@@ -1060,14 +1059,16 @@ export function Account() {
 									))}
 							</ul>
 							{!loading && !loadFailed && sessions.length === 0 && (
-								<p className="account-setting-description">{copy.noSessions}</p>
+								<p className="account-setting-description">
+									{copy("noSessions")}
+								</p>
 							)}
 							{!loading &&
 								!loadFailed &&
 								sessions.length > 0 &&
 								!sessions.some((item) => item.id !== session.session.id) && (
 									<p className="account-setting-description mt-4">
-										{copy.noOtherSessions}
+										{copy("noOtherSessions")}
 									</p>
 								)}
 							{sessions.some((item) => item.id !== session.session.id) && (
@@ -1075,7 +1076,7 @@ export function Account() {
 									className="dashboard-secondary dashboard-danger mt-5"
 									disabled={busy}
 									onClick={() => {
-										if (!window.confirm(copy.sessionsRevokeConfirm)) return;
+										if (!window.confirm(copy("sessionsRevokeConfirm"))) return;
 										void perform("sessions", async (isCurrent) => {
 											const result = await identityClient.revokeOtherSessions();
 											if (result.error)

@@ -28,8 +28,6 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import type { z } from "zod";
 import { PrivacySettings } from "../features/privacy/page";
-import { resolveLocale } from "../i18n/locales";
-import { organizationDashboardCopy } from "../i18n/organization-dashboard";
 import { DashboardListSearch } from "./dashboard-list-search";
 import { DashboardShell } from "./dashboard-shell";
 import { ReauthenticationDialog } from "./reauthentication-dialog";
@@ -75,7 +73,7 @@ function useCopy() {
 	return {
 		locale,
 		t: useTranslations("Account"),
-		copy: organizationDashboardCopy[resolveLocale(locale)],
+		copy: useTranslations("Organizations"),
 	};
 }
 
@@ -146,7 +144,7 @@ export function ConfirmDialog({
 								disabled={busy}
 								onClick={(event) => onConfirm(event.currentTarget)}
 							>
-								{busy ? copy.working : copy.confirmChange}
+								{busy ? copy("working") : copy("confirmChange")}
 							</Button>
 						</div>
 					</>
@@ -213,7 +211,7 @@ function InviteForm({ busy, run }: { busy: boolean; run: Run }) {
 				</NativeSelect>
 			</div>
 			<Button type="submit" disabled={busy}>
-				{busy ? copy.working : t("invite")}
+				{busy ? copy("working") : t("invite")}
 			</Button>
 		</form>
 	);
@@ -252,12 +250,12 @@ function CreateTeamForm({ busy, run }: { busy: boolean; run: Run }) {
 				/>
 				{errors.name && (
 					<p className="org-field-error" role="alert" id="team-name-error">
-						{copy.teamNameInvalid}
+						{copy("teamNameInvalid")}
 					</p>
 				)}
 			</div>
 			<Button type="submit" disabled={busy}>
-				{busy ? copy.working : t("createTeam")}
+				{busy ? copy("working") : t("createTeam")}
 			</Button>
 		</form>
 	);
@@ -452,7 +450,7 @@ export function MemberRow({
 				<span className="org-email">
 					{member.email}
 					{member.id === currentId && (
-						<span className="org-you">{copy.you}</span>
+						<span className="org-you">{copy("you")}</span>
 					)}
 				</span>
 			</div>
@@ -460,7 +458,7 @@ export function MemberRow({
 			<span
 				className={`dashboard-badge org-status-${member.status === "active" ? "active" : "inactive"}`}
 			>
-				{member.status === "active" ? copy.active : copy.inactive}
+				{member.status === "active" ? copy("active") : copy("inactive")}
 			</span>
 			<details
 				className="org-member-menu"
@@ -471,90 +469,96 @@ export function MemberRow({
 					}
 				}}
 			>
-				<summary aria-label={`${copy.manageMember}: ${member.email}`}>
-					{copy.manage}
+				<summary aria-label={`${copy("manageMember")}: ${member.email}`}>
+					{copy("manage")}
 				</summary>
 				<div className="org-member-menu-content">
-					<form
-						onSubmit={(event) => {
-							event.preventDefault();
-							confirm(
-								"members",
-								{
-									action: "membership",
-									membershipId: member.id,
-									status: member.status === "active" ? "active" : "inactive",
-									role,
-									billable:
-										role === member.role ? member.billable : role !== "billing",
-								},
-								copy.confirmRole,
-								`${copy.saveRole}: ${member.email}`,
-							);
-						}}
-					>
-						<label htmlFor={`role-${member.id}`}>{t("role")}</label>
-						<NativeSelect
-							id={`role-${member.id}`}
-							value={role}
-							disabled={busy}
-							onChange={(event) =>
-								setRole(event.target.value as typeof member.role)
-							}
-						>
-							{member.role === "owner" && (
-								<NativeSelectOption value="owner">
-									{t("owner")}
-								</NativeSelectOption>
-							)}
-							<NativeSelectOption value="admin">
-								{t("admin")}
-							</NativeSelectOption>
-							<NativeSelectOption value="member">
-								{t("member")}
-							</NativeSelectOption>
-							<NativeSelectOption value="billing">
-								{t("billing")}
-							</NativeSelectOption>
-						</NativeSelect>
-						<Button
-							type="submit"
-							className="dashboard-secondary"
-							disabled={busy || role === member.role}
-						>
-							{copy.saveRole}
-						</Button>
-					</form>
-					<Button
-						className={
-							member.status === "active"
-								? "dashboard-danger"
-								: "dashboard-secondary"
-						}
-						disabled={busy}
-						onClick={() => {
-							const value = {
-								action: "membership" as const,
-								membershipId: member.id,
-								role: member.role,
-								billable: member.billable,
-								status:
+					{member.role === "owner" ? (
+						<p className="dashboard-description">
+							{copy("ownerTransferRequired")}
+						</p>
+					) : (
+						<>
+							<form
+								onSubmit={(event) => {
+									event.preventDefault();
+									confirm(
+										"members",
+										{
+											action: "membership",
+											membershipId: member.id,
+											status:
+												member.status === "active" ? "active" : "inactive",
+											role,
+											billable:
+												role === member.role
+													? member.billable
+													: role !== "billing",
+										},
+										copy("confirmRole"),
+										`${copy("saveRole")}: ${member.email}`,
+									);
+								}}
+							>
+								<label htmlFor={`role-${member.id}`}>{t("role")}</label>
+								<NativeSelect
+									id={`role-${member.id}`}
+									value={role}
+									disabled={busy}
+									onChange={(event) =>
+										setRole(event.target.value as typeof member.role)
+									}
+								>
+									<NativeSelectOption value="admin">
+										{t("admin")}
+									</NativeSelectOption>
+									<NativeSelectOption value="member">
+										{t("member")}
+									</NativeSelectOption>
+									<NativeSelectOption value="billing">
+										{t("billing")}
+									</NativeSelectOption>
+								</NativeSelect>
+								<Button
+									type="submit"
+									className="dashboard-secondary"
+									disabled={busy || role === member.role}
+								>
+									{copy("saveRole")}
+								</Button>
+							</form>
+							<Button
+								className={
 									member.status === "active"
-										? ("inactive" as const)
-										: ("active" as const),
-							};
-							if (member.status === "active")
-								confirm(
-									"members",
-									value,
-									copy.confirmDeactivate,
-									`${t("suspend")}: ${member.email}`,
-								);
-							else void run("members", value);
-						}}
-					>
-						{t(member.status === "active" ? "suspend" : "activate")}
-					</Button>
+										? "dashboard-danger"
+										: "dashboard-secondary"
+								}
+								disabled={busy}
+								onClick={() => {
+									const value = {
+										action: "membership" as const,
+										membershipId: member.id,
+										role: member.role,
+										billable: member.billable,
+										status:
+											member.status === "active"
+												? ("inactive" as const)
+												: ("active" as const),
+									};
+									if (member.status === "active")
+										confirm(
+											"members",
+											value,
+											copy("confirmDeactivate"),
+											`${t("suspend")}: ${member.email}`,
+										);
+									else void run("members", value);
+								}}
+							>
+								{t(member.status === "active" ? "suspend" : "activate")}
+							</Button>
+						</>
+					)}
 				</div>
 			</details>
 		</li>
@@ -621,7 +625,7 @@ export function TeamCard({
 													teamId: team.id,
 													membershipId: member.id,
 												},
-												copy.confirmTeamMember,
+												copy("confirmTeamMember"),
 												t("removeTeamMember"),
 											)
 										}
@@ -649,7 +653,7 @@ export function TeamCard({
 						>
 							<div className="dashboard-field">
 								<label htmlFor={`team-filter-${team.id}`}>
-									{copy.searchTeamMembers}
+									{copy("searchTeamMembers")}
 								</label>
 								<Input
 									id={`team-filter-${team.id}`}
@@ -678,7 +682,7 @@ export function TeamCard({
 											))
 										) : (
 											<NativeSelectOption value="">
-												{copy.noMatches}
+												{copy("noMatches")}
 											</NativeSelectOption>
 										)}
 									</NativeSelect>
@@ -693,7 +697,7 @@ export function TeamCard({
 							</div>
 						</form>
 					) : (
-						<p className="dashboard-description">{copy.allMembersAdded}</p>
+						<p className="dashboard-description">{copy("allMembersAdded")}</p>
 					)}
 					<div className="org-team-danger">
 						<Button
@@ -704,7 +708,7 @@ export function TeamCard({
 								confirm(
 									"teams",
 									{ action: "removeTeam", teamId: team.id },
-									copy.confirmTeamDelete,
+									copy("confirmTeamDelete"),
 									t("removeTeamNamed", { name: team.name }),
 								)
 							}
@@ -745,7 +749,7 @@ function SecurityPolicy({
 						acceptPasskeyMfa: data.has("acceptPasskeyMfa"),
 						requiredAuthMethod: data.has("passkeyOnly") ? "passkey" : null,
 					},
-					copy.confirmPolicy,
+					copy("confirmPolicy"),
 					t("savePolicy"),
 				);
 			}}
@@ -783,28 +787,30 @@ function SecurityPolicy({
 		</form>
 	) : (
 		<>
-			<p className="dashboard-description">{copy.ownerOnly}</p>
+			<p className="dashboard-description">{copy("ownerOnly")}</p>
 			<dl className="org-policy-readonly">
 				<div>
 					<dt>{t("requireMfa")}</dt>
 					<dd className="dashboard-badge">
-						{policy?.requireMfa ? copy.policyEnabled : copy.policyOptional}
+						{policy?.requireMfa
+							? copy("policyEnabled")
+							: copy("policyOptional")}
 					</dd>
 				</div>
 				<div>
 					<dt>{t("acceptPasskeyMfa")}</dt>
 					<dd className="dashboard-badge">
 						{policy?.acceptPasskeyMfa
-							? copy.policyAccepted
-							: copy.policyNotAccepted}
+							? copy("policyAccepted")
+							: copy("policyNotAccepted")}
 					</dd>
 				</div>
 				<div>
 					<dt>{t("passkeyOnly")}</dt>
 					<dd className="dashboard-badge">
 						{policy?.requiredAuthMethod === "passkey"
-							? copy.policyEnabled
-							: copy.policyOptional}
+							? copy("policyEnabled")
+							: copy("policyOptional")}
 					</dd>
 				</div>
 			</dl>
@@ -941,7 +947,7 @@ export function Organization({ organizationId }: { organizationId: string }) {
 			if (mounted.current)
 				setFeedback({
 					scope,
-					message: refreshed ? t("saved") : copy.refreshFailed,
+					message: refreshed ? t("saved") : copy("refreshFailed"),
 				});
 			return true;
 		} catch (error) {
@@ -967,15 +973,16 @@ export function Organization({ organizationId }: { organizationId: string }) {
 			const message =
 				failure.message === "CAPACITY"
 					? t("capacityDenied")
-					: failure.message === "LAST_OWNER"
-						? t("lastOwnerDenied")
+					: failure.message === "OWNER_TRANSFER_REQUIRED" ||
+							failure.message === "LAST_OWNER"
+						? copy("ownerTransferRequired")
 						: failure.message === "EXPIRED"
-							? copy.expiredLink
+							? copy("expiredLink")
 							: failure.code === "CONFLICT"
 								? t("conflict")
 								: failure.code === "FORBIDDEN"
 									? t("permission")
-									: copy.unavailable;
+									: copy("unavailable");
 			setFeedback({
 				scope,
 				message,
@@ -991,7 +998,7 @@ export function Organization({ organizationId }: { organizationId: string }) {
 		scope,
 		value,
 		description,
-		title = copy.confirmChange,
+		title = copy("confirmChange"),
 	) => {
 		setFeedback(null);
 		setConfirmation({ scope, value, description, title });
@@ -1006,7 +1013,7 @@ export function Organization({ organizationId }: { organizationId: string }) {
 		{ id: "invitations", label: t("invitations") },
 		{ id: "teams", label: t("teams") },
 		{ id: "security", label: t("security") },
-		{ id: "ownership", label: copy.ownership },
+		{ id: "ownership", label: copy("ownership") },
 		{ id: "privacy", label: navigation("privacy") },
 	];
 	const availableTabs = snapshot
@@ -1046,13 +1053,13 @@ export function Organization({ organizationId }: { organizationId: string }) {
 	);
 	const statusLabel = (status: string) =>
 		({
-			active: copy.active,
-			inactive: copy.inactive,
-			pending: copy.pending,
-			accepted: copy.accepted,
-			canceled: copy.canceled,
-			expired: copy.expired,
-		})[status] ?? copy.unknownStatus;
+			active: copy("active"),
+			inactive: copy("inactive"),
+			pending: copy("pending"),
+			accepted: copy("accepted"),
+			canceled: copy("canceled"),
+			expired: copy("expired"),
+		})[status] ?? copy("unknownStatus");
 	const date = (value: string) =>
 		new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeZone }).format(
 			new Date(value),
@@ -1067,9 +1074,9 @@ export function Organization({ organizationId }: { organizationId: string }) {
 			<div className="org-page">
 				<header className="dashboard-page-header">
 					<div>
-						<p className="dashboard-eyebrow">{copy.eyebrow}</p>
+						<p className="dashboard-eyebrow">{copy("eyebrow")}</p>
 						<h1>{summary?.organization.name ?? t("organizations")}</h1>
-						<p className="dashboard-description">{copy.description}</p>
+						<p className="dashboard-description">{copy("description")}</p>
 					</div>
 					<div className="org-header-actions">
 						<a
@@ -1092,7 +1099,7 @@ export function Organization({ organizationId }: { organizationId: string }) {
 									: "transferReceived",
 							)}
 						</h2>
-						<p className="dashboard-description">{copy.acceptanceNote}</p>
+						<p className="dashboard-description">{copy("acceptanceNote")}</p>
 						{notice("acceptance")}
 						<div className="org-inline-actions">
 							<Button
@@ -1110,26 +1117,26 @@ export function Organization({ organizationId }: { organizationId: string }) {
 												action: "acceptTransfer",
 												transferId: acceptance.value,
 											},
-											copy.confirmAcceptTransfer,
+											copy("confirmAcceptTransfer"),
 											t("transferReceived"),
 										);
 								}}
 							>
-								{busyScope === "acceptance" ? copy.working : t("accept")}
+								{busyScope === "acceptance" ? copy("working") : t("accept")}
 							</Button>
 							<a
 								href={`/${locale}/account#security`}
 								target="_blank"
 								rel="noreferrer"
 							>
-								{copy.verifyAccount} ↗
+								{copy("verifyAccount")} ↗
 							</a>
 						</div>
 					</section>
 				)}
 				{!summary && loading && (
 					<p className="dashboard-empty" role="status">
-						{copy.loading}
+						{copy("loading")}
 					</p>
 				)}
 				{!confirmation &&
@@ -1141,7 +1148,7 @@ export function Organization({ organizationId }: { organizationId: string }) {
 				{loadFailed && !acceptance && (
 					<div className="dashboard-notice">
 						<p role="status">
-							{summary ? copy.snapshotFailed : copy.loadFailed}
+							{summary ? copy("snapshotFailed") : copy("loadFailed")}
 						</p>
 						<div className="org-inline-actions">
 							<Button
@@ -1149,7 +1156,7 @@ export function Organization({ organizationId }: { organizationId: string }) {
 								disabled={busy || loading}
 								onClick={() => void refresh()}
 							>
-								{copy.retry}
+								{copy("retry")}
 							</Button>
 							<a href={`/${locale}/account`}>{t("back")}</a>
 						</div>
@@ -1160,7 +1167,7 @@ export function Organization({ organizationId }: { organizationId: string }) {
 						<div
 							className="dashboard-subnav org-tabs"
 							role="tablist"
-							aria-label={copy.navigation}
+							aria-label={copy("navigation")}
 						>
 							{availableTabs.map((tab, index) => (
 								<Button
@@ -1213,9 +1220,9 @@ export function Organization({ organizationId }: { organizationId: string }) {
 							aria-labelledby="membership-heading"
 						>
 							<div className="dashboard-section-heading">
-								<h2 id="membership-heading">{copy.memberOverview}</h2>
+								<h2 id="membership-heading">{copy("memberOverview")}</h2>
 								<p className="dashboard-description">
-									{copy.memberDescription}
+									{copy("memberDescription")}
 								</p>
 							</div>
 							<dl className="org-policy-readonly">
@@ -1236,7 +1243,7 @@ export function Organization({ organizationId }: { organizationId: string }) {
 									</dd>
 								</div>
 							</dl>
-							<p className="dashboard-description">{copy.memberPrivacy}</p>
+							<p className="dashboard-description">{copy("memberPrivacy")}</p>
 						</section>
 						<section
 							className="dashboard-section"
@@ -1299,26 +1306,26 @@ export function Organization({ organizationId }: { organizationId: string }) {
 							<div className="dashboard-section-heading">
 								<h2>{t("members")}</h2>
 								<p className="dashboard-description">
-									{copy.membersDescription}
+									{copy("membersDescription")}
 								</p>
 							</div>
 							<div className="org-seats">
 								<div>
-									<span>{copy.seatUsage}</span>
+									<span>{copy("seatUsage")}</span>
 									<strong>
 										{snapshot.seats.occupied}
 										<span>/{snapshot.seats.capacity}</span>
 									</strong>
-									<p className="dashboard-description">{copy.seatHint}</p>
+									<p className="dashboard-description">{copy("seatHint")}</p>
 								</div>
 								<progress
-									aria-label={copy.seatUsage}
+									aria-label={copy("seatUsage")}
 									value={snapshot.seats.occupied}
 									max={Math.max(1, snapshot.seats.capacity)}
 								/>
 							</div>
 							<div className="dashboard-field org-filter">
-								<label htmlFor="member-filter">{copy.searchMembers}</label>
+								<label htmlFor="member-filter">{copy("searchMembers")}</label>
 								<DashboardListSearch
 									id="member-filter"
 									value={memberFilter}
@@ -1340,7 +1347,7 @@ export function Organization({ organizationId }: { organizationId: string }) {
 									))}
 								</ul>
 							) : (
-								<p className="dashboard-empty">{copy.noMatches}</p>
+								<p className="dashboard-empty">{copy("noMatches")}</p>
 							)}
 						</section>
 						<section
@@ -1353,12 +1360,12 @@ export function Organization({ organizationId }: { organizationId: string }) {
 							<div className="dashboard-section-heading">
 								<h2>{t("invitations")}</h2>
 								<p className="dashboard-description">
-									{copy.invitationsDescription}
+									{copy("invitationsDescription")}
 								</p>
 							</div>
 							<InviteForm busy={busy} run={run} />
 							{notice("invitations")}
-							<p className="org-list-caption">{copy.loadedInvitations}</p>
+							<p className="org-list-caption">{copy("loadedInvitations")}</p>
 							{snapshot.invitations.length ? (
 								<ul className="org-invitations">
 									{snapshot.invitations.map((invite) => (
@@ -1366,7 +1373,7 @@ export function Organization({ organizationId }: { organizationId: string }) {
 											<div>
 												<p className="org-email">{invite.email}</p>
 												<p className="dashboard-description">
-													{t(invite.role)} · {copy.expires}{" "}
+													{t(invite.role)} · {copy("expires")}{" "}
 													{date(invite.expiresAt)}
 												</p>
 											</div>
@@ -1384,7 +1391,7 @@ export function Organization({ organizationId }: { organizationId: string }) {
 																action: "cancelInvitation",
 																invitationId: invite.id,
 															},
-															copy.confirmInvitation,
+															copy("confirmInvitation"),
 															`${t("cancel")}: ${invite.email}`,
 														)
 													}
@@ -1396,7 +1403,7 @@ export function Organization({ organizationId }: { organizationId: string }) {
 									))}
 								</ul>
 							) : (
-								<p className="dashboard-empty">{copy.noInvitations}</p>
+								<p className="dashboard-empty">{copy("noInvitations")}</p>
 							)}
 						</section>
 						<section
@@ -1408,13 +1415,15 @@ export function Organization({ organizationId }: { organizationId: string }) {
 						>
 							<div className="dashboard-section-heading">
 								<h2>{t("teams")}</h2>
-								<p className="dashboard-description">{copy.teamsDescription}</p>
+								<p className="dashboard-description">
+									{copy("teamsDescription")}
+								</p>
 							</div>
 							<CreateTeamForm busy={busy} run={run} />
 							{notice("teams")}
 							{snapshot.teams.length > 0 && (
 								<div className="dashboard-field org-filter">
-									<label htmlFor="team-filter">{copy.searchTeams}</label>
+									<label htmlFor="team-filter">{copy("searchTeams")}</label>
 									<Input
 										id="team-filter"
 										type="search"
@@ -1423,7 +1432,7 @@ export function Organization({ organizationId }: { organizationId: string }) {
 									/>
 								</div>
 							)}
-							<p className="org-list-caption">{copy.loadedTeams}</p>
+							<p className="org-list-caption">{copy("loadedTeams")}</p>
 							{filteredTeams.map((team) => (
 								<TeamCard
 									key={team.id}
@@ -1436,7 +1445,7 @@ export function Organization({ organizationId }: { organizationId: string }) {
 							))}
 							{!filteredTeams.length && (
 								<p className="dashboard-empty">
-									{snapshot.teams.length ? copy.noMatches : copy.noTeams}
+									{snapshot.teams.length ? copy("noMatches") : copy("noTeams")}
 								</p>
 							)}
 						</section>
@@ -1450,7 +1459,7 @@ export function Organization({ organizationId }: { organizationId: string }) {
 							<div className="dashboard-section-heading">
 								<h2>{t("security")}</h2>
 								<p className="dashboard-description">
-									{copy.securityDescription}
+									{copy("securityDescription")}
 								</p>
 							</div>
 							{notice("security")}
@@ -1472,7 +1481,7 @@ export function Organization({ organizationId }: { organizationId: string }) {
 							<div className="dashboard-section-heading">
 								<h2>{t("transfer")}</h2>
 								<p className="dashboard-description">
-									{copy.ownershipDescription}
+									{copy("ownershipDescription")}
 								</p>
 							</div>
 							{notice("ownership")}
@@ -1496,7 +1505,7 @@ export function Organization({ organizationId }: { organizationId: string }) {
 														| "billing"
 														| "inactive",
 												},
-												copy.confirmTransfer,
+												copy("confirmTransfer"),
 												t("nominate"),
 											);
 										}}
@@ -1542,7 +1551,9 @@ export function Organization({ organizationId }: { organizationId: string }) {
 												</NativeSelectOption>
 											</NativeSelect>
 										</div>
-										<p className="dashboard-description">{copy.transferNote}</p>
+										<p className="dashboard-description">
+											{copy("transferNote")}
+										</p>
 										<Button
 											type="submit"
 											className="dashboard-secondary"
@@ -1552,7 +1563,7 @@ export function Organization({ organizationId }: { organizationId: string }) {
 										</Button>
 									</form>
 								) : (
-									<p className="dashboard-empty">{copy.noRecipients}</p>
+									<p className="dashboard-empty">{copy("noRecipients")}</p>
 								))}
 							<div className="org-pending-transfers">
 								<h3>{t("pending")}</h3>
@@ -1564,7 +1575,7 @@ export function Organization({ organizationId }: { organizationId: string }) {
 													<p className="org-email">
 														{snapshot.members.find(
 															(member) => member.id === transfer.toMembershipId,
-														)?.email ?? copy.unknownStatus}
+														)?.email ?? copy("unknownStatus")}
 													</p>
 													<p className="dashboard-description">
 														{t("outgoingRole")}:{" "}
@@ -1575,7 +1586,7 @@ export function Organization({ organizationId }: { organizationId: string }) {
 														)}
 													</p>
 													<p className="dashboard-description">
-														{copy.expires} {date(transfer.expiresAt)}
+														{copy("expires")} {date(transfer.expiresAt)}
 													</p>
 												</div>
 												<div className="org-inline-actions">
@@ -1590,7 +1601,7 @@ export function Organization({ organizationId }: { organizationId: string }) {
 																		action: "acceptTransfer",
 																		transferId: transfer.id,
 																	},
-																	copy.confirmAcceptTransfer,
+																	copy("confirmAcceptTransfer"),
 																	t("accept"),
 																)
 															}
@@ -1611,7 +1622,7 @@ export function Organization({ organizationId }: { organizationId: string }) {
 																			action: "cancelTransfer",
 																			transferId: transfer.id,
 																		},
-																		copy.confirmCancelTransfer,
+																		copy("confirmCancelTransfer"),
 																		t("cancel"),
 																	)
 																}
@@ -1624,7 +1635,7 @@ export function Organization({ organizationId }: { organizationId: string }) {
 										))}
 									</ul>
 								) : (
-									<p className="dashboard-description">{copy.noTransfers}</p>
+									<p className="dashboard-description">{copy("noTransfers")}</p>
 								)}
 							</div>
 						</section>
@@ -1640,6 +1651,7 @@ export function Organization({ organizationId }: { organizationId: string }) {
 					>
 						<PrivacySettings
 							organizationId={organizationId}
+							isOrganizationOwner={isOwner}
 							showOrganizationAnalytics={["owner", "admin"].includes(
 								summary.membership.role,
 							)}

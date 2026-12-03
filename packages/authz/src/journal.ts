@@ -29,7 +29,7 @@ const zero = "0".repeat(64);
 const hash = (value: string) =>
 	createHash("sha256").update(value).digest("hex");
 
-/** Called only by the independent control administrator during schema setup. */
+/** Create or upgrade journal tables and functions within the control schema setup transaction. */
 export async function initializeJournal(c: PoolClient) {
 	await c.query(`
  CREATE TABLE IF NOT EXISTS control.journal_heads (
@@ -53,8 +53,6 @@ export async function initializeJournal(c: PoolClient) {
  IF NOT EXISTS(SELECT 1 FROM control.analytics_subjects WHERE installation_id=p_install AND id=p_id AND user_id=p_user AND organization_id IS NOT DISTINCT FROM p_org) THEN RAISE EXCEPTION 'Analytics identity conflict'; END IF;
  END $body$;
  REVOKE ALL ON FUNCTION control.register_analytics(uuid,text,text,uuid) FROM PUBLIC;
- GRANT EXECUTE ON FUNCTION control.register_analytics(uuid,text,text,uuid) TO saas_cook_journal_writer;
- GRANT SELECT ON control.analytics_subjects TO saas_cook_control_reader;
  CREATE OR REPLACE FUNCTION control.begin_analytics(p_install uuid,p_id text,p_user text,p_org uuid,p_event uuid) RETURNS void LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog,control AS $body$
  BEGIN
  PERFORM control.register_analytics(p_install,p_id,p_user,p_org);
@@ -65,8 +63,6 @@ export async function initializeJournal(c: PoolClient) {
  UPDATE control.analytics_attempts SET settled=true WHERE installation_id=p_install AND id=p_event
  $body$;
  REVOKE ALL ON FUNCTION control.begin_analytics(uuid,text,text,uuid,uuid),control.settle_analytics(uuid,uuid) FROM PUBLIC;
- GRANT EXECUTE ON FUNCTION control.begin_analytics(uuid,text,text,uuid,uuid),control.settle_analytics(uuid,uuid) TO saas_cook_journal_writer;
- GRANT SELECT ON control.analytics_attempts TO saas_cook_control_reader;
 
  CREATE OR REPLACE FUNCTION control.append_deletion(p_install uuid,p_key text,p_payload text)
  RETURNS TABLE(sequence bigint,previous text,hash text,payload text)
@@ -91,9 +87,6 @@ export async function initializeJournal(c: PoolClient) {
  RETURN QUERY SELECT h.sequence+1,h.hash,digest,p_payload;
  END $body$;
  REVOKE ALL ON FUNCTION control.append_deletion(uuid,text,text) FROM PUBLIC;
- GRANT USAGE ON SCHEMA control TO saas_cook_journal_writer;
- GRANT EXECUTE ON FUNCTION control.append_deletion(uuid,text,text) TO saas_cook_journal_writer;
- GRANT SELECT ON control.journal_heads,control.deletion_journal TO saas_cook_control_reader;
  `);
 }
 export function validateDeletionRecord(raw: unknown): DeletionRecord {

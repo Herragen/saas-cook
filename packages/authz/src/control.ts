@@ -16,13 +16,24 @@ export interface Publication {
 	modelId: string | null;
 	modelHash: string;
 }
-/** Apply additive, idempotent independent control-schema upgrades using the control-admin role. */
-export async function initializeControlStore(pool: Pool): Promise<void> {
+/**
+ * Apply additive, idempotent control-schema upgrades without changing installation readiness.
+ * @param pool - Connection pool for the schema owner.
+ * @param colocated - Use the application migrator and grant restricted runtime reads in the application database.
+ * @throws If the connected role is incorrect or the schema update fails.
+ */
+export async function initializeControlStore(
+	pool: Pool,
+	colocated = false,
+): Promise<void> {
 	const client = await pool.connect();
 	try {
 		const role = await client.query("SELECT current_user");
-		if (role.rows[0].current_user !== "saas_cook_control_admin")
-			throw new Error("Dedicated control administrator required");
+		const expectedRole = colocated
+			? "saas_cook_migrator"
+			: "saas_cook_control_admin";
+		if (role.rows[0].current_user !== expectedRole)
+			throw new Error("Dedicated control schema owner required");
 		await client.query("BEGIN");
 		await client.query("SELECT pg_advisory_xact_lock(1849202602)");
 		await client.query(`CREATE SCHEMA IF NOT EXISTS control;
@@ -59,9 +70,7 @@ export async function initializeControlStore(pool: Pool): Promise<void> {
           ALTER TABLE control.model_upgrades DROP CONSTRAINT model_upgrades_pkey;
           ALTER TABLE control.model_upgrades ADD PRIMARY KEY (installation_id,to_model_hash);
         END IF;
-      END $migration$;
-      GRANT USAGE ON SCHEMA control TO saas_cook_control_reader;
-      GRANT SELECT ON control.installations TO saas_cook_control_reader;`);
+      END $migration$;`);
 		await client.query(`ALTER TABLE control.installations ADD COLUMN IF NOT EXISTS backend text NOT NULL DEFAULT 'openfga' CHECK (backend IN ('rbac','openfga'));
       ALTER TABLE control.installations ADD COLUMN IF NOT EXISTS authorization_generation bigint NOT NULL DEFAULT 1 CHECK (authorization_generation>0);
       ALTER TABLE control.installations DROP CONSTRAINT IF EXISTS installations_check;
@@ -75,11 +84,34 @@ export async function initializeControlStore(pool: Pool): Promise<void> {
  PRIMARY KEY(installation_id,generation));
  ALTER TABLE control.backend_switches ADD COLUMN IF NOT EXISTS aborted_at timestamptz;
  DROP INDEX IF EXISTS control.backend_switches_pending;
- CREATE UNIQUE INDEX backend_switches_pending ON control.backend_switches(installation_id) WHERE completed_at IS NULL AND aborted_at IS NULL;
- GRANT SELECT ON control.backend_switches TO saas_cook_control_reader;`);
+ CREATE UNIQUE INDEX backend_switches_pending ON control.backend_switches(installation_id) WHERE completed_at IS NULL AND aborted_at IS NULL;`);
 		await initializeOperatorPublication(client);
 		await initializeJournal(client);
 		await initializeRecovery(client);
+		if (colocated) {
+			await client.query(`
+				GRANT USAGE ON SCHEMA control TO saas_cook_web, saas_cook_worker;
+				GRANT SELECT ON control.installations, control.analytics_subjects, control.analytics_attempts
+					TO saas_cook_web, saas_cook_worker;
+			`);
+		} else {
+			await client.query(`
+				GRANT USAGE ON SCHEMA control TO saas_cook_control_reader;
+				GRANT SELECT ON control.installations, control.backend_switches, control.operator_publications,
+					control.analytics_subjects, control.analytics_attempts, control.journal_heads,
+					control.deletion_journal, control.recovery_runs TO saas_cook_control_reader;
+			`);
+		}
+		await client.query(`
+			DO $grants$ BEGIN
+				IF NOT ${colocated} OR EXISTS (SELECT 1 FROM pg_roles WHERE rolname='saas_cook_journal_writer') THEN
+					GRANT USAGE ON SCHEMA control TO saas_cook_journal_writer;
+					GRANT EXECUTE ON FUNCTION control.register_analytics(uuid,text,text,uuid),
+						control.begin_analytics(uuid,text,text,uuid,uuid), control.settle_analytics(uuid,uuid),
+						control.append_deletion(uuid,text,text) TO saas_cook_journal_writer;
+				END IF;
+			END $grants$;
+		`);
 		await client.query("COMMIT");
 	} catch (error) {
 		await client.query("ROLLBACK").catch(() => {});

@@ -36,7 +36,7 @@ const data: BillingSnapshot = {
 const meta = {
 	title: "Commercial/Billing and usage",
 	component: BillingOverview,
-	args: { data, locale: "en" },
+	args: { data },
 	decorators: [
 		(Story) => (
 			<div className="billing-page">
@@ -48,7 +48,7 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 export const Foundation: Story = {};
-export const Spanish: Story = { args: { locale: "es" } };
+export const Spanish: Story = { globals: { locale: "es" } };
 export const Pending: Story = {
 	args: {
 		data: {

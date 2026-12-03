@@ -3,12 +3,10 @@ import type {
 	CustomerQuery,
 } from "@saas-cook/api-contracts/example-customers";
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
-import { useLocale } from "next-intl";
+import { useTranslations } from "next-intl";
 import { useState } from "react";
-import { resolveLocale } from "../../i18n/locales";
 import { CustomerForm } from "./customer-form";
 import { CustomerTable } from "./customer-table";
-import { customerMessages } from "./messages";
 import "../../components/dashboard.css";
 import "./customers.css";
 
@@ -34,8 +32,7 @@ const customers: CustomerDto[] = Array.from({ length: 5 }, (_, i) => ({
 	deletedAt: null,
 }));
 function Example({ mode }: { mode: "table" | "form" | "pending" | "failure" }) {
-	const locale = useLocale(),
-		copy = customerMessages[resolveLocale(locale)];
+	const copy = useTranslations("Customers");
 	const [query, setQuery] = useState<CustomerQuery>({
 		search: "",
 		sort: "createdAt",
@@ -49,14 +46,12 @@ function Example({ mode }: { mode: "table" | "form" | "pending" | "failure" }) {
 			style={{ display: "block", minHeight: 0, padding: 24 }}
 		>
 			<section className="customers-feature">
-				<p className="customers-eyebrow">{copy.example}</p>
-				<h1>{copy.title}</h1>
+				<p className="customers-eyebrow">{copy("example")}</p>
+				<h1>{copy("title")}</h1>
 				{mode === "table" ? (
 					<div className="customers-panel" style={{ marginTop: 24 }}>
 						<CustomerTable
 							items={customers}
-							locale={locale}
-							copy={copy}
 							query={query}
 							onSort={(sort) =>
 								setQuery({
@@ -65,18 +60,17 @@ function Example({ mode }: { mode: "table" | "form" | "pending" | "failure" }) {
 									direction: query.direction === "asc" ? "desc" : "asc",
 								})
 							}
-							onAction={(action) => setMessage(copy[action])}
+							onAction={(action) => setMessage(copy(action))}
 						/>
 					</div>
 				) : (
 					<div style={{ maxWidth: 440, marginTop: 24 }}>
 						{mode === "failure" && (
 							<p role="alert" className="customers-error customers-notice">
-								{copy.failed}
+								{copy("failed")}
 							</p>
 						)}
 						<CustomerForm
-							copy={copy}
 							busy={mode === "pending"}
 							initial={
 								mode === "failure"
@@ -88,9 +82,9 @@ function Example({ mode }: { mode: "table" | "form" | "pending" | "failure" }) {
 										}
 									: undefined
 							}
-							onCancel={() => setMessage(copy.cancel)}
+							onCancel={() => setMessage(copy("cancel"))}
 							onSave={async () =>
-								setMessage(mode === "failure" ? copy.failed : copy.saved)
+								setMessage(mode === "failure" ? copy("failed") : copy("saved"))
 							}
 						/>
 					</div>

@@ -70,6 +70,18 @@ describe("Application translation catalogs", () => {
 			locale: "de",
 			messages: featureMessages("de"),
 		});
+		expect(en("Customers.loaded", { count: 1 })).toBe(
+			"Customers loaded. 1 customer on this page.",
+		);
+		expect(en("Customers.loaded", { count: 2 })).toBe(
+			"Customers loaded. 2 customers on this page.",
+		);
+		expect(es("Customers.loaded", { count: 1 })).toBe(
+			"Clientes cargados. 1 cliente en esta página.",
+		);
+		expect(es("Customers.loaded", { count: 2 })).toBe(
+			"Clientes cargados. 2 clientes en esta página.",
+		);
 		expect(en("DataJobs.rowsChecked", { count: 1 })).toBe("1 row checked");
 		expect(en("DataJobs.rowsChecked", { count: 2 })).toBe("2 rows checked");
 		expect(es("DataJobs.rowsChecked", { count: 1 })).toBe("1 fila revisada");

@@ -212,7 +212,10 @@ try {
 		if (mode !== "migrate") await rejected(["run", "--rm", image, mode]);
 	}
 	checks.push("fifteen-packaged-commands-and-missing-credential-refusal");
-	await rejected(["run", "--rm", image]);
+	await assert.rejects(docker(["run", "--rm", image]), {
+		stderr:
+			/^Application startup failed\. Invalid runtime configuration: DATABASE_URL \(missing\)/,
+	});
 	await rejected([
 		"run",
 		"--rm",

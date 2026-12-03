@@ -3,7 +3,6 @@
 import { Button } from "@saas-cook/ui";
 import { useLocale, useTranslations } from "next-intl";
 import { type ReactNode, useState } from "react";
-import { accountDashboardMessages } from "../i18n/account-dashboard";
 import { resolveLocale } from "../i18n/locales";
 import { DashboardListSearch } from "./dashboard-list-search";
 import "./project-list-appearance.css";
@@ -27,7 +26,7 @@ export function AccountOrganizations({
 	const account = useTranslations("Account");
 	const t = useTranslations("Organizations");
 	const locale = resolveLocale(useLocale());
-	const copy = accountDashboardMessages[locale];
+	const copy = useTranslations("AccountDashboard");
 	const [search, setSearch] = useState("");
 	const query = search.trim().toLocaleLowerCase(locale);
 	const visible = organizations.filter(
@@ -40,7 +39,7 @@ export function AccountOrganizations({
 			<header className="dashboard-page-header account-section-intro">
 				<div>
 					<h2>{account("organizations")}</h2>
-					<p>{copy.organizationsDescription}</p>
+					<p>{copy("organizationsDescription")}</p>
 				</div>
 				{createAction}
 			</header>

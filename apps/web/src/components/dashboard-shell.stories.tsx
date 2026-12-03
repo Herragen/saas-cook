@@ -32,6 +32,24 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 export const OrganizationContext: Story = {};
+export const ProjectDetails: Story = {
+	args: {
+		projectName: "Website refresh",
+		children: <h1>Website refresh</h1>,
+	},
+	play: async ({ canvasElement }) => {
+		const breadcrumbs = within(
+			within(canvasElement).getByRole("navigation", { name: "Breadcrumb" }),
+		);
+		await expect(
+			breadcrumbs.getByRole("link", { name: "Projects" }),
+		).toHaveAttribute("href", "/en/organizations/north-studio/projects");
+		await expect(breadcrumbs.getByText("Website refresh")).toHaveAttribute(
+			"aria-current",
+			"page",
+		);
+	},
+};
 export const PersonalAccount: Story = {
 	args: {
 		section: "account",

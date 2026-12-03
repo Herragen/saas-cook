@@ -48,7 +48,11 @@ export function ProjectSettings({ organizationId, projectId }: Props) {
 	}, [organizationId, projectId]);
 
 	return (
-		<DashboardShell section="projects" organizationId={organizationId}>
+		<DashboardShell
+			section="projects"
+			organizationId={organizationId}
+			projectName={project?.name}
+		>
 			{error && (
 				<p role="alert" className="text-destructive">
 					{t(error)}

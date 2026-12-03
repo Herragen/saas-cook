@@ -2,6 +2,8 @@
 	"title": "Datenschutz und Einstellungen",
 	"personalExport": "Meine Kontodaten exportieren",
 	"analytics": "Optionale Produktanalyse zulassen",
+	"organizationDeletionEligibility": "Nur ein Eigentümer, der das einzige aktive Mitglied der Organisation ist, kann sie löschen.",
+	"organizationDeletionHasMembers": "Die Organisation hat noch andere aktive Mitglieder. Deaktiviere deren Mitgliedschaften und versuche es erneut.",
 	"deleteOrganization": "Organisation löschen",
 	"deleteAccount": "Mein Konto löschen",
 	"deleteOrganizationDescription": "Die Organisation wird gesperrt und ihre Daten werden gelöscht. Der Anbieter muss die Kündigung des Abonnements bestätigen. Sie kann bis zum Ende der Vertragslaufzeit ausstehen. Exportieren Sie zuerst die Daten, die Sie benötigen.",

@@ -1071,6 +1071,19 @@ test("Project dashboard detects conflicts, filters archives and hides deleted pr
 	await card
 		.getByRole("link", { name: "Website refresh", exact: true })
 		.click();
+	const breadcrumb = page.getByRole("navigation", { name: "Breadcrumb" });
+	await expect(
+		breadcrumb.getByText(`Projects ${id}`, { exact: true }),
+	).toBeVisible();
+	await expect(breadcrumb.getByText("Website refresh")).toHaveAttribute(
+		"aria-current",
+		"page",
+	);
+	await breadcrumb.getByRole("link", { name: "Projects", exact: true }).click();
+	await expect(page).toHaveURL(projectsUrl);
+	await card
+		.getByRole("link", { name: "Website refresh", exact: true })
+		.click();
 	await page.getByRole("tab", { name: "Settings", exact: true }).click();
 	const editing = page.getByRole("tabpanel", { name: "Settings", exact: true });
 	await editing

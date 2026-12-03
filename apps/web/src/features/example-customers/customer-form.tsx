@@ -2,26 +2,25 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { customerFormFields as schema } from "@saas-cook/api-contracts/example-customers";
 import { Button, Input, NativeSelect, NativeSelectOption } from "@saas-cook/ui";
+import { useTranslations } from "next-intl";
 import { useId } from "react";
 import { useForm } from "react-hook-form";
 import type { z } from "zod";
-import type { CustomerCopy } from "./messages";
 
 export type CustomerFormValues = z.infer<typeof schema>;
 export function CustomerForm({
-	copy,
 	initial,
 	busy = false,
 	onSave,
 	onCancel,
 }: {
-	copy: CustomerCopy;
 	initial?: CustomerFormValues;
 	busy?: boolean;
 	onSave: (value: CustomerFormValues) => Promise<void>;
 	onCancel: () => void;
 }) {
 	const id = useId();
+	const copy = useTranslations("Customers");
 	const {
 		register,
 		handleSubmit,
@@ -45,13 +44,13 @@ export function CustomerForm({
 				if (!pending) await onSave(value);
 			})}
 		>
-			<p className="customers-muted">{copy.formHint}</p>
+			<p className="customers-muted">{copy("formHint")}</p>
 			{(["name", "email", "company"] as const).map((field) => (
 				<div className="customers-field" key={field}>
 					<label htmlFor={`${id}-${field}`}>
-						{copy[field]}{" "}
+						{copy(field)}{" "}
 						{field === "company" && (
-							<span className="customers-muted">({copy.optional})</span>
+							<span className="customers-muted">({copy("optional")})</span>
 						)}
 					</label>
 					<Input
@@ -72,35 +71,37 @@ export function CustomerForm({
 							role="alert"
 							className="customers-error"
 						>
-							{copy[`${field}Invalid`]}
+							{copy(`${field}Invalid`)}
 						</p>
 					)}
 				</div>
 			))}
 			<div className="customers-field">
-				<label htmlFor={`${id}-status`}>{copy.status}</label>
+				<label htmlFor={`${id}-status`}>{copy("status")}</label>
 				<NativeSelect
 					id={`${id}-status`}
 					disabled={pending}
 					{...register("status")}
 				>
-					<NativeSelectOption value="lead">{copy.lead}</NativeSelectOption>
-					<NativeSelectOption value="active">{copy.active}</NativeSelectOption>
+					<NativeSelectOption value="lead">{copy("lead")}</NativeSelectOption>
+					<NativeSelectOption value="active">
+						{copy("active")}
+					</NativeSelectOption>
 					<NativeSelectOption value="inactive">
-						{copy.inactive}
+						{copy("inactive")}
 					</NativeSelectOption>
 				</NativeSelect>
 			</div>
 			<div className="customers-dialog-actions">
 				<Button type="submit" disabled={pending}>
-					{pending ? copy.saving : copy.save}
+					{pending ? copy("saving") : copy("save")}
 				</Button>
 				<Button
 					className="customers-secondary"
 					disabled={pending}
 					onClick={onCancel}
 				>
-					{copy.cancel}
+					{copy("cancel")}
 				</Button>
 			</div>
 		</form>

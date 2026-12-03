@@ -13,15 +13,17 @@ import "./privacy.css";
 type Client = ReturnType<typeof api>["privacy"];
 /**
  * Displays privacy controls inside the account tab or organization settings.
- * @param props - Optional organizationId selects organization scope. Show organization analytics for managers; services enforce access.
+ * @param props - Optional organizationId selects organization scope. Shows deletion controls for organization owners and analytics for managers.
  * @returns Privacy controls with explicit deletion preparation/confirmation and status feedback.
  * Services recheck fresh authentication, ownership and permissions before any destructive effect.
  */
 export function PrivacySettings({
 	organizationId,
+	isOrganizationOwner = false,
 	showOrganizationAnalytics = false,
 }: {
 	organizationId?: string;
+	isOrganizationOwner?: boolean;
 	showOrganizationAnalytics?: boolean;
 }) {
 	const op = useOperation();
@@ -37,6 +39,7 @@ export function PrivacySettings({
 		resume?: () => Promise<unknown>;
 	} | null>(null);
 	const [verified, setVerified] = useState(false);
+	const [hasOtherMembers, setHasOtherMembers] = useState(false);
 	const prepareKey = useRef<string>(null);
 	const challengeOpener = useRef<HTMLElement>(null);
 	const showAnalytics = !organizationId || showOrganizationAnalytics;
@@ -97,8 +100,14 @@ export function PrivacySettings({
 		if (op.busy) return;
 		setOperationArea("deletion");
 		setVerified(false);
+		setHasOtherMembers(false);
 		return op.run(work, (error) => {
-			if ((error as { message?: string }).message !== "ASSURANCE") return false;
+			const message = (error as { message?: string }).message;
+			if (message === "ORGANIZATION_HAS_MEMBERS") {
+				setHasOtherMembers(true);
+				return true;
+			}
+			if (message !== "ASSURANCE") return false;
 			challengeOpener.current = opener;
 			setChallenge({ opener, resume: resume ? work : undefined });
 			return true;
@@ -234,6 +243,7 @@ export function PrivacySettings({
 							? t("deleteOrganizationDescription")
 							: t("deleteAccountDescription")}
 					</p>
+					{organizationId && <p>{t("organizationDeletionEligibility")}</p>}
 				</div>
 				<div className="privacy-retention">
 					<h3>{t("retentionTitle")}</h3>
@@ -314,7 +324,10 @@ export function PrivacySettings({
 								variant="destructive"
 								aria-describedby="privacy-prepare-hint"
 								disabled={
-									op.busy || (!organizationId && (!obligations || blocked))
+									op.busy ||
+									(organizationId
+										? !isOrganizationOwner
+										: !obligations || blocked)
 								}
 								onClick={(event) => {
 									prepareKey.current ??= crypto.randomUUID();
@@ -395,6 +408,9 @@ export function PrivacySettings({
 							</Button>
 						</div>
 					</section>
+				)}
+				{hasOtherMembers && (
+					<p role="alert">{t("organizationDeletionHasMembers")}</p>
 				)}
 				{verified && <p role="status">{tReauth("reviewDeletion")}</p>}
 				{operationStatus("deletion")}

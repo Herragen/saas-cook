@@ -4,6 +4,7 @@ CREATE ROLE saas_cook_web LOGIN PASSWORD 'local_phase1' NOSUPERUSER NOCREATEDB N
 CREATE ROLE saas_cook_worker LOGIN PASSWORD 'local_phase1' NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION NOBYPASSRLS;
 CREATE ROLE saas_cook_identity LOGIN PASSWORD 'local_phase1' NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION NOBYPASSRLS;
 CREATE ROLE saas_cook_lifecycle LOGIN PASSWORD 'local_phase1' NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION NOBYPASSRLS;
+CREATE ROLE saas_cook_journal_writer LOGIN PASSWORD 'local_phase1' NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION NOBYPASSRLS;
 CREATE ROLE saas_cook_recovery LOGIN PASSWORD 'local_phase1' NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION NOBYPASSRLS;
 CREATE ROLE saas_cook_platform_operator LOGIN PASSWORD 'local_phase1' NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION NOBYPASSRLS;
 CREATE ROLE saas_cook_bo_identity LOGIN PASSWORD 'local_phase1' NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION NOBYPASSRLS;
@@ -13,5 +14,5 @@ CREATE DATABASE saas_cook OWNER saas_cook_migrator;
 CREATE DATABASE saas_cook_fga;
 \connect saas_cook
 REVOKE ALL ON DATABASE saas_cook FROM PUBLIC;
-GRANT CONNECT ON DATABASE saas_cook TO saas_cook_migrator, saas_cook_web, saas_cook_worker, saas_cook_identity, saas_cook_lifecycle, saas_cook_recovery, saas_cook_platform_operator, saas_cook_bo_identity, saas_cook_bo_query, saas_cook_bo_manager;
+GRANT CONNECT ON DATABASE saas_cook TO saas_cook_migrator, saas_cook_web, saas_cook_worker, saas_cook_identity, saas_cook_lifecycle, saas_cook_journal_writer, saas_cook_recovery, saas_cook_platform_operator, saas_cook_bo_identity, saas_cook_bo_query, saas_cook_bo_manager;
 REVOKE CREATE ON SCHEMA public FROM PUBLIC;

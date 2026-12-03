@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { Pool } from "pg";
 import { afterEach, expect, it, vi } from "vitest";
 import { resourceFixture } from "../../../scripts/phase3/fixture";
 import { withTenantTransaction } from "../../db/src/tenancy";
@@ -11,11 +12,16 @@ afterEach(async () => {
 	for (const action of cleanup.splice(0).reverse()) await action();
 });
 
-it("bootstraps RBAC and exercises sharing, lists, revocation and isolation without HTTP", async () => {
+it.each([false, true])(
+	"enforces RBAC sharing and revocation with colocated control=%s",
+	verifyRbac,
+);
+
+async function verifyRbac(colocatedControl: boolean) {
 	const network = vi
 		.spyOn(globalThis, "fetch")
 		.mockRejectedValue(new Error("No OpenFGA available"));
-	const f = await resourceFixture({ backend: "rbac" });
+	const f = await resourceFixture({ backend: "rbac", colocatedControl });
 	cleanup.push(f.cleanup);
 	const state = await getPublication(
 		f.reader,
@@ -76,5 +82,18 @@ it("bootstraps RBAC and exercises sharing, lists, revocation and isolation witho
 	await expect(
 		f.resources.getProject(member, org, { id: project.id }),
 	).rejects.toThrow();
+	await expect(
+		f.reader.query("UPDATE control.installations SET state='ready'"),
+	).rejects.toMatchObject({ code: "42501" });
+	const control = colocatedControl
+		? f.app
+		: new Pool({ connectionString: f.installation.controlUrl });
+	if (!colocatedControl) cleanup.push(() => control.end());
+	await control.query(
+		"UPDATE control.installations SET state='recovery_required'",
+	);
+	await expect(
+		f.resources.getProject(owner, org, { id: project.id }),
+	).rejects.toThrow("readiness");
 	expect(network).not.toHaveBeenCalled();
-});
+}

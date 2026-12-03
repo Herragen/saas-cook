@@ -6,12 +6,18 @@ delete env.MIGRATION_DATABASE_URL;
 delete env.TEST_DATABASE_ADMIN_URL;
 delete env.CONTROL_ADMIN_DATABASE_URL;
 delete env.OWNER_RECOVERY_SECRET;
-readServeEnv(env);
-const webEnv = { ...env };
+const settings = readServeEnv(env);
+const webEnv: NodeJS.ProcessEnv = {
+	...env,
+	IDENTITY_DATABASE_URL: settings.IDENTITY_DATABASE_URL,
+};
 delete webEnv.WORKER_DATABASE_URL;
 delete webEnv.SMTP_USERNAME;
 delete webEnv.SMTP_PASSWORD;
-const workerEnv = { ...env };
+const workerEnv: NodeJS.ProcessEnv = {
+	...env,
+	WORKER_DATABASE_URL: settings.WORKER_DATABASE_URL,
+};
 delete workerEnv.DATABASE_URL;
 delete workerEnv.IDENTITY_DATABASE_URL;
 const children = [

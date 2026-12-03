@@ -23,7 +23,7 @@ import { logEvent } from "@saas-cook/observability";
 import { Pool } from "pg";
 /**
  * Creates opt-in domain services and coordinates their restricted database pools and worker consumers.
- * @param env - Validated platform configuration; PLATFORM_ENABLED=false disables these services.
+ * @param env - Validated platform configuration. Omitted dedicated URLs use the process's application credentials.
  * @param pool - Restricted application pool used for ordinary tenant operations.
  * @param control - Independent control-reader pool used for current readiness and retained receipts.
  * @param resolveActor - Resolves a queued job's current session assurance before effects.
@@ -39,14 +39,16 @@ export function createPlatformRuntime(
 	send?: Parameters<typeof createNotifications>[2]["send"],
 ) {
 	if (env.PLATFORM_ENABLED !== "true") return;
+	const databaseUrl =
+		"DATABASE_URL" in env ? env.DATABASE_URL : env.WORKER_DATABASE_URL;
 	const lifecyclePool = new Pool({
-			connectionString: env.LIFECYCLE_DATABASE_URL,
+			connectionString: env.LIFECYCLE_DATABASE_URL ?? databaseUrl,
 			max: 6,
 			connectionTimeoutMillis: 3000,
 			query_timeout: 10000,
 		}),
 		writer = new Pool({
-			connectionString: env.JOURNAL_DATABASE_URL,
+			connectionString: env.JOURNAL_DATABASE_URL ?? databaseUrl,
 			max: 2,
 			connectionTimeoutMillis: 3000,
 			query_timeout: 5000,

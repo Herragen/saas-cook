@@ -331,10 +331,16 @@ test("privacy reauthenticates in place and returns to explicit deletion confirma
 		expect(
 			(await (await page.request.get("/api/auth/get-session")).json()).user.id,
 		).toBe(user.id);
-		await page
-			.getByRole("button", { name: "Cancel request", exact: true })
-			.click();
-		await expect(prepare).toBeVisible();
+		await confirm.click();
+		await expect(page).toHaveURL(/\/en\/deletion#/);
+		const organizations = await page.request.get("/api/v1/organizations");
+		expect(organizations.ok()).toBe(true);
+		expect(await organizations.json()).not.toEqual(
+			expect.arrayContaining([expect.objectContaining({ id: org.id })]),
+		);
+		expect(
+			(await (await page.request.get("/api/auth/get-session")).json()).user.id,
+		).toBe(user.id);
 	} finally {
 		await runtime.close();
 	}
