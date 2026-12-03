@@ -1010,6 +1010,17 @@ describe("real PostgreSQL migration and runtime role boundary", () => {
 		await recordHeartbeat(f.worker.pool, "worker");
 		expect(await readHeartbeat(f.web.pool, "worker")).toBeInstanceOf(Date);
 	});
+	it("applies and replays migrations using a different role with PostgreSQL privileges", async () => {
+		const f = await fixture();
+		const administrator = new URL(adminUrl);
+		administrator.pathname = new URL(f.migrator).pathname;
+		await runMigrations({ databaseUrl: administrator.href });
+		await runMigrations({ databaseUrl: administrator.href });
+		await recordHeartbeat(f.worker.pool, "alternate-migrator");
+		expect(
+			await readHeartbeat(f.web.pool, "alternate-migrator"),
+		).toBeInstanceOf(Date);
+	});
 	it("upgrades the previous synthetic baseline and preserves existing rows", async () => {
 		const f = await fixture();
 		const previous = await mkdtemp(path.join(tmpdir(), "saas-cook-previous-"));
@@ -1077,7 +1088,10 @@ describe("real PostgreSQL migration and runtime role boundary", () => {
 		runtimeUrl.username = "saas_cook_web";
 		await expect(
 			runMigrations({ databaseUrl: runtimeUrl.toString() }),
-		).rejects.toThrow("dedicated saas_cook_migrator");
+		).rejects.toMatchObject({
+			step: "sql",
+			cause: { cause: { code: "42501" } },
+		});
 	});
 	it("upgrades the complete Phase 1 schema without treating retained identities as a ready installation", async () => {
 		const f = await fixture();
