@@ -8,13 +8,14 @@ The default final `app` target remains `saas-cook` with combined customer web/wo
 
 ## 7.1 Scope and deliverables
 
-The template produces one Docker application image containing the Next.js web server and Node.js background worker. Infrastructure and operation are outside the template scope. PostgreSQL, OpenFGA, object storage and enabled providers are external dependencies configured at runtime.
+The template produces one customer Docker image containing the Next.js web server and Node.js background worker. Hosting infrastructure and application rollout are outside the template scope. PostgreSQL, OpenFGA, object storage and enabled providers are external dependencies configured at runtime.
 
 **Status: Foundation plus Phase 5 command implementation.** The Dockerfile, Node entrypoint and CI/image checks package real migration, resumable bootstrap, authorization publication and signed operator commands. See the [Phase 2 setup](phase2/README.md) and [acceptance record](phase2/acceptance.md) for executed results and image identity. The Phase 0 Next.js app remains a separate historical fixture.
 
 | Path | Responsibility |
 | --- | --- |
 | `.github/workflows/ci.yml` | Source checks, application build and Docker image verification |
+| `.github/workflows/production-release.yml` | Publish the customer image to GHCR and apply production application migrations |
 | `infra/docker/Dockerfile`, `.dockerignore` | Multi-stage build with one final `app` target |
 | `infra/docker/entrypoint.mjs`, `infra/docker/healthcheck.cjs` | Supervise web/worker, forward signals, expose packaged command modes and check combined health |
 | `package.json`, `bun.lock`, `turbo.json` | Pinned package manager, dependencies and workspace build tasks |
@@ -48,6 +49,16 @@ Lefthook runs Biome checks before commit and Commitlint against the commit messa
 5. Check dependencies and built images against the recorded vulnerability policy; block critical/high findings unless a reviewed, owned, expiring exception applies. Preserve Vitest/Playwright reports, Storybook build output, migration results, and scan evidence with the workflow run.
 
 Pull-request jobs have read-only repository access and no application secrets. Pin third-party Actions to reviewed commit SHAs. Never run untrusted pull-request code in a privileged release job.
+
+### Production releases
+
+Publish a stable GitHub Release for a tested commit that includes the release workflow. Use a Docker-compatible tag such as `v1.2.3`. The workflow builds the customer dashboard and worker image from that commit and pushes `ghcr.io/<owner>/<repository>:<release-tag>`. It records the published digest in the run summary. The migration job pulls that digest and runs the image's `migrate` command.
+
+After publication, a separate advisory job scans the tagged commit's dependencies and the published image digest. Its reports are stored with the release run. Publication and migrations proceed independently of the advisory job. The pull-request and `main` CI workflows still enforce the repository vulnerability policy.
+
+Configure the GitHub `production` environment with a `MIGRATION_DATABASE_URL` secret for the dedicated `saas_cook_migrator` role. Provision the target database and roles first, and ensure the migration runner can reach PostgreSQL. The workflow uses a GitHub-hosted runner. If the database is private, run the migration job on a runner with private network access. For an existing GHCR package, grant this repository Actions access to publish and pull it.
+
+For releases requiring maintenance, use the `production` environment's deployment protection rules to hold the migration job until the backup and any required process drain are complete. The migration command applies the application SQL and provisions the queue. Bootstrap, independent control schema changes, and authorization upgrades remain separate commands where required. The hosting platform rollout is separate. Wait for the migration job to succeed before rolling out the published digest. If migration fails after publication, the image remains in GHCR and the failed job can be rerun against the same digest.
 
 ## 7.3 Image contents and build
 
