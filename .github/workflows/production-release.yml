@@ -1,0 +1,127 @@
+name: Production release
+on:
+  release:
+    types: [published]
+
+permissions: {}
+concurrency:
+  group: production-release
+  queue: max
+
+jobs:
+  publish:
+    if: ${{ !github.event.release.prerelease }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    permissions:
+      contents: read
+      packages: write
+    outputs:
+      image: ${{ steps.push.outputs.image }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Resolve the release image tag
+        id: tag
+        shell: bash
+        env:
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
+        run: |
+          if [[ ! "$RELEASE_TAG" =~ ^[A-Za-z0-9_][A-Za-z0-9_.-]{0,127}$ ]]; then
+            echo '::error::The GitHub release tag must also be a valid Docker image tag.'
+            exit 1
+          fi
+          repository=$(printf '%s' "$GITHUB_REPOSITORY" | tr '[:upper:]' '[:lower:]')
+          printf 'image=ghcr.io/%s:%s\n' "$repository" "$RELEASE_TAG" >> "$GITHUB_OUTPUT"
+      - uses: ./.github/actions/setup
+      - run: bun run image:build
+      - name: Push the dashboard image to GHCR
+        id: push
+        shell: bash
+        env:
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAGGED_IMAGE: ${{ steps.tag.outputs.image }}
+        run: |
+          printf '%s' "$GHCR_TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
+          docker tag saas-cook:phase2 "$TAGGED_IMAGE"
+          docker push "$TAGGED_IMAGE"
+          image=$(docker image inspect --format '{{index .RepoDigests 0}}' "$TAGGED_IMAGE")
+          if [[ "$image" != "${TAGGED_IMAGE%:*}@sha256:"* || ! "$image" =~ @sha256:[0-9a-f]{64}$ ]]; then
+            echo '::error::Could not resolve the pushed GHCR image digest.'
+            exit 1
+          fi
+          printf 'image=%s\n' "$image" >> "$GITHUB_OUTPUT"
+          printf 'Published `%s` as `%s`.\n' "$TAGGED_IMAGE" "$image" >> "$GITHUB_STEP_SUMMARY"
+
+  migrate:
+    name: Migrate the production application database
+    needs: publish
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    environment: production
+    permissions:
+      packages: read
+    env:
+      RELEASE_IMAGE: ${{ needs.publish.outputs.image }}
+    steps:
+      - name: Pull the published image by digest
+        shell: bash
+        env:
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          printf '%s' "$GHCR_TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
+          docker pull "$RELEASE_IMAGE"
+      - name: Run the packaged migration command
+        shell: bash
+        env:
+          MIGRATION_DATABASE_URL: ${{ secrets.MIGRATION_DATABASE_URL }}
+        run: |
+          if [[ -z "$MIGRATION_DATABASE_URL" ]]; then
+            echo '::error::Set MIGRATION_DATABASE_URL in the production GitHub environment.'
+            exit 1
+          fi
+          docker run --rm --pull=never --env MIGRATION_DATABASE_URL "$RELEASE_IMAGE" migrate
+
+  security:
+    name: Advisory security scans
+    needs: publish
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    continue-on-error: true
+    permissions:
+      contents: read
+      packages: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+        id: setup
+        with:
+          scanner: 'true'
+      - name: Pull the published image by digest
+        id: pull
+        shell: bash
+        env:
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          RELEASE_IMAGE: ${{ needs.publish.outputs.image }}
+        run: |
+          printf '%s' "$GHCR_TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
+          docker pull "$RELEASE_IMAGE"
+          docker tag "$RELEASE_IMAGE" saas-cook:phase2
+      - name: Scan dependencies
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
+        run: bun run security:scan dependencies
+      - name: Scan the dashboard image
+        if: ${{ !cancelled() && steps.pull.outcome == 'success' }}
+        run: bun run security:scan image saas-cook:phase2
+      - name: Retain scan evidence
+        if: always()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: release-scans-${{ github.sha }}
+          path: artifacts/security/
+          retention-days: 30
