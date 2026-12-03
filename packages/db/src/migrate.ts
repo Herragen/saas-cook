@@ -7,7 +7,6 @@ import { Pool, type PoolClient } from "pg";
 
 const migrationSteps = {
 	connect: "connect to PostgreSQL",
-	role: "verify the dedicated saas_cook_migrator role",
 	lock: "acquire the migration lock",
 	sql: "apply schema migrations",
 };
@@ -48,9 +47,9 @@ export class MigrationError extends Error {
 }
 
 /**
- * Apply reviewed schema migrations under the dedicated one-off migrator role.
- * @param options - Migration database URL and optional directory containing the Drizzle journal and SQL.
- * @throws {MigrationError} If connecting, checking the role, locking, or applying the migrations fails.
+ * Apply reviewed schema migrations using the PostgreSQL role in the connection URL.
+ * @param options - Database URL for a role with the required ownership and grants, and an optional Drizzle migration directory.
+ * @throws {MigrationError} If connecting, acquiring the lock, or applying the migrations fails.
  */
 export async function runMigrations(options: {
 	databaseUrl: string;
@@ -68,14 +67,6 @@ export async function runMigrations(options: {
 	let step: MigrationError["step"] = "connect";
 	try {
 		client = await pool.connect();
-		step = "role";
-		const role = await client.query<{ current_user: string }>(
-			"SELECT current_user",
-		);
-		if (role.rows[0]?.current_user !== "saas_cook_migrator")
-			throw new Error(
-				"Migrations require the dedicated saas_cook_migrator role",
-			);
 		step = "lock";
 		// A bounded lock prevents competing deployment commands from applying DDL.
 		await client.query("SET lock_timeout = '30s'");

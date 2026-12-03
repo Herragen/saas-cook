@@ -82,11 +82,6 @@ export function migrationFailure(error: unknown): {
 			return { status: code, detail: `${connectionHints[code]} (${code})` };
 
 		switch (error.message) {
-			case "Migrations require the dedicated saas_cook_migrator role":
-				return {
-					status: "migration_role_required",
-					detail: "MIGRATION_DATABASE_URL must connect as saas_cook_migrator.",
-				};
 			case "Connection terminated due to connection timeout":
 				return {
 					status: "connection_timeout",
